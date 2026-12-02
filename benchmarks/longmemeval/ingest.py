@@ -1,5 +1,7 @@
 """Ingest LongMemEval haystack sessions into memdio StorageManager."""
 
+import hashlib
+import json
 import os
 import shutil
 import tempfile
@@ -13,6 +15,7 @@ from memdio.core.preference import (
     profile_path,
     save_profile,
 )
+from benchmarks.longmemeval.extract import v4_bundle_enabled
 
 
 def format_session(session: list[dict], session_date: str | None = None) -> str:
@@ -29,14 +32,18 @@ def format_session(session: list[dict], session_date: str | None = None) -> str:
 
 def ingest_question(
     question: dict, base_dir: str | None = None, extractor=None
-) -> tuple[StorageManager, str]:
+) -> tuple[StorageManager, str, bool, str | None]:
     """Ingest all haystack sessions for a single question into an isolated StorageManager.
 
-    If ``extractor`` (a callable ``(session_text, date) -> list[str]`` of atomic facts)
-    is provided, each session is distilled into discrete fact-memories instead of the
-    raw session dump. Extraction runs in parallel across sessions (LLM-bound).
+    If ``extractor`` (a callable ``(session_text, date, session_ordinal) -> list[str]``
+    of atomic facts) is provided, each session is distilled into discrete fact-memories
+    instead of the raw session dump. Extraction runs in parallel across sessions
+    (LLM-bound).
 
-    Returns (storage_manager, db_path) so caller can clean up.
+    Returns ``(storage_manager, db_path, created_base, sidecar_path)`` so the caller
+    can clean up. ``created_base`` is True when we created the temp base dir (caller
+    must allow removal); ``sidecar_path`` is the V4 provenance sidecar file on the
+    success path, or ``None`` when the bundle is off or there is nothing to provenance.
     """
     # Track whether we *created* the temp base dir (vs. a caller-supplied one)
     # so we only ever remove a directory we own. This is a real ownership flag,
@@ -66,7 +73,8 @@ def ingest_question(
                         profile.extend(extract_preferences(text, date=date, source=i))
             if collect_profile:
                 save_profile(profile_path(db_dir), dedupe(profile))
-            return storage, db_dir, created_base
+            sidecar_path = save_sidecar(storage, sessions, db_dir, dates)
+            return storage, db_dir, created_base, sidecar_path
 
         # Hybrid mode: store the raw session (for detail questions) AND its
         # distilled atomic facts (for aggregation/temporal questions). Extraction
@@ -77,7 +85,7 @@ def ingest_question(
             text = format_session(session, session_date=date)
             if not text.strip():
                 return date, "", []
-            return date, text, extractor(text, date)
+            return date, text, extractor(text, date, i)
 
         with ThreadPoolExecutor(max_workers=8) as pool:
             per_session = list(pool.map(_extract, enumerate(sessions)))
@@ -96,7 +104,8 @@ def ingest_question(
                     profile.extend(extract_preferences(text, date=date, source=i))
             save_profile(profile_path(db_dir), dedupe(profile))
 
-        return storage, db_dir, created_base
+        sidecar_path = save_sidecar(storage, sessions, db_dir, dates)
+        return storage, db_dir, created_base, sidecar_path
     except Exception:
         # A partial ingest must not leak an open DB handle or temp directory,
         # especially when an extraction failure aborts a paid benchmark run.
@@ -137,4 +146,90 @@ def cleanup_bench_dirs(db_dir: str, created_base: bool) -> None:
             os.rmdir(base_dir)
         except OSError:
             pass
+
+
+def _memory_rows(storage):
+    """Yield (id, content, tags) for every current memory in the given StorageManager.
+
+    Queries the SQLite connection directly (``memories`` table). Tag is ``None`` when
+    unset. ``id`` and ``content`` are returned so the caller can hash them, but the
+    sidecar stores only the hash, never the raw content.
+    """
+    conn = getattr(storage, "_conn", None)
+    if conn is None:
+        return []
+    rows = conn.execute(
+        "SELECT id, content, tags FROM memories WHERE is_current = 1"
+    ).fetchall()
+    return [(row[0], row[1], row[2]) for row in rows]
+
+
+def build_sidecar(storage, sessions, dates=None):
+    """Build the V4 provenance sidecar for one ingested question.
+
+    Maps each stored memory id -> {tags, source_ordinal, content_hash} where
+    ``source_ordinal`` is the index of the source ``haystack_session`` and
+    ``content_hash`` is sha256 of the stored content. Raw content is never included,
+    so the sidecar carries provenance only. Memory ids without a matching source
+    session (e.g. derived fact records) record ``source_ordinal: None``.
+
+    ``dates`` is the parallel list of ``haystack_dates`` (same length as ``sessions``);
+    it is required to reproduce the exact stored text hash, so it is threaded from
+    ``ingest_question`` rather than looked up from a closure.
+    """
+    dates = dates or []
+    rows = _memory_rows(storage)
+    # Map stored content hash -> source ordinal. Sessions are stored as
+    # format_session(session, session_date=date), so hash the formatted text with
+    # the real date to match the stored content exactly. Fact records may duplicate
+    # a session's text, so we index by hash (sha256) to resolve the ordinal.
+    session_hashes = []
+    for ordinal, session in enumerate(sessions or []):
+        if not isinstance(session, list):
+            continue
+        date = dates[ordinal] if ordinal < len(dates) else None
+        text = format_session(session, session_date=date)
+        if text.strip():
+            session_hashes.append(
+                (ordinal, hashlib.sha256(text.encode("utf-8")).hexdigest())
+            )
+    sidecar = []
+    for mem_id, content, tags in rows:
+        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        ordinal = None
+        for idx, h in session_hashes:
+            if h == content_hash:
+                ordinal = idx
+                break
+        sidecar.append({
+            "id": mem_id,
+            "tags": tags,
+            "source_ordinal": ordinal,
+            "content_hash": content_hash,
+        })
+    return sidecar
+
+
+def save_sidecar(storage, sessions, db_dir, dates=None):
+    """Write the V4 provenance sidecar next to the question's DB and return its path.
+
+    Returns ``None`` when the V4 bundle is not active, when the storage has no
+    retrievable memories (nothing to provenance), or when writing fails. Writing the
+    sidecar is gated on ``MEMDIO_EXTRACT_V4`` (the coordinated bundle toggle) so that
+    with every V4 flag unset the control path is byte-identical to a run that never
+    had a sidecar — this preserves the gate-off-parity acceptance criterion.
+    """
+    if not v4_bundle_enabled():
+        return None
+    sidecar = build_sidecar(storage, sessions, dates)
+    if not sidecar:
+        return None
+    path = os.path.join(db_dir, "_v4_sidecar.json")
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(sidecar, handle, indent=2, sort_keys=True)
+    except OSError:
+        # A sidecar is diagnostic only; never fail ingestion on a write error.
+        return None
+    return path
 

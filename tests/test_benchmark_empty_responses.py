@@ -134,7 +134,7 @@ def test_run_path_empty_answer_yields_error_not_incorrect(monkeypatch):
 
     monkeypatch.setattr(run_mod, "extraction_enabled", lambda: False)
     monkeypatch.setattr(run_mod, "ingest_question",
-                        lambda question, extractor=None: (FakeStorage(), "/tmp/x/q", False))
+                        lambda question, extractor=None: (FakeStorage(), "/tmp/x/q", False, None))
     monkeypatch.setattr(run_mod, "hybrid_search", lambda *a, **k: [])
     monkeypatch.setattr(run_mod, "format_context", lambda *a, **k: "ctx")
     monkeypatch.setattr(run_mod, "cleanup_bench_dirs", lambda *a, **k: None)
@@ -194,7 +194,7 @@ def test_run_benchmark_checkpoints_after_each_question(monkeypatch, capsys):
         lambda *args: checkpoints.append((len(args[2]), len(args[3]))),
     )
 
-    def fake_process(question, *args):
+    def fake_process(question, *args, **kwargs):
         if question["question_id"] == "q2":
             return {"question_id": "q2", "question_type": "multi-session",
                     "label": None, "error": "judge: empty"}

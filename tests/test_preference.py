@@ -293,11 +293,11 @@ def test_ingest_writes_preference_sidecar_only_when_enabled(monkeypatch, tmp_pat
     _install_fake_storage(monkeypatch)
 
     monkeypatch.delenv("MEMDIO_PREF_PROFILE", raising=False)
-    _storage, db_dir, _created = ingest.ingest_question(_fake_question(), base_dir=str(tmp_path / "off"))
+    _storage, db_dir, _created, _sidecar = ingest.ingest_question(_fake_question(), base_dir=str(tmp_path / "off"))
     assert not os.path.exists(preference.profile_path(db_dir))
 
     monkeypatch.setenv("MEMDIO_PREF_PROFILE", "1")
-    _storage, db_dir, _created = ingest.ingest_question(_fake_question(), base_dir=str(tmp_path / "on"))
+    _storage, db_dir, _created, _sidecar = ingest.ingest_question(_fake_question(), base_dir=str(tmp_path / "on"))
     items = preference.load_profile(db_dir)
     assert [i["text"] for i in items] == ["I love Hendrick's gin."]
     assert items[0]["date"] == "2024-03-02"

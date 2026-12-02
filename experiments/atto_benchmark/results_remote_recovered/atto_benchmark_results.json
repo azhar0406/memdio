@@ -1,0 +1,5927 @@
+{
+  "generated_at_utc": "2026-12-02T16:22:19Z",
+  "dataset": "benchmarks/data/longmemeval_s_cleaned.json",
+  "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "dataset_questions_total": 500,
+  "question_ids": [
+    "0100672e",
+    "06878be2",
+    "0977f2af",
+    "09d032c9",
+    "0a34ad58",
+    "0bc8ad93",
+    "0e4e4c46",
+    "0e5e2d1a",
+    "15745da0_abs",
+    "16c90bf4",
+    "1a1907b4",
+    "1f2b8d4f",
+    "21436231",
+    "22d2cb42",
+    "2311e44b",
+    "25e5aa4f",
+    "2788b940",
+    "29f2956b",
+    "352ab8bd",
+    "35a27287",
+    "38146c39",
+    "3f1e9474",
+    "4bc144e2",
+    "4d6b87c8",
+    "4fd1909e",
+    "505af2f5",
+    "51a45a95",
+    "51b23612",
+    "5a4f22c0",
+    "5e1b23de",
+    "60036106",
+    "60159905",
+    "6071bd76",
+    "67e0d0f2",
+    "69fee5aa",
+    "6b7dfb22",
+    "6e984302",
+    "70b3e69b",
+    "71a3fd6b",
+    "75832dbd",
+    "88432d0a",
+    "89527b6b",
+    "8a137a7f",
+    "95228167",
+    "9d25d4e0",
+    "9ee3ecd6",
+    "a06e4cfe",
+    "a2f3aa27",
+    "a3332713",
+    "a82c026e",
+    "af082822",
+    "b01defab",
+    "b6019101",
+    "c7cf7dfd",
+    "c8c3f81d",
+    "ccb36322",
+    "d596882b",
+    "d6233ab6",
+    "dfde3500",
+    "e4e14d04",
+    "e8a79c70",
+    "e982271f",
+    "eaca4986",
+    "ed4ddc30",
+    "fca70973",
+    "gpt4_1d4ab0c9",
+    "gpt4_1e4a8aeb",
+    "gpt4_7ca326fa",
+    "gpt4_85da3956",
+    "gpt4_88806d6e",
+    "gpt4_93f6379c",
+    "gpt4_c27434e8_abs"
+  ],
+  "selected_questions": 72,
+  "selection": {
+    "per_type": 12,
+    "seed": 42,
+    "stratified_by": "question_type"
+  },
+  "method": {
+    "retrieval_unit": "session (formatted exactly like memdio ingest)",
+    "dense_fetch": 100,
+    "fts_fetch": 100,
+    "rrf_k": 60,
+    "max_tokens": 512,
+    "bge_query_prefix": "none (matches memdio storage._embed)",
+    "excluded": "LLM fact extraction, answer generation, V4 protected_search, audio codec"
+  },
+  "models": {
+    "bge": {
+      "hf_id": "BAAI/bge-small-en-v1.5",
+      "dim": 384,
+      "pooling": "cls",
+      "params": 33000000
+    },
+    "atto25": {
+      "hf_id": "NeuML/atto-25m-384d",
+      "dim": 384,
+      "pooling": "mean",
+      "params": 25443840
+    },
+    "atto14": {
+      "hf_id": "NeuML/atto-14m-384d",
+      "dim": 384,
+      "pooling": "mean",
+      "params": 14774016
+    }
+  },
+  "model_load_s": 4.311,
+  "threads": 4,
+  "batch_sizes": {
+    "bge": 32,
+    "atto": 8
+  },
+  "embedding_bytes_max": {
+    "bge": 5137920,
+    "atto25": 5137920,
+    "atto14": 5137920
+  },
+  "summary": {
+    "atto14_dense": {
+      "hit@1": 0.1806,
+      "recall@1": 0.125,
+      "hit@5": 0.4306,
+      "recall@5": 0.3681,
+      "hit@10": 0.5278,
+      "recall@10": 0.4826,
+      "mrr@10": 0.2865,
+      "ndcg@10": 0.3239,
+      "n": 72
+    },
+    "atto14_hybrid": {
+      "hit@1": 0.4583,
+      "recall@1": 0.3194,
+      "hit@5": 0.6806,
+      "recall@5": 0.6053,
+      "hit@10": 0.8194,
+      "recall@10": 0.7465,
+      "mrr@10": 0.5473,
+      "ndcg@10": 0.5766,
+      "n": 72
+    },
+    "atto25_dense": {
+      "hit@1": 0.1667,
+      "recall@1": 0.1181,
+      "hit@5": 0.4306,
+      "recall@5": 0.3438,
+      "hit@10": 0.4861,
+      "recall@10": 0.4398,
+      "mrr@10": 0.277,
+      "ndcg@10": 0.3039,
+      "n": 72
+    },
+    "atto25_hybrid": {
+      "hit@1": 0.4306,
+      "recall@1": 0.294,
+      "hit@5": 0.6528,
+      "recall@5": 0.5949,
+      "hit@10": 0.8472,
+      "recall@10": 0.7998,
+      "mrr@10": 0.5373,
+      "ndcg@10": 0.5836,
+      "n": 72
+    },
+    "bge_dense": {
+      "hit@1": 0.8056,
+      "recall@1": 0.6042,
+      "hit@5": 0.9028,
+      "recall@5": 0.8738,
+      "hit@10": 0.9583,
+      "recall@10": 0.9468,
+      "mrr@10": 0.8531,
+      "ndcg@10": 0.8659,
+      "n": 72
+    },
+    "bge_hybrid": {
+      "hit@1": 0.8611,
+      "recall@1": 0.6331,
+      "hit@5": 0.9583,
+      "recall@5": 0.9329,
+      "hit@10": 0.9722,
+      "recall@10": 0.9583,
+      "mrr@10": 0.903,
+      "ndcg@10": 0.9058,
+      "n": 72
+    },
+    "fts_only": {
+      "hit@1": 0.9,
+      "recall@1": 0.6726,
+      "hit@5": 0.9429,
+      "recall@5": 0.9238,
+      "hit@10": 1.0,
+      "recall@10": 0.975,
+      "mrr@10": 0.9255,
+      "ndcg@10": 0.9219,
+      "n": 70
+    }
+  },
+  "latency": {
+    "bge": {
+      "index_median_s": 2.0856,
+      "index_p95_s": 2.3615,
+      "dense_query_median_ms": 2.909,
+      "dense_query_p95_ms": 5.286,
+      "fts_median_ms": 0.373,
+      "fts_p95_ms": 0.959,
+      "hybrid_median_ms": 3.307,
+      "hybrid_p95_ms": 6.151
+    },
+    "atto25": {
+      "index_median_s": 8.5234,
+      "index_p95_s": 9.5022,
+      "dense_query_median_ms": 267.615,
+      "dense_query_p95_ms": 277.618,
+      "fts_median_ms": 0.373,
+      "fts_p95_ms": 0.959,
+      "hybrid_median_ms": 267.991,
+      "hybrid_p95_ms": 278.136
+    },
+    "atto14": {
+      "index_median_s": 4.1687,
+      "index_p95_s": 4.6564,
+      "dense_query_median_ms": 133.089,
+      "dense_query_p95_ms": 135.919,
+      "fts_median_ms": 0.373,
+      "fts_p95_ms": 0.959,
+      "hybrid_median_ms": 133.438,
+      "hybrid_p95_ms": 136.793
+    }
+  },
+  "per_question": [
+    {
+      "question_id": "0100672e",
+      "question_type": "multi-session",
+      "n_docs": 49,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.5802792108518124
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8503449055347546
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.4054580058436841
+    },
+    {
+      "question_id": "06878be2",
+      "question_type": "single-session-preference",
+      "n_docs": 48,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.38685280723454163
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        }
+      },
+      "fts_query_ms": 0.3164589870721102
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "n_docs": 44,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5437713091520254
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.5309169937390834
+    },
+    {
+      "question_id": "09d032c9",
+      "question_type": "single-session-preference",
+      "n_docs": 43,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.125,
+          "ndcg@10": 0.31546487678572877
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.39783300599083304
+    },
+    {
+      "question_id": "0a34ad58",
+      "question_type": "single-session-preference",
+      "n_docs": 42,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1111111111111111,
+          "ndcg@10": 0.3010299956639812
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        }
+      },
+      "fts_query_ms": 0.3733330231625587
+    },
+    {
+      "question_id": "0bc8ad93",
+      "question_type": "temporal-reasoning",
+      "n_docs": 47,
+      "n_relevant": 3,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8854598815714874
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 0.3333333333333333,
+          "hit@10": 1,
+          "recall@10": 0.6666666666666666,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6105456988825855
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8072467605676945
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.3333333333333333,
+          "hit@10": 1,
+          "recall@10": 0.6666666666666666,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.37590633587120725
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8194270280062366
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.3333333333333333,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5430667908374095
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8529278650606567
+        }
+      },
+      "fts_query_ms": 0.3930839884560555
+    },
+    {
+      "question_id": "0e4e4c46",
+      "question_type": "knowledge-update",
+      "n_docs": 49,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.4227898344066503
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.45560514958746035
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.3072500112466514
+    },
+    {
+      "question_id": "0e5e2d1a",
+      "question_type": "single-session-assistant",
+      "n_docs": 46,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 1.2665830145124346
+    },
+    {
+      "question_id": "15745da0_abs",
+      "question_type": "single-session-user",
+      "n_docs": 50,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.2447500010021031
+    },
+    {
+      "question_id": "16c90bf4",
+      "question_type": "single-session-assistant",
+      "n_docs": 55,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.3333333333333333
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.2890648263178879
+        }
+      },
+      "fts_query_ms": 0.8334169979207218
+    },
+    {
+      "question_id": "1a1907b4",
+      "question_type": "single-session-preference",
+      "n_docs": 48,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.5217079888097942
+    },
+    {
+      "question_id": "1f2b8d4f",
+      "question_type": "multi-session",
+      "n_docs": 51,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1111111111111111,
+          "ndcg@10": 0.36181498356361597
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.40298313359773236
+        }
+      },
+      "fts_query_ms": 0.5545000021811575
+    },
+    {
+      "question_id": "21436231",
+      "question_type": "single-session-user",
+      "n_docs": 50,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.3302499826531857
+    },
+    {
+      "question_id": "22d2cb42",
+      "question_type": "knowledge-update",
+      "n_docs": 48,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.7977228895450266
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8315546295836225
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.2534169761929661
+    },
+    {
+      "question_id": "2311e44b",
+      "question_type": "multi-session",
+      "n_docs": 50,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.4065000102855265
+    },
+    {
+      "question_id": "25e5aa4f",
+      "question_type": "single-session-user",
+      "n_docs": 45,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.2674169954843819
+    },
+    {
+      "question_id": "2788b940",
+      "question_type": "multi-session",
+      "n_docs": 47,
+      "n_relevant": 4,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.25,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.25,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.25,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.2622073738811406
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.44149241373678083
+        }
+      },
+      "fts_query_ms": 0.33095802064053714
+    },
+    {
+      "question_id": "29f2956b",
+      "question_type": "single-session-user",
+      "n_docs": 47,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.125,
+          "ndcg@10": 0.31546487678572877
+        }
+      },
+      "fts_query_ms": 0.31695800134912133
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "n_docs": 49,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.9069580119103193
+    },
+    {
+      "question_id": "35a27287",
+      "question_type": "single-session-preference",
+      "n_docs": 51,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1111111111111111,
+          "ndcg@10": 0.3010299956639812
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.3251250018365681
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "n_docs": 46,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.3333333333333333
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.2986670006066561
+    },
+    {
+      "question_id": "3f1e9474",
+      "question_type": "single-session-user",
+      "n_docs": 52,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.125,
+          "ndcg@10": 0.31546487678572877
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        }
+      },
+      "fts_query_ms": 0.33120799344033003
+    },
+    {
+      "question_id": "4bc144e2",
+      "question_type": "multi-session",
+      "n_docs": 48,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6509209298071326
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.3311249893158674
+    },
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "n_docs": 52,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.40298313359773236
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.20438239758848611
+        }
+      },
+      "fts_query_ms": 0.3384999872650951
+    },
+    {
+      "question_id": "4fd1909e",
+      "question_type": "single-session-user",
+      "n_docs": 55,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.295000005280599
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "n_docs": 53,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.38685280723454163
+        }
+      },
+      "fts_query_ms": 0.3843329905066639
+    },
+    {
+      "question_id": "51a45a95",
+      "question_type": "single-session-user",
+      "n_docs": 50,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.3187919792253524
+    },
+    {
+      "question_id": "51b23612",
+      "question_type": "single-session-assistant",
+      "n_docs": 47,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.6984579958952963
+    },
+    {
+      "question_id": "5a4f22c0",
+      "question_type": "knowledge-update",
+      "n_docs": 49,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.20438239758848611
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8065735963827293
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.23719771276929622
+        }
+      },
+      "fts_query_ms": 0.32608298351988196
+    },
+    {
+      "question_id": "5e1b23de",
+      "question_type": "temporal-reasoning",
+      "n_docs": 45,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.2890648263178879
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.2984589955303818
+    },
+    {
+      "question_id": "60036106",
+      "question_type": "multi-session",
+      "n_docs": 44,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.39564672360221187
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.5912352048230277
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.4461659991648048
+    },
+    {
+      "question_id": "60159905",
+      "question_type": "multi-session",
+      "n_docs": 44,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.1111111111111111,
+          "ndcg@10": 0.18457569677956817
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.23719771276929622
+        }
+      },
+      "fts_query_ms": 0.33699997584335506
+    },
+    {
+      "question_id": "6071bd76",
+      "question_type": "knowledge-update",
+      "n_docs": 46,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.48247555939075504
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6509209298071326
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.5583329766523093
+    },
+    {
+      "question_id": "67e0d0f2",
+      "question_type": "multi-session",
+      "n_docs": 52,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8503449055347546
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.44130740935663865
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.2640681225725909
+        }
+      },
+      "fts_query_ms": 0.37270798929966986
+    },
+    {
+      "question_id": "69fee5aa",
+      "question_type": "knowledge-update",
+      "n_docs": 49,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        }
+      },
+      "fts_query_ms": 0.32025002292357385
+    },
+    {
+      "question_id": "6b7dfb22",
+      "question_type": "single-session-preference",
+      "n_docs": 45,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.5528329929802567
+    },
+    {
+      "question_id": "6e984302",
+      "question_type": "temporal-reasoning",
+      "n_docs": 43,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.38685280723454163
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.21840743681816419
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.21840743681816419
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.17723928678404774
+        }
+      },
+      "fts_query_ms": 0.3697079955600202
+    },
+    {
+      "question_id": "70b3e69b",
+      "question_type": "single-session-assistant",
+      "n_docs": 48,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 1.2929589720442891
+    },
+    {
+      "question_id": "71a3fd6b",
+      "question_type": "single-session-assistant",
+      "n_docs": 44,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.38685280723454163
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.7736669795121998
+    },
+    {
+      "question_id": "75832dbd",
+      "question_type": "single-session-preference",
+      "n_docs": 48,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.2890648263178879
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.3659999929368496
+    },
+    {
+      "question_id": "88432d0a",
+      "question_type": "multi-session",
+      "n_docs": 45,
+      "n_relevant": 4,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.25,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.13905617951077562
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.25,
+          "hit@5": 1,
+          "recall@5": 0.75,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9709286432396581
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6844642384164166
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.25,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.298254219601818
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.75,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.369417425616138
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.25,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.13012668333070054
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.25,
+          "hit@10": 1,
+          "recall@10": 0.25,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.15101961822780524
+        }
+      },
+      "fts_query_ms": 0.3498750156722963
+    },
+    {
+      "question_id": "89527b6b",
+      "question_type": "single-session-assistant",
+      "n_docs": 45,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.8687500085216016
+    },
+    {
+      "question_id": "8a137a7f",
+      "question_type": "single-session-user",
+      "n_docs": 51,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.3333333333333333
+        }
+      },
+      "fts_query_ms": 0.3345829900354147
+    },
+    {
+      "question_id": "95228167",
+      "question_type": "single-session-preference",
+      "n_docs": 49,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.7314579852391034
+    },
+    {
+      "question_id": "9d25d4e0",
+      "question_type": "multi-session",
+      "n_docs": 44,
+      "n_relevant": 3,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9060254355346823
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5847876649948583
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.3333333333333333,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.13565197343244778
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.40275001083500683
+    },
+    {
+      "question_id": "9ee3ecd6",
+      "question_type": "multi-session",
+      "n_docs": 50,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.7903864795495061
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.44130740935663865
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8772153153380493
+        }
+      },
+      "fts_query_ms": 0.46829102211631835
+    },
+    {
+      "question_id": "a06e4cfe",
+      "question_type": "single-session-user",
+      "n_docs": 53,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.3725840069819242
+    },
+    {
+      "question_id": "a2f3aa27",
+      "question_type": "knowledge-update",
+      "n_docs": 44,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.17723928678404774
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.48381288316677695
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.44130740935663865
+        }
+      },
+      "fts_query_ms": 0.2937079989351332
+    },
+    {
+      "question_id": "a3332713",
+      "question_type": "multi-session",
+      "n_docs": 42,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8175295903539445
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8175295903539445
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        }
+      },
+      "fts_query_ms": 0.4532500170171261
+    },
+    {
+      "question_id": "a82c026e",
+      "question_type": "single-session-user",
+      "n_docs": 47,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1111111111111111,
+          "ndcg@10": 0.3010299956639812
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.25874999118968844
+    },
+    {
+      "question_id": "af082822",
+      "question_type": "temporal-reasoning",
+      "n_docs": 43,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.40774999069981277
+    },
+    {
+      "question_id": "b01defab",
+      "question_type": "knowledge-update",
+      "n_docs": 50,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.30870799673721194
+    },
+    {
+      "question_id": "b6019101",
+      "question_type": "knowledge-update",
+      "n_docs": 49,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5437713091520254
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8772153153380493
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.37066699587740004
+    },
+    {
+      "question_id": "c7cf7dfd",
+      "question_type": "single-session-assistant",
+      "n_docs": 51,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 1.0259999835398048
+    },
+    {
+      "question_id": "c8c3f81d",
+      "question_type": "single-session-user",
+      "n_docs": 52,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.3333333333333333
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.3259170043747872
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "n_docs": 46,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.38685280723454163
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.38685280723454163
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.2890648263178879
+        }
+      },
+      "fts_query_ms": 0.4538329958450049
+    },
+    {
+      "question_id": "d596882b",
+      "question_type": "single-session-assistant",
+      "n_docs": 44,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.125,
+          "ndcg@10": 0.31546487678572877
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.5
+        }
+      },
+      "fts_query_ms": 0.9475420229136944
+    },
+    {
+      "question_id": "d6233ab6",
+      "question_type": "single-session-preference",
+      "n_docs": 44,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.125,
+          "ndcg@10": 0.31546487678572877
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        }
+      },
+      "fts_query_ms": 0.48733301809988916
+    },
+    {
+      "question_id": "dfde3500",
+      "question_type": "knowledge-update",
+      "n_docs": 47,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.6131471927654584
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.4125840205233544
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "n_docs": 45,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6052602440527057
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8772153153380493
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.5012658353418871
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8772153153380493
+        }
+      },
+      "fts_query_ms": 0.4461249918676913
+    },
+    {
+      "question_id": "e8a79c70",
+      "question_type": "single-session-assistant",
+      "n_docs": 44,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.3333333333333333
+        }
+      },
+      "fts_query_ms": 0.7617080118507147
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "n_docs": 54,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        }
+      },
+      "fts_query_ms": 0.9719159861560911
+    },
+    {
+      "question_id": "eaca4986",
+      "question_type": "single-session-assistant",
+      "n_docs": 47,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.1111111111111111,
+          "ndcg@10": 0.3010299956639812
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.3562071871080222
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        }
+      },
+      "fts_query_ms": 0.7888330146670341
+    },
+    {
+      "question_id": "ed4ddc30",
+      "question_type": "knowledge-update",
+      "n_docs": 46,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.48247555939075504
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.1,
+          "ndcg@10": 0.17723928678404774
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        }
+      },
+      "fts_query_ms": 0.31541698263026774
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "n_docs": 45,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        }
+      },
+      "fts_query_ms": 0.31416601268574595
+    },
+    {
+      "question_id": "gpt4_1d4ab0c9",
+      "question_type": "temporal-reasoning",
+      "n_docs": 53,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.38685280723454163
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.7977228895450266
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.3065735963827292
+        }
+      },
+      "fts_query_ms": 0.5881660035811365
+    },
+    {
+      "question_id": "gpt4_1e4a8aeb",
+      "question_type": "temporal-reasoning",
+      "n_docs": 48,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.7903864795495061
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8772153153380493
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.2,
+          "ndcg@10": 0.23719771276929622
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.5,
+          "hit@10": 1,
+          "recall@10": 0.5,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.38685280723454163
+        }
+      },
+      "fts_query_ms": 0.5694999999832362
+    },
+    {
+      "question_id": "gpt4_7ca326fa",
+      "question_type": "temporal-reasoning",
+      "n_docs": 54,
+      "n_relevant": 3,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.86034433104172
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 1,
+          "recall@10": 0.3333333333333333,
+          "mrr@10": 0.14285714285714285,
+          "ndcg@10": 0.15642624200758548
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 0,
+          "recall@5": 0.0,
+          "hit@10": 0,
+          "recall@10": 0.0,
+          "mrr@10": 0.0,
+          "ndcg@10": 0.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.5508095940041026
+        }
+      },
+      "fts_query_ms": 0.3327919985167682
+    },
+    {
+      "question_id": "gpt4_85da3956",
+      "question_type": "temporal-reasoning",
+      "n_docs": 53,
+      "n_relevant": 1,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6309297535714575
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.43067655807339306
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 1.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.34916697768494487
+    },
+    {
+      "question_id": "gpt4_88806d6e",
+      "question_type": "temporal-reasoning",
+      "n_docs": 49,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9197207891481876
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "fts_query_ms": 0.33562499447725713
+    },
+    {
+      "question_id": "gpt4_93f6379c",
+      "question_type": "temporal-reasoning",
+      "n_docs": 42,
+      "n_relevant": 3,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9066276098484507
+        },
+        "bge_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6653497124326151
+        },
+        "bge_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9469024295259745
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6787622294601761
+        },
+        "atto25_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.9674679834891693
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 0.6666666666666666,
+          "mrr@10": 0.3333333333333333,
+          "ndcg@10": 0.4367467095119258
+        },
+        "atto14_hybrid": {
+          "hit@1": 1,
+          "recall@1": 0.3333333333333333,
+          "hit@5": 1,
+          "recall@5": 0.6666666666666666,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8070380459557518
+        }
+      },
+      "fts_query_ms": 0.2796660119201988
+    },
+    {
+      "question_id": "gpt4_c27434e8_abs",
+      "question_type": "temporal-reasoning",
+      "n_docs": 47,
+      "n_relevant": 2,
+      "metrics": {
+        "fts_only": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_dense": {
+          "hit@1": 1,
+          "recall@1": 0.5,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "bge_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "atto25_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.5012658353418871
+        },
+        "atto25_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        },
+        "atto14_dense": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.25,
+          "ndcg@10": 0.5012658353418871
+        },
+        "atto14_hybrid": {
+          "hit@1": 0,
+          "recall@1": 0.0,
+          "hit@5": 1,
+          "recall@5": 1.0,
+          "hit@10": 1,
+          "recall@10": 1.0,
+          "mrr@10": 0.5,
+          "ndcg@10": 0.6934264036172708
+        }
+      },
+      "fts_query_ms": 0.43787501635961235
+    }
+  ]
+}

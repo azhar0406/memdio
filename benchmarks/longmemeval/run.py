@@ -37,7 +37,11 @@ from benchmarks.longmemeval.answer import (
 )
 from benchmarks.longmemeval.download import load_dataset
 from benchmarks.longmemeval.evaluate import evaluate_single, get_judge_client
-from benchmarks.longmemeval.extract import extract_facts, extract_model, extraction_enabled
+from benchmarks.longmemeval.extract import (
+    extract_facts,
+    extract_model,
+    extraction_enabled,
+)
 from benchmarks.longmemeval.ingest import cleanup_bench_dirs, ingest_question
 from benchmarks.longmemeval.report import print_report, save_results
 from benchmarks.longmemeval.provenance import build_provenance
@@ -114,27 +118,41 @@ def process_question(
     judge_client,
     provider: str,
     judge_model: str,
+    run_id: str | None = None,
 ) -> dict:
     """Process a single question: ingest -> search -> answer -> evaluate.
 
-    Designed to run in a thread pool. Each question gets its own isolated DB.
+    Designed to run in a thread pool. Each question gets its own isolated DB. When
+    the V4 bundle is active, per-attempt extraction telemetry is captured (run_id,
+    question_id, source ordinal, prompt/session hashes, latency) and appended to the
+    telemetry JSONL file (see ``write_extract_record`` in ``extract.py``).
     """
     qid = question["question_id"]
     qtype = question.get("question_type", "unknown")
+    sessions = question.get("haystack_sessions", [])
+    dates = question.get("haystack_dates", [])
 
     try:
         if extraction_enabled():
             emodel = extract_model()
-            def _extractor(text, date, _c=answer_client, _m=emodel, _p=provider):
-                return extract_facts(_c, _m, text, date, provider=_p)
-            storage, db_dir, created_base = ingest_question(question, extractor=_extractor)
+            def _extractor(text, date, _i, _c=answer_client, _m=emodel, _p=provider):
+                # Thread run_id, question_id and the session ordinal into every
+                # telemetry record so the design §6 log is complete per attempt.
+                return extract_facts(
+                    _c, _m, text, date, provider=_p, question_id=qid,
+                    run_id=run_id, source_ordinal=_i,
+                )
+            storage, db_dir, created_base, sidecar_path = ingest_question(
+                question, extractor=_extractor
+            )
         else:
-            storage, db_dir, created_base = ingest_question(question)
+            storage, db_dir, created_base, sidecar_path = ingest_question(question)
     except Exception as e:
         return {
             "question_id": qid, "question_type": qtype,
             "is_abstention": "_abs" in qid, "label": None,
             "error": f"ingest: {_error_str(type(e).__name__, e)}",
+            "sidecar_path": None,
         }
 
     try:
@@ -192,6 +210,7 @@ def process_question(
         )
         eval_result["hypothesis"] = hypothesis
         eval_result["num_memories_found"] = len(search_results)
+        eval_result["sidecar_path"] = sidecar_path
         return eval_result
 
     except Exception as e:
@@ -203,6 +222,7 @@ def process_question(
             "question_id": qid, "question_type": qtype,
             "is_abstention": "_abs" in qid, "label": None,
             "error": _error_str(type(e).__name__, e),
+            "sidecar_path": sidecar_path,
         }
     finally:
         storage.close()
@@ -319,6 +339,7 @@ def run_benchmark(
                     judge_client,
                     provider,
                     judge_model,
+                    run_id=run_id,
                 )
                 future_to_q[future] = (idx, question)
 

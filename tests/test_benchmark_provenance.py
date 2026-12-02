@@ -1,5 +1,7 @@
 import json
 
+from types import SimpleNamespace
+
 import pytest
 
 from benchmarks.longmemeval import provenance, report, run
@@ -58,3 +60,76 @@ def test_legacy_checkpoint_is_marked_unverified_and_results_keep_provenance(tmp_
     assert resumed["prior_checkpoint_unverified"] is True
     path = report.save_results([], "id", "model", config)
     assert json.loads(open(path).read())["provenance"] == config
+
+
+def _fake_openai_response(**kwargs):
+    """Build a minimal openai Responses-like object for telemetry tests."""
+    return SimpleNamespace(**kwargs)
+
+
+def test_extract_record_captures_usage_and_truncation(tmp_path, monkeypatch):
+    from benchmarks.longmemeval import extract
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("MEMDIO_TELEMETRY", "1")
+    monkeypatch.setenv("MEMDIO_TELEMETRY_PATH", str(tmp_path / "t.jsonl"))
+    resp = SimpleNamespace(
+        status="incomplete",
+        incomplete_details={"reason": "max_output_tokens"},
+        usage={"output_tokens": 700},
+    )
+    record = extract.build_extract_record(
+        "q1", "session text", "2024-01-01", ["fact a"], resp,
+        "openai", "gpt-4o", 700, 1400, 0,
+    )
+    assert record["truncated"] is True
+    assert record["cap_hit"] is True
+    assert record["usage"]["output_tokens"] == 700
+    assert record["session_hash"]  # sha256 hexdigest
+    assert record["prompt_hash"]
+
+
+def test_extract_record_no_false_truncation_when_usage_missing(tmp_path, monkeypatch):
+    from benchmarks.longmemeval import extract
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("MEMDIO_TELEMETRY", "1")
+    monkeypatch.setenv("MEMDIO_TELEMETRY_PATH", str(tmp_path / "t.jsonl"))
+    # Chat path with finish_reason='length' => confirmed truncation.
+    resp = SimpleNamespace(choices=[SimpleNamespace(finish_reason="length")], usage={"completion_tokens": 50})
+    record = extract.build_extract_record(
+        "q1", "session text", "", ["f"], resp, "openrouter", "gemini", 700, 1400, 0,
+    )
+    assert record["truncated"] is True
+    assert record["usage"]["completion_tokens"] == 50
+
+
+def test_extract_record_records_unknown_truncation(tmp_path, monkeypatch):
+    from benchmarks.longmemeval import extract
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("MEMDIO_TELEMETRY", "1")
+    monkeypatch.setenv("MEMDIO_TELEMETRY_PATH", str(tmp_path / "t.jsonl"))
+    # No finish info => unknown (not assumed truncation).
+    resp = SimpleNamespace(choices=[SimpleNamespace(finish_reason=None)], usage={})
+    record = extract.build_extract_record(
+        "q1", "session text", "", ["f"], resp, "openrouter", "gemini", 700, 1400, 0,
+    )
+    assert record["truncated"] is None
+    assert record["cap_hit"] is False
+
+
+def test_write_extract_record_appends_jsonl(tmp_path):
+    from benchmarks.longmemeval import extract
+
+    path = str(tmp_path / "t.jsonl")
+    record = extract.build_extract_record("q1", "s", "", [], None, "openrouter", "m", 700, 1400, 0)
+    extract.write_extract_record(record, path)
+    with open(path) as handle:
+        line = handle.readline().strip()
+    assert json.loads(line)["question_id"] == "q1"
+    # Second append.
+    extract.write_extract_record(record, path)
+    with open(path) as handle:
+        lines = [l for l in handle.read().splitlines() if l]
+    assert len(lines) == 2
