@@ -16,8 +16,15 @@ def print_report(results: list[dict], model: str = ""):
 
     by_task = defaultdict(list)
     abstention = []
+    errors = []
 
     for r in results:
+        # Empty answer/judge (or any pipeline failure) is an explicit error, not
+        # an incorrect answer: exclude it from accuracy denominators below. A
+        # label of None also means unscored (judge error path).
+        if r.get("error") or r.get("label") is None:
+            errors.append(r)
+            continue
         qtype = r["question_type"]
         by_task[qtype].append(r["label"])
         if r.get("is_abstention"):
@@ -50,9 +57,29 @@ def print_report(results: list[dict], model: str = ""):
     if task_accs:
         print(f"  {'Task-averaged accuracy':30s}: {sum(task_accs)/len(task_accs):.1%}")
 
-    all_labels = [r["label"] for r in results]
+    scored = [r for r in results if not r.get("error") and r.get("label") is not None]
+    all_labels = [r["label"] for r in scored]
+    non_abstention = [r["label"] for r in scored if not r.get("is_abstention")]
     if all_labels:
-        print(f"  {'Overall accuracy':30s}: {sum(all_labels)/len(all_labels):.1%}")
+        print(f"  {'Overall accuracy':30s}: {sum(all_labels)/len(all_labels):.1%} "
+              f"(of {len(scored)} scored)")
+    if non_abstention:
+        print(f"  {'Non-abstention accuracy':30s}: "
+              f"{sum(non_abstention)/len(non_abstention):.1%} ({len(non_abstention)})")
+    if errors:
+        print(f"  {'Errors (excluded)':30s}: {len(errors)} "
+              f"(empty answer/judge or pipeline failure — NOT scored as incorrect)")
+        for r in errors[:5]:
+            detail = r.get("error") or r.get("judge_raw") or "unscored"
+            print(f"    {r['question_id']}: {detail[:80]}")
+        if len(errors) > 5:
+            print(f"    … {len(errors) - 5} more")
+        error_types = defaultdict(int)
+        for r in errors:
+            error_types[r.get("question_type", "unknown")] += 1
+        print("    by type: " + ", ".join(
+            f"{task} {count}" for task, count in sorted(error_types.items())
+        ))
 
     if abstention:
         print(f"  {'Abstention accuracy':30s}: {sum(abstention)/len(abstention):.1%} ({len(abstention)})")
@@ -61,13 +88,16 @@ def print_report(results: list[dict], model: str = ""):
     print(f"{'=' * 60}\n")
 
 
-def save_results(results: list[dict], run_id: str, model: str):
+def save_results(results: list[dict], run_id: str, model: str, provenance=None):
     """Save results JSON to disk."""
     os.makedirs(RESULTS_DIR, exist_ok=True)
     model_slug = model.replace("/", "_")
     path = os.path.join(RESULTS_DIR, f"{run_id}_{model_slug}.json")
     with open(path, "w") as f:
-        json.dump({"run_id": run_id, "model": model, "results": results}, f, indent=2)
+        data = {"run_id": run_id, "model": model, "results": results}
+        if provenance is not None:
+            data["provenance"] = provenance
+        json.dump(data, f, indent=2)
     print(f"Results saved to {path}")
     return path
 

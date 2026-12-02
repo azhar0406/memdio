@@ -158,7 +158,11 @@ memorybench-provider/dist/
 
 # Squad multi-agent collaboration artifacts
 .squad/
+.squad/agent-context.sqlite*
 locks/
+
+# Multi-agent orchestration task/review/dev-result artifacts
+.cao-tasks/
 
 # Per-tool agent instruction stubs (squad-generated, near-identical)
 AGENTS.md

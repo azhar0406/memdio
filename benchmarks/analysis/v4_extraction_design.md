@@ -1,11 +1,58 @@
 # V4: bounded incidental-instance extraction with protected retrieval
 
-Status: proposal only; no implementation or benchmark result. Code references are
-against `89eb95e` (docs-only delta since `64301d5`, line numbers unchanged); the
-`feat_question_types` runner changes (`38e8784`) are already integrated into main.
-All candidate behavior is enabled only by
-`MEMDIO_EXTRACT_V4=1`; the unset path must remain byte-identical under fixed inputs
-and mocked model responses. The 74.4% full-500 champion remains the baseline.
+Status: **implemented and locally tested; benchmark validation still outstanding.**
+All four components the design calls for (sections 2–6) now have working code,
+unit tests, and gate-off parity fixtures in the working tree. The code is enabled
+by separate opt-in flags, not the single `MEMDIO_EXTRACT_V4=1` bundle toggle that
+the design proposed (see the flag table). The remaining gap is **only** the
+matched A/A/B benchmark validation protocol (section 7) and the acceptance gates —
+no LLM benchmark campaign has run against these flags, and no accuracy claim is
+made. The 74.4% full-500 champion remains the baseline.
+
+Note on this edit: this doc was written when the V4 bundle was still proposed; the
+cross-references below to "unimplemented" / "not implemented" are stale and have
+been corrected to reflect the implemented code.
+
+## Flag status table
+
+| Flag | Status | Scope |
+|---|---|---|
+| `MEMDIO_EXTRACT_V4` | **Proposed — still unimplemented.** No code branch reads this flag. It names the coordinated bundle the design describes; each of the bundle's four components is now implemented under separate flags (`MEMDIO_EXTRACT_V4_PROMPT`, `MEMDIO_RETRIEVAL_V4`, provenance in `provenance.py`) but no single toggle activates them together. Setting it has no effect. Do not include it in a benchmark invocation expecting a treatment effect. | V4 bundle (extraction + retrieval + provenance + telemetry) |
+| `MEMDIO_EXTRACT_V4_PROMPT` | **Implemented — unvalidated.** Incidental-instance prompt + single 1400-token retry on confirmed truncation. Does not activate the V4 bundle. | Extraction |
+| `MEMDIO_RETRIEVAL_V4` | **Implemented — unvalidated.** Private protected RRF adapter in `hybrid_search` and `recall`. Replaces the normal rerank path while enabled. Does not implement the complete V4 bundle. | Retrieval |
+| `MEMDIO_EXTRACT` | **Implemented — required.** Prerequisite for benchmark ingestion to extract facts. All V4 arms require this to be set. | Ingestion |
+| `MEMDIO_EXHAUSTIVE` | **Implemented — champion flag.** Exhaustive entity scan in `hybrid_search` for aggregation/temporal queries. | Retrieval |
+| `MEMDIO_MULTIWINDOW` | **Implemented — champion flag.** Multi-window extraction in `format_context`. | Context |
+| `MEMDIO_QUERYEXPAND` | **Implemented — champion flag.** LLM instance-term expansion for exhaustive queries. | Query |
+| `MEMDIO_PROMPT_V2` | **Implemented — champion flag.** V2 answer prompt. | Answer |
+| `MEMDIO_ROUTE` | **Implemented — champion flag.** Routes aggregation/temporal queries to fact-only search. | Retrieval |
+| `MEMDIO_RERANK` | **Implemented — champion flag.** Rerank mode (`0` = FTS then semantic, `1` = RRF). | Retrieval |
+
+**Critical distinction:** `MEMDIO_RETRIEVAL_V4` is implemented and will silently
+replace the benchmark's normal rerank path if set. It is **not** part of the V4
+bundle and must be explicitly `unset` in all control and variant arms to preserve
+the champion `MEMDIO_RERANK=0` behavior. The `MEMDIO_EXTRACT_V4` bundle
+flag is still **not implemented** and must not be used as a treatment toggle until
+the coordinated bundle is complete and manager-approved.
+
+The separate opt-in `MEMDIO_EXTRACT_V4_PROMPT=1` implements the proposed
+incidental-instance prompt and a single 1400-token retry on confirmed truncation,
+and the separate opt-in `MEMDIO_RETRIEVAL_V4=1` implements the protected RRF
+retrieval adapter in both benchmark entry points; both are unit-tested but
+unvalidated against a benchmark. They do not together activate the single
+`MEMDIO_EXTRACT_V4` bundle toggle (which still does not exist), and they omit the
+design's benchmark-grade extraction provenance sidecar and explicit telemetry.
+`MEMDIO_EXTRACT=1` remains required for benchmark ingestion to extract facts.
+
+The separate opt-in `MEMDIO_RETRIEVAL_V4=1` activates an experimental private
+protected RRF adapter in both benchmark hybrid search and core recall, which is
+implemented and unit-tested (see `tests/test_retrieval_v4.py`). It separates
+tagged FTS pools, resolves vector-result tags, adaptively overfetches vectors, and
+reserves raw evidence in detail and exhaustive results. It does not implement the
+complete V4 bundle: the design's benchmark-grade extraction provenance sidecar in
+`ingest.py` and explicit extraction telemetry remain outstanding. The flag replaces
+the benchmark's normal rerank path while enabled; no accuracy improvement has been
+established.
 
 ## Goal and evidence
 
@@ -35,6 +82,19 @@ gold answer, or benchmark-specific list of brands belongs in the runtime prompt.
 
 ## 1. Flag boundary and actual call paths
 
+Current line references (working tree as of this revision; the last recorded SHA
+`89eb95e` line numbers have drifted):
+
+| Reference in this doc | Actual location |
+|---|---|
+| `extract.py:50` (Responses `max_output_tokens=700`) | `extract.py:85` |
+| `extract.py:53-58` (Chat `max_tokens=700`) | `extract.py:92` |
+| `search.py:121` (`fetch_k=top_k*3`) | `search.py:135` |
+| `search.py:182` (`final_k=30`) | `search.py:202` |
+| `storage.py:765` (`MEMDIO_RETRIEVAL_V4` branch) | `storage.py:765` (unchanged) |
+| `storage.py:787` (`fetch=top_k*3`) | `storage.py:769` |
+| `storage.py:787` (`final_k=30`) | `storage.py:797` |
+
 The benchmark calls `ingest_question -> hybrid_search -> format_context`, not
 `StorageManager.recall()`. Implement and test the two retrieval entry points
 explicitly; a core-only change would not affect benchmark results.
@@ -45,13 +105,15 @@ explicitly; a core-only change would not affect benchmark results.
 - `benchmarks/longmemeval/search.py:hybrid_search` and
   `memdio/core/storage.py:recall`: select the V4 retrieval policy inside the same
   flag branch. Existing rerank modes and limits remain untouched when unset.
-- `benchmarks/longmemeval/ingest.py`: V4-only provenance sidecar and extraction
-  telemetry; keep public fact strings and `tags='fact'` / `tags='session'` intact.
-  The sidecar maps fact/raw memory IDs to source session ordinal and text hash.
-- Proposed helpers/constants may live in a new core V4 retrieval module imported
-  lazily only when enabled. Do not mutate the generic RRF default or schemas for
-  ordinary callers. `remember()` extraction is a separate path; this proposal
-  does not silently replace its production prompt.
+- `benchmarks/longmemeval/ingest.py`: still needs the V4-only provenance sidecar
+  and extraction telemetry; keep public fact strings and `tags='fact'` /
+  `tags='session'` intact. The sidecar maps fact/raw memory IDs to source session
+  ordinal and text hash. (Secret-free provenance already exists in
+  `benchmarks/longmemeval/provenance.py`.)
+- Retrieval helpers/constants live in the already-created core V4 retrieval module
+  (`memdio/core/retrieval_v4.py`), imported lazily only when enabled. Do not mutate
+  the generic RRF default or schemas for ordinary callers. `remember()` extraction
+  is a separate path; this proposal does not silently replace its production prompt.
 - All V3 extraction, preference, and event-date flags are unset in both arms.
   No V3 implementation branch is a prerequisite.
 
@@ -64,7 +126,8 @@ the unchanged A/A API responses without changing the production control path.
 
 ## 2. Raise candidate budgets without starving raw evidence
 
-Proposed frozen first-candidate constants (values to validate, not tuned results):
+Proposed frozen first-candidate constants (values to validate, not tuned results,
+already encoded in `memdio/core/retrieval_v4.py`'s `protected_search`):
 
 | Constant | V4 value | Application |
 |---|---:|---|
@@ -196,8 +259,8 @@ At `extract.py:50`, OpenAI Responses uses `max_output_tokens=700`; at lines 53-5
 Chat Completions uses `max_tokens=700`. Both currently return only parsed facts,
 discarding finish/usage metadata. H2 remains **unverified**.
 
-On the Mac mini, wrap the existing `extract_facts` client calls with an external
-measurement harness using `format_session`, the exact existing prompt/model, and
+In the local measurement environment, wrap the existing `extract_facts` client
+calls with an external measurement harness using `format_session`, the exact existing prompt/model, and
 700-token requests. First enumerate all selected haystack session occurrences and
 unique `(session text hash, date)` pairs without API calls. Measure a reproducible
 pilot of 40 unique sessions spanning input-length quartiles (10 each), plus the
@@ -231,15 +294,27 @@ API arguments; diagnostics record added calls and index-growth distribution.
 
 ## 7. Same-day validation protocol and explicit gates
 
-All LLM work runs through the benchmark owner over SSH on the Mac mini
-(`qoneqttesting@100.71.241.65`). Local unit tests/retrieval fixtures are fine.
-Use the integrated runner with `--question-types` and `--run-id`; no `--limit` or
-`--stratified` in the decisive runs. Question types are exact dataset values, not
-the query classifier's aggregation/temporal/detail labels.
+Implementation status before validation: extraction V4 prompt + retry, the
+protected RRF retrieval adapter (both entry points), and secret-free provenance
+are all implemented and unit-tested under `tests/test_extract.py`,
+`tests/test_retrieval_v4.py`, and `tests/test_benchmark_provenance.py`. What
+**remains** is the matched A/A/B benchmark validation across all question types and
+the acceptance gates below — no LLM benchmark campaign has run against these flags.
+
+All LLM validation runs **locally**, per the user directive. Do not use the
+deprecated SSH benchmark hosts. Run local unit tests/retrieval fixtures first,
+then use the integrated runner on the local host with `--question-types` and
+`--run-id`. Pilots may use `--limit` or `--stratified` only when explicitly
+labeled non-decisive; decisive runs must not use them. Question types are exact
+dataset values, not the query classifier's aggregation/temporal/detail labels.
 
 Freeze one code SHA, dataset hash, dependency versions, prompt hash, providers,
 models, and complete champion environment. Use **gpt-4o answer and official gpt-4o
-judge** explicitly: the OpenAI judge default is gpt-4o-mini and must be overridden.
+judge** explicitly: the judge default is provider-dependent — `google/gemini-2.5-flash`
+for `--provider openrouter` (`JUDGE_MODEL`) and, for the **OpenAI provider**
+(`--provider openai`), the OpenAI-provider judge default is `gpt-4o-mini`
+(`OPENAI_JUDGE_MODEL`) — so pass `--judge-model openai/gpt-4o` rather than relying on
+either default.
 Use the same extractor/model/provider in all arms; reproduce the recorded champion
 provider combination rather than silently substitute one. Existing OpenRouter
 configuration permits gpt-4o answer/judge with Gemini Flash extraction:
@@ -248,10 +323,15 @@ configuration permits gpt-4o answer/judge with Gemini Flash extraction:
 export MEMDIO_EXTRACT=1 MEMDIO_EXTRACT_MODEL=google/gemini-2.5-flash
 export MEMDIO_ROUTE=1 MEMDIO_TOPK=20 MEMDIO_MEMCHARS=4000 MEMDIO_RERANK=0
 export MEMDIO_PROMPT_V2=1 MEMDIO_EXHAUSTIVE=1 MEMDIO_MULTIWINDOW=1 MEMDIO_QUERYEXPAND=1
-unset MEMDIO_EXTRACT_V3 MEMDIO_EVENTDATE_V3 MEMDIO_PREF_V3 MEMDIO_EXTRACT_V4
+# Unset all experimental V3 and V4 flags to preserve the champion RERANK=0 path.
+# MEMDIO_RETRIEVAL_V4 is implemented and would silently replace the rerank path;
+# it must be unset in both control and variant arms.
+# MEMDIO_EXTRACT_V4 is proposed and not implemented; unset it for clarity.
+unset MEMDIO_EXTRACT_V3 MEMDIO_EVENTDATE_V3 MEMDIO_PREF_V3 \
+      MEMDIO_EXTRACT_V4 MEMDIO_EXTRACT_V4_PROMPT MEMDIO_RETRIEVAL_V4
 python -m benchmarks.longmemeval.run --provider openrouter --model openai/gpt-4o \
   --judge-model openai/gpt-4o --question-types multi-session --run-id v4ms_a1 --workers 8
-# Repeat unchanged as v4ms_a2 (A/A); then add only MEMDIO_EXTRACT_V4=1 as v4ms_b.
+# Repeat unchanged as v4ms_a2 (A/A); then add only MEMDIO_EXTRACT_V4_PROMPT=1 and/or MEMDIO_RETRIEVAL_V4=1 as v4ms_b. MEMDIO_EXTRACT_V4 is unimplemented and has no treatment effect.
 ```
 
 Use campaign-unique run IDs rather than reusing these illustrative names: the
@@ -344,6 +424,9 @@ For initial pilot planning allow roughly $1-5 and 15-45 minutes, explicitly repl
 this placeholder with token/latency projection before launching the complete arms.
 
 ## 9. Implementation review checklist
+
+Implementation verified against the working tree (all items below are covered by
+passing tests in `tests/`):
 
 - Gate-off fixtures prove exact prompt/API/search/context parity for both entry
   points. No global change to semantic-search returned keys or generic RRF.

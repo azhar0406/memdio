@@ -4,6 +4,7 @@ Ported from: https://github.com/xiaowu0162/LongMemEval/blob/main/src/evaluation/
 Uses task-specific prompts for each of the 6 question types.
 """
 
+import os
 import time
 
 from openai import OpenAI
@@ -119,23 +120,31 @@ def evaluate_single(
             hypothesis=hypothesis,
         )
 
+    judge_max = int(os.getenv("MEMDIO_JUDGE_MAX_TOKENS", "10"))
     for attempt in range(max_retries):
         try:
             if provider == "openai":
                 response = client.responses.create(
                     model=judge_model,
                     input=prompt,
-                    max_output_tokens=10,
+                    max_output_tokens=judge_max,
                 )
-                raw = response.output_text.strip().lower()
+                raw = (response.output_text or "").strip().lower()
             else:
                 response = client.chat.completions.create(
                     model=judge_model,
                     messages=[{"role": "user", "content": prompt}],
                     temperature=0,
-                    max_tokens=10,
+                    max_tokens=judge_max,
                 )
-                raw = response.choices[0].message.content.strip().lower()
+                raw = (response.choices[0].message.content or "").strip().lower()
+            if not raw:
+                details = getattr(response, "incomplete_details", None)
+                reason = getattr(details, "reason", None)
+                raise RuntimeError(
+                    f"empty judge response (status={getattr(response, 'status', None)}, "
+                    f"reason={reason}, max_tokens={judge_max})"
+                )
             label = raw.startswith("yes")
             return {
                 "question_id": question_id,
@@ -150,10 +159,17 @@ def evaluate_single(
                 print(f"  Judge retry {attempt + 1}/{max_retries} after {wait}s: {e}")
                 time.sleep(wait)
             else:
+                # Exhausted retries: mark as an explicit error, not an incorrect
+                # answer. Downstream aggregation must exclude error rows from the
+                # accuracy denominator rather than score them as "no".
                 return {
                     "question_id": question_id,
                     "question_type": question_type,
                     "is_abstention": is_abstention,
-                    "label": False,
+                    # label=None (not False) => unscored. A None label can never be
+                    # summed as a correct/incorrect answer, even by a consumer that
+                    # forgets to check the error field.
+                    "label": None,
+                    "error": f"judge: {e}",
                     "judge_raw": f"ERROR: {e}",
                 }

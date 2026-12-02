@@ -762,6 +762,10 @@ class StorageManager:
         from memdio.core.rerank import reciprocal_rank_fusion
 
         fact_only = route and classify_query(query) in ("aggregation", "temporal")
+        if os.getenv("MEMDIO_RETRIEVAL_V4") == "1":
+            from memdio.core.retrieval_v4 import protected_search
+
+            return protected_search(self, query, top_k, fact_only=fact_only)
         fetch = top_k * 3 if fact_only else top_k
 
         def keep(r):
@@ -782,6 +786,12 @@ class StorageManager:
                 results.setdefault(r["id"], r)
         except Exception:
             pass
+
+        # Memories stored without extraction have no fact-tagged records. If
+        # the routed search finds no facts, retain useful raw evidence instead
+        # of returning an empty result. The retry cannot route a second time.
+        if fact_only and not results:
+            return self.recall(query, top_k=top_k, route=False)
 
         fused = [d for d, _ in reciprocal_rank_fusion([fts_ids, sem_ids])]
         final_k = 30 if fact_only else top_k

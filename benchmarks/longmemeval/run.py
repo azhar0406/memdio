@@ -28,32 +28,83 @@ from benchmarks.config import (
     OPENAI_ANSWER_MODELS,
     OPENAI_JUDGE_MODEL,
 )
-from benchmarks.longmemeval.answer import distill_context, expand_query, generate_answer, get_client
+from benchmarks.longmemeval.answer import (
+    classify_question,
+    distill_context,
+    expand_query,
+    generate_answer,
+    get_client,
+)
 from benchmarks.longmemeval.download import load_dataset
 from benchmarks.longmemeval.evaluate import evaluate_single, get_judge_client
 from benchmarks.longmemeval.extract import extract_facts, extract_model, extraction_enabled
-from benchmarks.longmemeval.ingest import cleanup_question_db, ingest_question
+from benchmarks.longmemeval.ingest import cleanup_bench_dirs, ingest_question
 from benchmarks.longmemeval.report import print_report, save_results
+from benchmarks.longmemeval.provenance import build_provenance
 from benchmarks.longmemeval.search import _needs_exhaustive, format_context, hybrid_search
+from memdio.core.preference import (
+    enabled as preference_profile_enabled,
+    load_profile,
+    render as render_preference_profile,
+    select_relevant,
+)
 
 
-def save_checkpoint(run_id: str, model: str, completed: dict, results: list[dict]):
+def save_checkpoint(run_id: str, model: str, completed: dict, results: list[dict], provenance=None):
     """Save checkpoint for resume capability."""
     os.makedirs(CHECKPOINTS_DIR, exist_ok=True)
     path = os.path.join(CHECKPOINTS_DIR, f"{run_id}_{model.replace('/', '_')}.json")
     with open(path, "w") as f:
-        json.dump({"completed": completed, "results": results}, f)
+        data = {"completed": completed, "results": results}
+        if provenance is not None:
+            data["provenance"] = provenance
+        json.dump(data, f)
     return path
 
 
-def load_checkpoint(run_id: str, model: str) -> tuple[dict, list[dict]]:
+def load_checkpoint(run_id: str, model: str, provenance=None) -> tuple[dict, list[dict]]:
     """Load checkpoint if exists."""
     path = os.path.join(CHECKPOINTS_DIR, f"{run_id}_{model.replace('/', '_')}.json")
     if os.path.exists(path):
         with open(path) as f:
             data = json.load(f)
+        previous = data.get("provenance")
+        if provenance is not None and data.get("completed"):
+            if previous is None:
+                # Historical results cannot be retroactively certified.
+                provenance["prior_checkpoint_unverified"] = True
+                print("WARNING: legacy checkpoint has no provenance; resumed results are unverified.")
+            else:
+                if previous.get("prior_checkpoint_unverified"):
+                    provenance["prior_checkpoint_unverified"] = True
+                if previous != provenance:
+                    raise ValueError("Checkpoint provenance differs from current run; use a new run ID.")
         return data["completed"], data["results"]
     return {}, []
+
+
+ERR_MSG_LIMIT = 120
+
+
+def _error_str(type_name: str, exc: BaseException) -> str:
+    """Compact "Type: message" for error rows.
+
+    Provider SDK errors can carry multi-kilobyte response bodies; keep only the
+    exception type name and a bounded slice of the message so checkpoints and
+    reports stay readable. The type name is always included so operators can
+    still distinguish an empty provider response from a code/config failure.
+    """
+    msg = str(exc)
+    if len(msg) > ERR_MSG_LIMIT:
+        msg = msg[:ERR_MSG_LIMIT] + "...(truncated)"
+    return f"{type_name}: {msg}"
+
+
+def result_status(result: dict) -> str:
+    """One-word progress label; pipeline errors are distinct from scored failures."""
+    if result.get("error"):
+        return "ERROR"
+    return "PASS" if result.get("label") else "FAIL"
 
 
 def process_question(
@@ -76,14 +127,14 @@ def process_question(
             emodel = extract_model()
             def _extractor(text, date, _c=answer_client, _m=emodel, _p=provider):
                 return extract_facts(_c, _m, text, date, provider=_p)
-            storage, db_dir = ingest_question(question, extractor=_extractor)
+            storage, db_dir, created_base = ingest_question(question, extractor=_extractor)
         else:
-            storage, db_dir = ingest_question(question)
+            storage, db_dir, created_base = ingest_question(question)
     except Exception as e:
         return {
             "question_id": qid, "question_type": qtype,
-            "is_abstention": "_abs" in qid, "label": False,
-            "error": f"ingest: {e}",
+            "is_abstention": "_abs" in qid, "label": None,
+            "error": f"ingest: {_error_str(type(e).__name__, e)}",
         }
 
     try:
@@ -100,6 +151,17 @@ def process_question(
 
         search_results = hybrid_search(storage, question["question"], extra_terms=extra_terms)
         context = format_context(search_results, query=question["question"])
+        # Opt-in preference profile: inject only topic-matched user preferences.
+        # No match means no profile, so behavior falls back to the control path.
+        preference_profile = None
+        if (
+            preference_profile_enabled()
+            and classify_question(question["question"]) == "preference"
+        ):
+            matched = select_relevant(
+                load_profile(db_dir), question["question"], max_items=3
+            )
+            preference_profile = render_preference_profile(matched) or None
 
         if os.getenv("MEMDIO_DISTILL") == "1":
             distill_model = os.getenv("MEMDIO_DISTILL_MODEL", "google/gemini-2.5-flash")
@@ -115,6 +177,7 @@ def process_question(
             question["question"], context,
             question_date=question.get("question_date", ""),
             provider=provider,
+            preference_profile=preference_profile,
         )
 
         eval_result = evaluate_single(
@@ -132,14 +195,18 @@ def process_question(
         return eval_result
 
     except Exception as e:
+        # Unscored error row: label=None (not False) so this main-pipeline
+        # failure is consistent with the ingest and worker error rows. It
+        # carries an ``error`` key, so the reporter excludes it from every
+        # accuracy denominator regardless; the change is a normalization.
         return {
             "question_id": qid, "question_type": qtype,
-            "is_abstention": "_abs" in qid, "label": False,
-            "error": str(e),
+            "is_abstention": "_abs" in qid, "label": None,
+            "error": _error_str(type(e).__name__, e),
         }
     finally:
         storage.close()
-        cleanup_question_db(db_dir)
+        cleanup_bench_dirs(db_dir, created_base)
 
 
 def filter_by_types(dataset: list[dict], types: list[str] | None) -> list[dict]:
@@ -198,6 +265,9 @@ def run_benchmark(
     print(f"  LongMemEval Benchmark — {model}")
     print(f"  Provider: {provider} | Judge: {judge_model}")
     print(f"  Run ID: {run_id} | Workers: {workers}")
+    if workers > 8:
+        # The design protocol caps workers at 8; more has caused OOM (10).
+        print("  WARNING: workers > 8 exceeds the validated maximum; OOM risk.")
     print(f"{'=' * 60}\n")
 
     dataset = load_dataset()
@@ -210,7 +280,8 @@ def run_benchmark(
         dataset = dataset[:limit]
     print(f"Loaded {len(dataset)} questions")
 
-    completed, results = load_checkpoint(run_id, model)
+    provenance = build_provenance(model, provider, judge_model, workers, limit, stratified, seed, question_types, dataset)
+    completed, results = load_checkpoint(run_id, model, provenance)
     if completed:
         print(f"Resuming from checkpoint: {len(completed)} already completed")
 
@@ -227,7 +298,9 @@ def run_benchmark(
     judge_client = get_judge_client(provider)
 
     start_time = time.time()
-    done_count = len(completed)
+    # Count only dataset questions present in the checkpoint (a legacy
+    # checkpoint may contain IDs from a different selection).
+    done_count = sum(1 for q in dataset if q["question_id"] in completed)
     total = len(dataset)
 
     # Process in batches to avoid overwhelming CPU/memory
@@ -250,30 +323,42 @@ def run_benchmark(
                 future_to_q[future] = (idx, question)
 
             for future in as_completed(future_to_q):
-                idx, question = future_to_q[future]
+                _idx, question = future_to_q[future]
                 qid = question["question_id"]
                 qtype = question.get("question_type", "unknown")
 
-                result = future.result()
+                try:
+                    result = future.result()
+                except Exception as e:
+                    # A worker can fail outside process_question's own guards
+                    # (e.g. storage cleanup). Record it as an explicit error so
+                    # one bad question never aborts a paid campaign.
+                    result = {
+                        "question_id": qid, "question_type": qtype,
+                        "is_abstention": "_abs" in qid, "label": None,
+                        "error": f"worker: {_error_str(type(e).__name__, e)}",
+                    }
+
                 results.append(result)
                 completed[qid] = True
                 done_count += 1
 
-                status = "PASS" if result.get("label") else "FAIL"
+                status = result_status(result)
                 error = f" ({result['error'][:40]})" if result.get("error") else ""
                 memories = result.get("num_memories_found", "?")
                 print(f"[{done_count}/{total}] {qid} ({qtype}) {status} (memories: {memories}){error}", flush=True)
 
-        # Checkpoint after each batch
-        save_checkpoint(run_id, model, completed, results)
+                # Persist after every question. An interrupt or crash mid-batch
+                # must not discard completed (and paid) LLM work.
+                save_checkpoint(run_id, model, completed, results, provenance)
 
     elapsed = time.time() - start_time
     actual_processed = len(pending)
     rate = elapsed / actual_processed if actual_processed else 0
     print(f"\nCompleted {actual_processed} questions in {elapsed:.1f}s ({rate:.2f}s/question)")
 
-    save_checkpoint(run_id, model, completed, results)
-    save_results(results, run_id, model)
+    save_checkpoint(run_id, model, completed, results, provenance)
+    save_results(results, run_id, model, provenance)
     print_report(results, model=model)
     return results
 
@@ -331,9 +416,12 @@ def main():
         print("  CROSS-MODEL COMPARISON")
         print(f"{'=' * 60}")
         for model, results in all_results.items():
-            labels = [r["label"] for r in results]
+            scored = [r for r in results if not r.get("error") and r.get("label") is not None]
+            labels = [r["label"] for r in scored]
             acc = sum(labels) / len(labels) if labels else 0
-            print(f"  {model:45s}: {acc:.1%}")
+            n_err = len(results) - len(scored)
+            suffix = f" ({n_err} errors excluded)" if n_err else ""
+            print(f"  {model:45s}: {acc:.1%}{suffix}")
         print(f"{'=' * 60}\n")
 
 

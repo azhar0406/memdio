@@ -60,3 +60,10 @@ def test_generate_answer_preserves_old_prompt_when_v2_unset(monkeypatch):
             ),
         }
     ]
+
+
+def test_answer_max_tokens_env_override(monkeypatch):
+    monkeypatch.setenv("MEMDIO_PROMPT_V2", "1")
+    monkeypatch.setenv("MEMDIO_ANSWER_MAX_TOKENS", "4000")
+    _, max_tokens = answer._build_answer_prompt("How many kits did I build?", "ctx")
+    assert max_tokens == 4000

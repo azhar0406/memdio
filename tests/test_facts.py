@@ -1,6 +1,7 @@
 """Tests for the productised memory-intelligence layer (facts + remember/recall)."""
 
 from memdio.core.facts import classify_query, extract_facts
+import pytest
 
 
 def test_classify_query():
@@ -60,3 +61,9 @@ def test_recall_aggregation_prefers_facts(storage):
     assert results  # returns something
     # every returned memory in aggregation mode is a fact
     assert all((r.get("tags") or "") == "fact" for r in results)
+
+
+@pytest.mark.parametrize("query", ["How many model kits did I buy?", "When did I buy model kits?"])
+def test_recall_routed_without_extracted_facts_uses_raw_memory(storage, query):
+    mem_id = storage.remember("I bought three model kits in May.")
+    assert mem_id in [r["id"] for r in storage.recall(query, top_k=5)]

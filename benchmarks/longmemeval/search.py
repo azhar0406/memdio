@@ -23,6 +23,21 @@ _MONTH_NAMES = {
 }
 
 
+def _env_int(name: str, default: int) -> int:
+    """Read an integer env var, falling back to `default` on a malformed value.
+
+    Benchmark-only flags such as MEMDIO_EXHAUSTIVE_MAX are opt-in; a typo or
+    non-integer value should not abort a query with a ValueError.
+    """
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
 # Aggregation/counting questions ("how many kits", "total weight", "how often").
 # Counting/totalling questions. Deliberately excludes "how long" (a duration query,
 # best answered from the raw session's anchor date, not by counting facts).
@@ -106,6 +121,8 @@ def hybrid_search(
     query: str,
     top_k: int = SEARCH_TOP_K,
     extra_terms: list[str] | None = None,
+    *,
+    _route: bool = True,
 ) -> list[dict]:
     """Combine FTS5 + semantic + temporal + relation expansion.
 
@@ -117,7 +134,19 @@ def hybrid_search(
 
     # Route aggregation/temporal queries through the SAME pipeline but restricted to
     # discrete facts (raw sessions crowd out the countable facts these questions need).
-    fact_only = os.getenv("MEMDIO_ROUTE") == "1" and classify_query(query) in ("aggregation", "temporal")
+    fact_only = _route and os.getenv("MEMDIO_ROUTE") == "1" and classify_query(query) in ("aggregation", "temporal")
+    if os.getenv("MEMDIO_RETRIEVAL_V4") == "1":
+        from memdio.core.retrieval_v4 import protected_search
+
+        exhaustive = os.getenv("MEMDIO_EXHAUSTIVE") == "1" and _needs_exhaustive(query)
+        terms = [variant for word in _content_keywords(query) for variant in _keyword_variants(word)]
+        terms.extend(extra_terms or [])
+        return protected_search(
+            storage, query, top_k, fact_only=fact_only, exhaustive=exhaustive,
+            extra_terms=terms if exhaustive else (),
+            max_items=_env_int("MEMDIO_EXHAUSTIVE_MAX", 80),
+            max_raw=int(os.getenv("MEMDIO_EXHAUSTIVE_RAW", "20")), related=True,
+        )
     fetch_k = top_k * 3 if fact_only else top_k
 
     results = {}
@@ -179,6 +208,12 @@ def hybrid_search(
         except Exception:
             pass
 
+    # A corpus ingested without extraction has no facts. Fall back to the raw
+    # hybrid search when the fact route yields nothing, without mutating the
+    # process environment (benchmark questions can run concurrently).
+    if fact_only and not results:
+        return hybrid_search(storage, query, top_k, extra_terms, _route=False)
+
     final_k = 30 if fact_only else top_k
     if rerank_mode == "1":
         rankings = [fts_ids, sem_ids]
@@ -223,7 +258,7 @@ def hybrid_search(
     # raw sessions that contain the missed instances (memory-as-index,
     # chunk-as-payload). Flag-gated for A/B.
     if os.getenv("MEMDIO_EXHAUSTIVE") == "1" and _needs_exhaustive(query):
-        max_items = int(os.getenv("MEMDIO_EXHAUSTIVE_MAX", "80"))
+        max_items = _env_int("MEMDIO_EXHAUSTIVE_MAX", 80)
         max_raw = int(os.getenv("MEMDIO_EXHAUSTIVE_RAW", "20"))
         seen = {m["id"] for m in ranked}
         extra_facts, extra_raw_sem, extra_raw_kw = [], [], []

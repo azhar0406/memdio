@@ -97,3 +97,84 @@ def test_extract_model_reads_env_with_default(monkeypatch):
 
     monkeypatch.setenv("MEMDIO_EXTRACT_MODEL", "custom/model")
     assert extract.extract_model() == "custom/model"
+
+
+def test_v4_chat_retries_only_confirmed_truncation(monkeypatch):
+    monkeypatch.setenv("MEMDIO_EXTRACT_V4_PROMPT", "1")
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        content = "Old fact.\npartial" if len(calls) == 1 else "New fact.\nAnother fact."
+        reason = "length" if len(calls) == 1 else "stop"
+        return SimpleNamespace(choices=[SimpleNamespace(
+            message=SimpleNamespace(content=content), finish_reason=reason
+        )])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    assert extract.extract_facts(client, "model", "session") == ["New fact.", "Another fact."]
+    assert [c["max_tokens"] for c in calls] == [700, 1400]
+    assert "incidental mentions" in calls[0]["messages"][0]["content"]
+
+
+def test_v4_retry_failure_preserves_complete_original_lines(monkeypatch):
+    monkeypatch.setenv("MEMDIO_EXTRACT_V4_PROMPT", "1")
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 2:
+            raise RuntimeError("retry failed")
+        return SimpleNamespace(choices=[SimpleNamespace(
+            message=SimpleNamespace(content="Complete fact.\nIncomp"), finish_reason="length"
+        )])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    assert extract.extract_facts(client, "model", "session") == ["Complete fact."]
+    assert len(calls) == 2
+
+
+def test_v4_responses_double_cap_drops_partial_line(monkeypatch):
+    monkeypatch.setenv("MEMDIO_EXTRACT_V4_PROMPT", "1")
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(output_text="Complete.\nPartial", status="incomplete",
+                               incomplete_details=SimpleNamespace(reason="max_output_tokens"))
+
+    client = SimpleNamespace(responses=SimpleNamespace(create=create))
+    assert extract.extract_facts(client, "model", "session", provider="openai") == ["Complete."]
+    assert [c["max_output_tokens"] for c in calls] == [700, 1400]
+
+
+def test_v4_gate_off_and_unknown_finish_do_not_retry(monkeypatch):
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Fact."))])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    for flag in ("0", "1"):
+        monkeypatch.setenv("MEMDIO_EXTRACT_V4_PROMPT", flag)
+        assert extract.extract_facts(client, "model", "session") == ["Fact."]
+    assert len(calls) == 2
+    assert calls[0]["messages"][0]["content"] == extract.EXTRACT_PROMPT.format(
+        date="unknown", session="session"
+    )
+    assert all(c["max_tokens"] == 700 for c in calls)
+
+
+def test_extract_max_tokens_env_override(monkeypatch):
+    monkeypatch.setenv("MEMDIO_EXTRACT_V4_PROMPT", "1")
+    monkeypatch.setenv("MEMDIO_EXTRACT_MAX_TOKENS", "3000")
+    calls = []
+    def create(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(choices=[SimpleNamespace(
+            message=SimpleNamespace(content="Fact."), finish_reason="stop"
+        )])
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    assert extract.extract_facts(client, "model", "session") == ["Fact."]
+    assert calls[0]["max_tokens"] == 3000

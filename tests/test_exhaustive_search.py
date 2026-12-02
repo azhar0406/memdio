@@ -4,6 +4,7 @@ import pytest
 
 from benchmarks.longmemeval.search import (
     _content_keywords,
+    _env_int,
     _needs_exhaustive,
     format_context,
     hybrid_search,
@@ -81,6 +82,13 @@ def test_exhaustive_off_by_default():
     assert len(results) <= 6
 
 
+@pytest.mark.parametrize("query", ["How many model kits did I buy?", "When did I buy model kits?"])
+def test_routed_search_without_facts_falls_back_to_raw(storage, monkeypatch, query):
+    monkeypatch.setenv("MEMDIO_ROUTE", "1")
+    mem_id = storage.store("I bought three model kits in May.")
+    assert mem_id in [r["id"] for r in hybrid_search(storage, query, top_k=5)]
+
+
 def test_exhaustive_unions_facts_and_raw(monkeypatch):
     monkeypatch.setenv("MEMDIO_EXHAUSTIVE", "1")
     storage = FakeStorage(MEMS)
@@ -128,3 +136,29 @@ def test_format_context_order_preserved_without_flag():
     ]
     ctx = format_context(results, query="In what order did I visit the museums?")
     assert ctx.index("second event") < ctx.index("first event")
+
+
+def test_env_int_defaults_when_unset(monkeypatch):
+    monkeypatch.delenv("MEMDIO_EXHAUSTIVE_MAX", raising=False)
+    assert _env_int("MEMDIO_EXHAUSTIVE_MAX", 80) == 80
+
+
+def test_env_int_parses_valid_value(monkeypatch):
+    monkeypatch.setenv("MEMDIO_EXHAUSTIVE_MAX", "50")
+    assert _env_int("MEMDIO_EXHAUSTIVE_MAX", 80) == 50
+
+
+def test_env_int_falls_back_on_malformed_value(monkeypatch):
+    # A non-integer value must not raise ValueError or abort the query.
+    monkeypatch.setenv("MEMDIO_EXHAUSTIVE_MAX", "eighty")
+    assert _env_int("MEMDIO_EXHAUSTIVE_MAX", 80) == 80
+
+
+def test_exhaustive_respects_max_items_via_env(monkeypatch):
+    # Malformed MEMDIO_EXHAUSTIVE_MAX falls back to the default cap instead of raising.
+    monkeypatch.setenv("MEMDIO_EXHAUSTIVE", "1")
+    monkeypatch.setenv("MEMDIO_EXHAUSTIVE_MAX", "not-a-number")
+    storage = FakeStorage(MEMS)
+    results = hybrid_search(storage, "How many kits have I bought?", top_k=1)
+    # Still unions facts and raw without erroring out.
+    assert {"f1", "f2", "r1", "r2"}.issubset({r["id"] for r in results})
