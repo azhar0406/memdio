@@ -17,7 +17,7 @@ import statistics
 import time
 import tracemalloc
 from dataclasses import dataclass, field, asdict
-from typing import Callable, List
+from typing import List
 
 import memdio_rs
 

@@ -446,6 +446,7 @@ def measure_standalone_codec_rust(roundtrips: int, encode, decode, backend: str 
     try:
         samples = []
         for text in texts:
+            encode(text)
             start = time.perf_counter()
             for _ in range(roundtrips):
                 decode(encode(text))
@@ -585,7 +586,7 @@ def measure_semantic_python(n_memories: int, queries: list[str], top_k: int) -> 
         vecs = _make_vectors(n_memories, SEMANTIC_VECTOR_DIM)
         # One representative query vector per distinct query word-shape.
         query_vec = _make_vectors(1, SEMANTIC_VECTOR_DIM, seed=99)[0]
-        warmup = _cosine_top_k(vecs, query_vec, top_k)
+        _ = _cosine_top_k(vecs, query_vec, top_k)
         samples: list[float] = []
         for _ in queries:
             start = time.perf_counter()
@@ -646,7 +647,7 @@ def measure_semantic_rust(n_memories: int, encode, decode, backend: str | None =
     try:
         vecs = _make_vectors(n_memories, SEMANTIC_VECTOR_DIM, seed=7)
         query_vec = _make_vectors(1, SEMANTIC_VECTOR_DIM, seed=99)[0]
-        warmup = scan(vecs, query_vec, 5)
+        _ = scan(vecs, query_vec, 5)
         samples: list[float] = []
         for _ in range(20):
             start = time.perf_counter()

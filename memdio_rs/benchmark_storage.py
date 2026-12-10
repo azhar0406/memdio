@@ -13,9 +13,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import statistics
 import time
-from collections import defaultdict
 from dataclasses import dataclass, field, asdict
 from typing import Callable, Dict, List
 
@@ -23,7 +21,6 @@ from typing import Callable, Dict, List
 # memdio package (fastembed, sqlite-vector, etc.) is not installed.
 try:
     from memdio.core.storage import StorageManager  # type: ignore
-    from memdio.core.encoder import BinaryEncoder  # type: ignore
     _HAVE_MEMDIO = True
 except Exception:
     _HAVE_MEMDIO = False

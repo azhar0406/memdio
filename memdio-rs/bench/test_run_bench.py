@@ -243,7 +243,6 @@ def test_proxy_flag_records_proxy_note():
 # ---------------------------------------------------------------------------
 
 import os
-import sys as _sys
 
 
 def test_rust_measurements_bound_to_native_functions_not_shared_global():

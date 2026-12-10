@@ -29,7 +29,6 @@ No numpy, soundfile, fastembed or torch is required for these pure functions.
 
 from __future__ import annotations
 
-import math
 import struct
 import zlib
 from typing import List, Optional

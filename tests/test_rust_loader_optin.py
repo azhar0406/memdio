@@ -21,11 +21,8 @@ Non-benchmark. Requires numpy for the pure-Python reference codec.
 from __future__ import annotations
 
 import importlib
-import os
-
 import pytest
 
-import memdio_rs._loader as _loader
 
 
 def _native_available() -> bool:

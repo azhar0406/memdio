@@ -67,8 +67,6 @@ class TestECC:
         # ``len(chunk) + 32`` bytes (systematic: data prefix + 32 parity).
         # A short final chunk is *not* padded, so its block is
         # ``final_data + 32`` bytes. Total = sum over chunks of (len + 32).
-        import math
-
         n = len(data)
         full_chunks = n // 223
         remainder = n % 223
@@ -101,8 +99,6 @@ class TestECC:
         # ReedSolomonECC (both follow reedsolo.RSCodec(32), no short-chunk
         # padding). Each chunk's block is ``len(chunk) + 32`` bytes; the data
         # shards are systematic (prefix of each block), recovered by decode.
-        import math
-
         def expected_len(n):
             full = n // 223
             rem = n % 223

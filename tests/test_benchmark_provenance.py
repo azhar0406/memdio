@@ -131,5 +131,5 @@ def test_write_extract_record_appends_jsonl(tmp_path):
     # Second append.
     extract.write_extract_record(record, path)
     with open(path) as handle:
-        lines = [l for l in handle.read().splitlines() if l]
+        lines = [line for line in handle.read().splitlines() if line]
     assert len(lines) == 2

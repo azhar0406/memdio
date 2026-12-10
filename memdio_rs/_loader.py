@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import importlib
 import os
-from typing import List, Optional
+from typing import Optional
 
 # Prefer the compiled extension only when the user opts in.
 _USE_RUST = os.environ.get("MEMDIO_USE_RUST", "").strip().lower() in ("1", "true", "yes", "on")
