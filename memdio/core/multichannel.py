@@ -68,23 +68,53 @@ class MultiChannelEncoder:
         return max(0, min(VALUES_PER_CHANNEL - 1, val))
 
     def _prepare_data(self, text: str) -> bytes:
-        """Text -> UTF-8 -> zlib -> ECC -> header + payload."""
+        """Text -> UTF-8 -> zlib -> ECC -> header + payload.
+
+        Reed-Solomon ECC is a **hard requirement** for the MC3M wire format: the
+        payload length and CRC are computed over the RS-encoded bytes, and the Rust
+        backend always expects an RS-framed payload. Encoding without RS would
+        silently produce a *different* wire format (shorter payload, different
+        CRC) that the Rust decoder cannot parse ("malformed payload: block
+        shorter than parity"). We therefore fail loudly when reedsolo /
+        ``memdio.core.ecc`` is unavailable instead of falling back to a zlib-only
+        payload, and preserve the original data format.
+        """
         raw = text.encode("utf-8")
         compressed = zlib.compress(raw, level=6)
 
-        try:
-            from memdio.core.ecc import ReedSolomonECC
-            ecc = ReedSolomonECC()
-            payload = ecc.encode(compressed)
-        except ImportError:
-            payload = compressed
+        # Fail loudly if the ECC layer (and its hard dependency `reedsolo`) is
+        # unavailable, rather than silently changing the wire format. This keeps
+        # Rust<->Python cross-backend interoperability from silently breaking.
+        from memdio.core.ecc import ReedSolomonECC  # noqa: F401
+
+        ecc = ReedSolomonECC()
+        payload = ecc.encode(compressed)
 
         crc = zlib.crc32(payload) & 0xFFFFFFFF
         header = struct.pack(HEADER_FORMAT, HEADER_MAGIC, HEADER_VERSION, len(payload), crc)
         return header + payload
 
     def _extract_data(self, data: bytes) -> str:
-        """Header + payload -> verify -> ECC decode -> decompress -> text."""
+        """Header + payload -> verify -> ECC decode -> decompress -> text.
+
+        Wire-format rules enforced here:
+
+        * The payload MUST be Reed-Solomon framed (``reedsolo`` via
+          ``memdio.core.ecc``; see ``_prepare_data``). ``reedsolo>=1.7.0`` is a
+          declared production dependency, so a correctly installed memdio never
+          emits a non-RS payload.
+        * **Historical zlib-only blobs** — the exact format the *pre-fix*
+          ``_prepare_data`` silently emitted when ``reedsolo`` was missing (valid
+          ``MC3M`` header + valid CRC over raw zlib bytes, no RS framing) are an
+          **invalid, non-production wire format**. They are deliberately *not*
+          silently accepted: the RS decode of a non-RS payload raises
+          ``ReedSolomonError`` -> ``DecodeError`` (or a downstream ``zlib.error``
+          -> ``DecodeError``). This is a loud, explicit failure, not a silent wrong
+          decode. See ``tests/test_reedsolo_dependency.py`` for the regression
+          covering this legacy format.
+        * A missing ``reedsolo`` import here propagates as ``ImportError`` (loud),
+          not a fallback to plain-zlib decode.
+        """
         if len(data) < HEADER_SIZE:
             raise ValueError("Data too short for header")
 
@@ -105,14 +135,20 @@ class MultiChannelEncoder:
             raise ValueError(f"CRC mismatch: {expected_crc:#010x} vs {actual_crc:#010x}")
 
         try:
+            # reedsolo is a hard dependency of the MC3M wire format (see
+            # _prepare_data). Import failing here means we cannot decode an
+            # RS-framed blob, so fail loudly instead of treating the payload as
+            # plain zlib (which would corrupt silently). The ``ReedSolomonError``
+            # branch below is kept for a genuinely corrupt-but-encoded blob.
             from memdio.core.ecc import ReedSolomonECC
-            from reedsolo import ReedSolomonError
+            from reedsolo import ReedSolomonError as _RSDecodeError
 
             ecc = ReedSolomonECC()
             payload = ecc.decode(payload)
         except ImportError:
-            pass
-        except ReedSolomonError as e:
+            # reedsolo / ecc unavailable: cannot decode an RS-framed blob.
+            raise
+        except _RSDecodeError as e:
             raise DecodeError("unrecoverable/corrupt memory blob") from e
 
         try:
@@ -171,9 +207,31 @@ class MultiChannelEncoder:
         return signal
 
     def decode(self, signal: np.ndarray) -> str:
-        """Decode multi-channel audio signal back to text."""
+        """Decode multi-channel audio signal back to text.
+
+        The FFT is evaluated on a zero-padded segment so its frequency resolution
+        is finer than the 6-bit value step within each channel. At the default
+        segment length (960 samples, 48 kHz) the native rfft bin spacing is
+        50 Hz (``sample_rate / segment_length``); each 6-bit value step spans only
+        ~14.3 Hz across the 900 Hz channel, so the native bin is *coarser/larger*
+        than a value step. The raw peak-detection therefore mis-assigns low
+        non-zero values (e.g. val=1 landing on val=0), which — compounded by
+        cross-channel amplitude interference — corrupts the payload and fails the
+        CRC. Padding to the next power-of-two >= 4x the native segment length
+        (4096 bins here) brings the bin spacing down to ~11.7 Hz < 14.3 Hz, giving
+        each value step roughly one bin so the parabolic-interpolated peak
+        resolves correctly. This only changes the resolution at which we read the
+        signal; it does not alter ``encode``.
+        """
         num_slots = len(signal) // self.segment_length
-        slots = []
+        slots: list = []
+        # Zero-pad so the FFT has at least 4x the native bin density; use the next
+        # power-of-two >= 4x the segment for a clean radix-2 transform.
+        target = self.segment_length * 4
+        pad_len = 1
+        while pad_len < target:
+            pad_len *= 2
+        pad_len -= self.segment_length
 
         for i in range(num_slots):
             start = i * self.segment_length
@@ -182,8 +240,9 @@ class MultiChannelEncoder:
             if len(segment) < self.segment_length:
                 break
 
-            fft = np.fft.rfft(segment)
-            freqs = np.fft.rfftfreq(len(segment), 1 / self.sample_rate)
+            padded = np.pad(segment, (0, pad_len))
+            fft = np.fft.rfft(padded)
+            freqs = np.fft.rfftfreq(padded.shape[0], 1 / self.sample_rate)
             magnitudes = np.abs(fft)
             magnitudes[0] = 0  # ignore DC
 
