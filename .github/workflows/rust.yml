@@ -37,9 +37,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Set up Rust
-        uses: actions/setup-rust@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          cache: false
+          toolchain: "1.79.0"
 
       - name: Cargo test
         # No PYO3_PYTHON / RUSTFLAGS: build.rs detects Python from the interpreter
@@ -71,9 +71,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Set up Rust
-        uses: actions/setup-rust@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          cache: false
+          toolchain: "1.79.0"
 
       - name: Install maturin
         run: python -m pip install --upgrade pip maturin
