@@ -446,7 +446,6 @@ def measure_standalone_codec_rust(roundtrips: int, encode, decode, backend: str 
     try:
         samples = []
         for text in texts:
-            signal = encode(text)
             start = time.perf_counter()
             for _ in range(roundtrips):
                 decode(encode(text))
