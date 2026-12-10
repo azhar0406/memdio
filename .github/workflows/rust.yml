@@ -42,12 +42,14 @@ jobs:
           toolchain: "1.79.0"
 
       - name: Cargo test
+        working-directory: memdio-rs
         # No PYO3_PYTHON / RUSTFLAGS: build.rs detects Python from the interpreter
         # that `setup-python` put on PATH. A fresh checkout + clean target is the
         # intended baseline.
         run: cargo test
 
       - name: Cargo test (bench feature)
+        working-directory: memdio-rs
         # The criterion bench is behind an explicit `bench` feature so it never
         # enters the default build / wheel. Compile it on every PR and push so a
         # criterion/clap_lex MSRV regression cannot merge unnoticed.
