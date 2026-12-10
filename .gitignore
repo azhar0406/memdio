@@ -6,6 +6,15 @@ __pycache__/
 # C extensions
 *.so
 
+# Compiled platform binaries (Rust/pyo3 build outputs, wheel artifacts).
+# These are covered in-place by the `target/` and `wheels/` (and `dist/`) rules
+# below; the patterns here make the intent explicit for build artifacts that may
+# land elsewhere (e.g. a wheel copied to the repo root). Source, tests, and
+# tracked files are never affected, and existing artifacts on disk are left
+# untouched (ignore rules only control version-control tracking, not files).
+*.dylib
+*.whl
+
 # Distribution / packaging
 .Python
 build/

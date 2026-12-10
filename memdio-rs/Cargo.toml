@@ -1,0 +1,63 @@
+[package]
+name = "memdio-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Rust re-implementation of memdio's core codecs: zlib, Reed-Solomon ECC, CRC32 and frequency-encode/decode to FLAC audio. Pure Python fallback when the compiled extension is unavailable."
+license = "MIT"
+authors = ["Azhar <azhar.saec@gmail.com>"]
+
+[lib]
+name = "memdio_rs_native"
+crate-type = ["cdylib", "rlib"]
+
+# Benchmarks (criterion) are behind an explicit `bench` feature so the default
+# release build -- and therefore the distributable wheel -- does NOT pull in
+# criterion's dependency graph. criterion 0.5 -> clap 4.x -> clap_lex 1.1.2 uses
+# edition2024, which is not supported by the Debian 12 / rustc 1.75 builder used
+# for the cp311-manylinux wheel; keeping them out of the default feature set makes
+# the wheel reproducible from the frozen source at that toolchain. Enable with
+# `cargo build --release --features bench` or `cargo test --benches`.
+[features]
+bench = []
+
+[[bench]]
+name = "benchmark"
+path = "bench/benchmark.rs"
+harness = false
+required-features = ["bench"]
+
+[dependencies]
+flate2 = "1.1.11"
+# `extension-module` (restored — the standard pyo3 convention for extension
+# modules) tells pyo3-ffi to keep the CPython symbols of the cdylib UNDEFINED
+# — no `cargo:rustc-link-lib` for libpython is emitted for this crate's
+# targets (macOS/Linux), so the extension stays portable across interpreters.
+# `auto-initialize` lets pyo3's own `pyo3-ffi` build script link the shared
+# Python library for the standalone test/bench binaries, so `cargo test` and
+# `cargo test --benches` work with no machine-specific `RUSTFLAGS`. See
+# build.rs for how the libpython link is re-scoped to test/bench targets only.
+pyo3 = { version = "0.26", features = ["extension-module", "auto-initialize"] }
+
+# `reed-solomon-erasure` was removed: the legacy `ReedSolomonECC` used its
+# mismatched two-shard API (which overflowed on chunked input and produced
+# bytes non-identical to `reedsolo`). It is now a byte-identical port of the
+# Python `reedsolo.RSCodec(32)` via `multichannel::Gf` (see src/lib.rs:33).
+
+[dev-dependencies]
+# criterion is a dev-only dependency: it is never compiled into the release library
+# or the distributable wheel. It is only pulled in when explicitly building the bench
+# (`--features bench` / `cargo test --benches`). See the `bench` feature +
+# `[[bench]] required-features` below, which is what keeps criterion out of the wheel
+# build and makes the wheel reproducible at the pinned (older) builder toolchain.
+criterion = { version = "0.5", features = ["async_tokio"] }
+
+[profile.release]
+lto = false
+
+[build-dependencies]
+# Used by build.rs (with the `resolve-config` feature so `resolve_interpreter_config()`
+# is available) to discover the active Python library name/directory — the same
+# resolver pyo3-ffi itself uses — so build.rs can emit libpython link flags scoped
+# to the test/bench targets only. It is a build-dependency, so it never enters the
+# wheel's runtime dependency graph or the frozen builder's default feature set.
+pyo3-build-config = { version = "0.26", features = ["resolve-config"] }

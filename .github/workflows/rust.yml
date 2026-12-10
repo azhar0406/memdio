@@ -1,0 +1,179 @@
+name: Rust
+
+on:
+  push:
+  pull_request:
+
+# Rust (pyo3) build and integration tests for the `memdio-rs` crate.
+#
+# The build is self-contained: `memdio-rs/build.rs` uses `pyo3-build-config`
+# to discover the active Python interpreter's library directory at build time, so
+# `cargo test` links CPython symbols for the integration-test/bench binaries WITHOUT
+# any machine-specific `RUSTFLAGS` or `PYO3_PYTHON` on the command line. The only
+# requirement is a Python interpreter on PATH (provided by `setup-python`), which is
+# what `pyo3-build-config` resolves automatically.
+#
+# The distributable wheel (`maturin build`) is expected to keep CPython symbols
+# undefined (resolved at `dlopen`) and must NOT be hard-linked to the build host's
+# libpython. This invariant is asserted in CI by the "Check wheel link invariants"
+# step in the `rust-wheel` job — it fails the build if the built extension either
+# has no undefined CPython symbols or has a DT_NEEDED dependency on libpython.
+# Do NOT claim it unconditionally here; the check is what makes it true.
+jobs:
+  rust-test:
+    name: cargo test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Rust
+        uses: actions/setup-rust@v1
+        with:
+          cache: false
+
+      - name: Cargo test
+        # No PYO3_PYTHON / RUSTFLAGS: build.rs detects Python from the interpreter
+        # that `setup-python` put on PATH. A fresh checkout + clean target is the
+        # intended baseline.
+        run: cargo test
+
+      - name: Cargo test (bench feature)
+        # The criterion bench is behind an explicit `bench` feature so it never
+        # enters the default build / wheel. Compile it on every PR and push so a
+        # criterion/clap_lex MSRV regression cannot merge unnoticed.
+        run: cargo test --features bench --benches
+
+  rust-wheel:
+    name: build wheel (maturin, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Rust
+        uses: actions/setup-rust@v1
+        with:
+          cache: false
+
+      - name: Install maturin
+        run: python -m pip install --upgrade pip maturin
+
+      - name: Build wheel
+        # maturin drives cargo; build.rs resolves Python from the setup-python
+        # interpreter on PATH. The artifact is checked for the extension-module
+        # convention by the step below — see it rather than this comment.
+        run: (cd memdio-rs && maturin build --release --interpreter python${{ matrix.python-version }})
+
+      - name: Check wheel link invariants
+        # Fail closed if readelf is unavailable, the wheel is missing, or the
+        # wheel has no extension .so. `readelf` reads the dynamic symbol/dependency
+        # tables (which survive stripping) rather than `nm`. `awk` is used instead of
+        # `grep -q` because `grep -q` exits early on the first match, sending SIGPIPE
+        # to `readelf` and making the pipeline exit 141 under `pipefail` — a false
+        # failure that would break a correct wheel. The glob array + `find -print
+        # -quit` avoid `ls | head` / `find | head` the same way.
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          command -v readelf >/dev/null || { echo "FAIL: readelf (binutils) not available"; exit 1; }
+
+          shopt -s nullglob
+          wheels=(memdio-rs/target/wheels/memdio_rs-*.whl)
+          shopt -u nullglob
+          [ ${#wheels[@]} -gt 0 ] || { echo "FAIL: no memdio_rs wheel under memdio-rs/target/wheels/"; exit 1; }
+          WHEEL="${wheels[0]}"
+
+          TMP=$(mktemp -d)
+          trap 'rm -rf "$TMP"' EXIT
+          unzip -o -q "$WHEEL" -d "$TMP"
+          SO=$(find "$TMP" -name 'memdio_rs_native*.so' -print -quit)
+          [ -n "$SO" ] || { echo "FAIL: $WHEEL contains no memdio_rs_native .so"; exit 1; }
+
+          # Invariant A — undefined CPython symbols present (extension-module
+          # convention). Match `$8 ~ /Py/`, not `/Py_/`: CPython undefined symbols
+          # include `PyObject_GC_UnTrack`, `_Py_IsInitialized`, `__Py_NoneStruct`.
+          if ! readelf --dyn-syms "$SO" | awk '$7=="UND" && $8 ~ /Py/ {found=1} END {exit !found}'; then
+            echo "FAIL: no undefined CPython symbols (extension links libpython)"
+            exit 1
+          fi
+
+          # Invariant B — no DT_NEEDED on libpython.
+          if readelf -d "$SO" | awk '/NEEDED/ && /libpython/ {found=1} END {exit !found}'; then
+            echo "FAIL: extension has DT_NEEDED on libpython"
+            exit 1
+          fi
+
+          echo "PASS: $WHEEL — undefined CPython symbols present, no libpython DT_NEEDED"
+
+      - name: Check wheel link invariants (macOS)
+        # Fail closed if otool/nm are unavailable, the wheel is missing, or the
+        # wheel has no extension .so. `nm -u` reads undefined symbols (which
+        # survive stripping on Mach-O); `otool -L` reads load commands. awk
+        # END-blocks read all input — no `grep -q`/`head` early exit, so no
+        # SIGPIPE (exit 141) under `pipefail`. The glob array + `find -print
+        # -quit` avoid `ls | head` / `find | head` the same way.
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          command -v otool >/dev/null || { echo "FAIL: otool (Xcode command line tools) not available"; exit 1; }
+          command -v nm    >/dev/null || { echo "FAIL: nm (Xcode command line tools) not available"; exit 1; }
+
+          shopt -s nullglob
+          wheels=(memdio-rs/target/wheels/memdio_rs-*.whl)
+          shopt -u nullglob
+          [ ${#wheels[@]} -gt 0 ] || { echo "FAIL: no memdio_rs wheel under memdio-rs/target/wheels/"; exit 1; }
+          WHEEL="${wheels[0]}"
+
+          TMP=$(mktemp -d)
+          trap 'rm -rf "$TMP"' EXIT
+          unzip -o -q "$WHEEL" -d "$TMP"
+          SO=$(find "$TMP" -name 'memdio_rs_native*.so' -print -quit)
+          [ -n "$SO" ] || { echo "FAIL: $WHEEL contains no memdio_rs_native .so"; exit 1; }
+
+          # Capture tool output first. A tool error then fails closed explicitly,
+          # instead of making an `if tool | awk` pipeline non-zero and silently
+          # SKIPPING invariant B's FAIL branch (a fail-open hole under pipefail).
+          UNDEF=$(nm -u "$SO")   || { echo "FAIL: nm -u failed on $SO"; exit 1; }
+          DEPS=$(otool -L "$SO") || { echo "FAIL: otool -L failed on $SO"; exit 1; }
+
+          # Invariant A — undefined CPython symbols present (extension-module
+          # convention). Mach-O '_' prefix: Py* -> _Py*, _Py* -> __Py*,
+          # __Py* -> ___Py*; /^_*Py/ matches all three families.
+          if ! printf '%s\n' "$UNDEF" | awk '$1 ~ /^_*Py/ {found=1} END {exit !found}'; then
+            echo "FAIL: no undefined CPython symbols (extension resolved CPython / links libpython)"
+            exit 1
+          fi
+
+          # Invariant B — no Python.framework / libpython dependency.
+          # NR>1 skips otool's first line (the .so's own path, not a dependency).
+          if printf '%s\n' "$DEPS" | awk 'NR>1 && (/Python\.framework/ || /libpython/) {found=1} END {exit !found}'; then
+            echo "FAIL: extension links Python.framework/libpython (build.rs link-lib regression)"
+            printf '%s\n' "$DEPS"
+            exit 1
+          fi
+
+          echo "PASS: $WHEEL — undefined CPython symbols present, no Python.framework/libpython dependency"

@@ -60,7 +60,7 @@ Repository = "https://github.com/azhar0406/memdio"
 memdio = "memdio.cli.main:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["memdio"]
+packages = ["memdio", "memdio_rs"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
