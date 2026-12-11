@@ -173,6 +173,28 @@ locks/
 # Multi-agent orchestration task/review/dev-result artifacts
 .cao-tasks/
 
+# Local CAO model-routing config (read by `cao-ctl deploy` from the project root)
+/models.conf
+
+# Local orchestration helper (hardcoded paths, no consumers)
+/setup-cao-agents.sh
+
+# Rust Phase-0 gate evidence & scratch (gate evidence lives in .cao-tasks/)
+# Five specific paths that must NOT be swept up by `git add memdio-rs/`
+# (/memdio-rs/target/ is already matched by bare `target/` above; kept explicit for clarity)
+/memdio-rs/target/
+/memdio-rs/bench/results/
+/memdio-rs/bench/_readable_test_backup.txt
+/memdio-rs/tests/_dbg2.rs
+/memdio-rs/tests/_rs_ref.rs
+
+# Profiling / experiment result artifacts (measurement outputs, not source)
+# Note: experiments patterns are file-specific to avoid shadowing tracked content
+/profiling/results/
+/experiments/**/*checkpoint.json
+/experiments/atto_benchmark/results_remote/atto_benchmark_results.json
+/experiments/atto_benchmark/results_remote/atto_benchmark_results.md
+
 # Per-tool agent instruction stubs (squad-generated, near-identical)
 AGENTS.md
 GEMINI.md
