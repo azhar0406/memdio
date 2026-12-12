@@ -1,10 +1,13 @@
 """Generate answers using LLM provider APIs."""
+from __future__ import annotations
 
 import os
 import re
 import time
+from typing import TYPE_CHECKING
 
-from openai import OpenAI
+if TYPE_CHECKING:
+    from openai import OpenAI
 
 from benchmarks.config import (
     OPENAI_API_KEY,
@@ -39,7 +42,7 @@ _PREFERENCE_PATTERNS = re.compile(
 )
 
 
-def get_client(provider: str = "openrouter") -> OpenAI:
+def get_client(provider: str = "openrouter") -> "OpenAI":
     """Create a client for the selected provider."""
     if provider == "openai":
         if not OPENAI_API_KEY:
@@ -47,16 +50,18 @@ def get_client(provider: str = "openrouter") -> OpenAI:
         kwargs = {"api_key": OPENAI_API_KEY}
         if OPENAI_BASE_URL:
             kwargs["base_url"] = OPENAI_BASE_URL
+        from openai import OpenAI
         return OpenAI(**kwargs)
 
     if provider != "openrouter":
         raise ValueError(f"Unsupported provider: {provider}")
     if not OPENROUTER_API_KEY:
         raise ValueError("OPENROUTER_API_KEY not set. Add it to .env file.")
-    return OpenAI(
-        base_url=OPENROUTER_BASE_URL,
-        api_key=OPENROUTER_API_KEY,
-    )
+        from openai import OpenAI
+        return OpenAI(
+            base_url=OPENROUTER_BASE_URL,
+            api_key=OPENROUTER_API_KEY,
+        )
 
 
 ANSWER_PROMPT = """You are a helpful assistant with access to a user's conversation history stored as memories.

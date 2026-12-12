@@ -1,3 +1,8 @@
+> **SUPERSEDED (frozen history, R4).** Current revision: `plans/phase-plan-r5.md`, which
+> corrects only R4's stale status claims (E6 4/4 ACCEPTED, Phase 1 release cut DONE `v0.2.0`,
+> Phase 0 exit COMPLETE, runbook re-review APPROVED 2/2, D-001/D-007 CLOSED, register
+> D-001…D-010). Do not treat the Status or State pointer below as current.
+
 # memdio — Phase 0–6 Plan, Revision 4 (R4)
 
 **Status:** revised reconstruction. Planning only. No implementation started, nothing committed, pushed, tagged, or run on any remote host in producing this revision.

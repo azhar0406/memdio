@@ -18,9 +18,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
-from dotenv import load_dotenv
-load_dotenv()
-
 from benchmarks.config import (
     ANSWER_MODELS,
     CHECKPOINTS_DIR,
@@ -385,6 +382,8 @@ def run_benchmark(
 
 
 def main():
+    from dotenv import load_dotenv
+    load_dotenv()
     parser = argparse.ArgumentParser(description="LongMemEval benchmark for memdio")
     parser.add_argument("--provider", choices=["openrouter", "openai"], default="openrouter", help="Model provider to use")
     parser.add_argument("--model", type=str, help="Single model to test (default: all)")

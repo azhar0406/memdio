@@ -3,11 +3,14 @@
 Ported from: https://github.com/xiaowu0162/LongMemEval/blob/main/src/evaluation/evaluate_qa.py
 Uses task-specific prompts for each of the 6 question types.
 """
+from __future__ import annotations
 
 import os
 import time
+from typing import TYPE_CHECKING
 
-from openai import OpenAI
+if TYPE_CHECKING:
+    from openai import OpenAI
 
 from benchmarks.config import (
     JUDGE_MODEL,
@@ -72,7 +75,7 @@ Response: {hypothesis}
 Does the response correctly indicate that it cannot answer or doesn't have the information? Answer with only "yes" or "no"."""
 
 
-def get_judge_client(provider: str = "openrouter") -> OpenAI:
+def get_judge_client(provider: str = "openrouter") -> "OpenAI":
     """Create client for judging."""
     if provider == "openai":
         if not OPENAI_API_KEY:
@@ -80,12 +83,14 @@ def get_judge_client(provider: str = "openrouter") -> OpenAI:
         kwargs = {"api_key": OPENAI_API_KEY}
         if OPENAI_BASE_URL:
             kwargs["base_url"] = OPENAI_BASE_URL
+        from openai import OpenAI
         return OpenAI(**kwargs)
 
     if provider != "openrouter":
         raise ValueError(f"Unsupported provider: {provider}")
     if not OPENROUTER_API_KEY:
         raise ValueError("OPENROUTER_API_KEY not set. Add it to .env file.")
+    from openai import OpenAI
     return OpenAI(
         base_url=OPENROUTER_BASE_URL,
         api_key=OPENROUTER_API_KEY,
@@ -93,7 +98,7 @@ def get_judge_client(provider: str = "openrouter") -> OpenAI:
 
 
 def evaluate_single(
-    client: OpenAI,
+    client: "OpenAI",
     question_id: str,
     question_type: str,
     question: str,

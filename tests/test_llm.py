@@ -4,6 +4,8 @@ import pytest
 
 from memdio.core import llm as llm_mod
 
+pytest.importorskip("openai")
+
 
 @pytest.fixture(autouse=True)
 def clear_env(monkeypatch):

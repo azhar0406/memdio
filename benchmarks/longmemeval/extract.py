@@ -7,8 +7,10 @@ and counting discrete facts instead of re-reading raw session dumps.
 import hashlib
 import os
 import time
+from typing import TYPE_CHECKING
 
-from openai import OpenAI
+if TYPE_CHECKING:
+    from openai import OpenAI
 
 
 class EmptyResponseError(RuntimeError):
@@ -74,7 +76,7 @@ def _v4_complete_lines(text: str) -> str:
 
 
 def extract_facts(
-    client: OpenAI,
+    client: "OpenAI",
     model: str,
     session_text: str,
     session_date: str = "",
