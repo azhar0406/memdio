@@ -25,6 +25,12 @@ Also still user-only: merge of `phase4-repeats` to `main`, tag, release, PyPI pu
 
 ## Ready tasks (start here once the push is authorised)
 
+0. **Mac runner hardening + wheel pins** (`plans/review-phase4-mac-run-20261212.md`, CHANGES_REQUESTED):
+   - `mac_repeat_runner.sh:224` — `REPO_URL` is interpolated into a single-quoted heredoc; allowlist the public https GitHub URL and reject metacharacters (quote-breakout = arbitrary remote command execution).
+   - Enforce the frozen wheel pins locally and on the host (the runner only prints `shasum` at `:260`); stage a `SOURCE_HASHES` manifest.
+   - Correct the `phase4-results/mac/COMMAND.txt` wording: the wheels it lists (`884b3881…`, `5d08acd3…`) are **not** the frozen pins (`1b9f8aba…`, `48e58543…`); the pure wheel never executed. Measurements are still valid (native rebuilt from freeze-matching MD5s, Python paths byte-identical) but the provenance wording overstates.
+   - Minors: cleanup failure should exit 1; kill the harness on timeout; `TMPDIR` under the cleaned tree; `SHA256SUMS` should cover attestation/COMMAND/archive/RELOCATION; unset `NO_PROXY`.
+
 1. **Mac long-cell re-run** at the pushed pin (5 rounds, per-cell out dirs) to regenerate the long MANIFEST paths; then `verify_manifest` must be CLEAN for both cells.
 2. **Agent37 cell**: one instance, `cao-ctl track add agent37 <id> ...` at creation, `--rounds 5 --workload both`, pull to `phase4-results/a37/<workload>/`, delete, verify 404, `track done`, `cleanup check` CLEAN. Preflight is green apart from the missing remote pin (`.cao-tasks/20261212-phase4/a37-preflight.md`).
 3. **Phase 4 exit audit re-run** after 1 and 2 → expect 10 PASS / 0 PARTIAL / 0 PENDING.
