@@ -1,4 +1,6 @@
-use memdio_rs_native::{decode, encode, crc32, zlib_compress, zlib_decompress, ReedSolomonECC, HEADER_SIZE};
+use memdio_rs_native::{
+    crc32, decode, encode, zlib_compress, zlib_decompress, ReedSolomonECC, HEADER_SIZE,
+};
 
 #[test]
 fn full_pipeline_roundtrip() {
@@ -8,7 +10,11 @@ fn full_pipeline_roundtrip() {
         "User bought 3 units of the orange chair for $240 on March 15, 2025.",
     ] {
         let sig = encode(text);
-        assert_eq!(decode(&sig).as_deref(), Some(text), "roundtrip failed for {text:?}");
+        assert_eq!(
+            decode(&sig).as_deref(),
+            Some(text),
+            "roundtrip failed for {text:?}"
+        );
     }
 }
 

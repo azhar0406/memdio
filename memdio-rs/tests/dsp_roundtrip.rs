@@ -1,4 +1,4 @@
-use memdio_rs_native::{encode_to_signal, decode_from_signal};
+use memdio_rs_native::{decode_from_signal, encode_to_signal};
 
 fn cases() -> Vec<String> {
     vec![

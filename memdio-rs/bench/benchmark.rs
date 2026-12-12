@@ -6,7 +6,7 @@
 //! comparison. No remote network access is performed.
 
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
-use memdio_rs_native::{decode, encode, ReedSolomonECC, zlib_compress, zlib_decompress, crc32};
+use memdio_rs_native::{crc32, decode, encode, zlib_compress, zlib_decompress, ReedSolomonECC};
 
 /// A realistic sample: a dated conversation line with several entities.
 const SAMPLE: &str = "On March 15, 2025 the team shipped v2.1. Priest bought 12 units of the orange chair for $240. Remember: prefer dark roasts, avoid oat milk.";
