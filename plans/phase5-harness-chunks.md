@@ -37,7 +37,7 @@ File-existence spot-check at write time (2026-12-12): all "create" targets below
   1. `memdio-rs/tests/dsp_parity_and_ecc.rs` — retire `1e-9` acceptance at L92/L95; keep the diff as printed diagnostic, acceptance becomes byte-exact recovery + MC3M invariants.
   2. `tests/test_rust_dsp_cross_language.py` — replace `1e-6` signal acceptance (L327–340, L471) with byte-exact recovery both ways; keep metric diagnostic-only; retarget MC3M framing asserts at production `memdio/core/multichannel.py`, `_PyMC` for DSP only (R8/N5).
   3. `memdio_rs/__init__.py` — peak-normalize `_encode_bytes` (guard `peak > 0`); everything else byte-identical.
-  4. `memdio/core/encoder.py` — keep normalization; **remove the conditional-ECC `except ImportError` skips (L111–116 encode, L146–150 decode)**; ECC becomes unconditional with a loud, typed, import-required error (OQ-9 kills the wire-format fork).
+  4. `memdio/core/encoder.py` — keep normalization; **remove the conditional-ECC `except ImportError` skips (L111–116 encode; L149–158 decode, skips at L116 and L156)**; ECC becomes unconditional with a loud, typed, import-required error (OQ-9 kills the wire-format fork).
   5. `memdio-rs/src/lib.rs` — normalize `encode_bytes` identically; correct the false "Returns the normalized float64 signal" docstring at L79.
 - **Proving test:** `(cd memdio-rs && cargo test --locked --test dsp_parity_and_ecc)` + `MEMDIO_PARITY_REQUIRE=1 pytest -q tests/test_rust_dsp_cross_language.py` → exit 0; and both exit-gate greps pass: `! grep -rnE 'pytest\.approx|max_diff *<|1e-[0-9]' <parity test files + byte_parity.rs>` and `! grep -n 'except ImportError' memdio/core/encoder.py`.
 - **Worker note:** five single-locus edits; if one turn is too small, split 5a = items 1–2 (Rust/test tolerance removal) → 5b = items 3–5 (normalization trio) — still file-disjoint.
@@ -46,7 +46,7 @@ File-existence spot-check at write time (2026-12-12): all "create" targets below
 ## H6 — CI parity workflow + rust.yml step + shipped doc (source P5-F + P5-I)
 - **Files (create):** `.github/workflows/parity.yml`, `PARITY.md`. **Files (edit):** `.github/workflows/rust.yml` (add exactly one `cargo test --test byte_parity` step to the existing `cargo test` job; matrix L64–65 untouched). `ci.yml` unchanged.
 - **Content:** matrix `os: [ubuntu-latest, macos-latest]` × `python-version: ["3.11","3.12","3.13","3.14"]` × `MEMDIO_USE_RUST: ["0","1"]` with `MEMDIO_PARITY_REQUIRE=1`, maturin wheel build, all parity test files, junit/log upload on failure, plus the **mandatory R5 red-leg step** (scratch wheel-less venv where `pytest tests/test_native_python_byte_parity.py` must exit non-zero, asserted with `test $? -ne 0`). `PARITY.md` lists exactly the §1.2/§1.3 tables, authority-register pointer, golden-regeneration rule (`--check` fails on drift; never regenerate to make a host pass), `MEMDIO_PARITY_REQUIRE`, claimed targets, `decisions.md` pointer — zero "approximate parity" wording.
-- **Proving test:** `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/parity.yml'))"` → exit 0 (syntax); the R5 red-leg command returns non-zero in a local scratch venv as required; filenames listed in `PARITY.md` set-equal the existing `tests/test_*parity*.py` set. (Full CI green is checked in the Phase 5 exit, not in this chunk.)
+- **Proving test:** `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/parity.yml'))"` → exit 0 (syntax); the R5 red-leg command returns non-zero in a local scratch venv as required; filenames listed in `PARITY.md` set-equal the explicit python parity-test set — `tests/test_native_python_byte_parity.py`, `tests/test_codec_determinism.py`, `tests/test_codec_parity_matrix.py`, `tests/test_loader_pipeline_parity.py` (naming `test_codec_determinism.py` keeps it from being silently dropped by the `tests/test_*parity*.py` glob). (Full CI green is checked in the Phase 5 exit, not in this chunk.)
 - **Depends on:** H2–H5 (quoting final, stable test filenames). **Frozen-gate risk:** none (only `.github/workflows/*` + root `PARITY.md`). **Hosts:** GHA runners only — **Agent37/Mac Mini never invoked**.
 
 ---
@@ -67,3 +67,7 @@ H1 ──┬──► H2 ─────────────┐
 ## Phase 5 exit criterion (one line)
 
 Parity suite green in CI on all claimed targets (Ubuntu + macOS × Python 3.11–3.14 × `MEMDIO_USE_RUST {0,1}`) with zero divergent code paths shipped and every residual deviation either fixed or recorded as a user-approved exception in `decisions.md` — there is no "approximate parity" category.
+
+---
+
+Review items applied (2026-12-12): D1 — H5 item 4 decode skip now cites `L149–158` with skips at L116 and L156 (verified `memdio/core/encoder.py` L116/L156); D2 — H6 proving test names the four parity-test modules explicitly so `test_codec_determinism.py` is no longer dropped by the `tests/test_*parity*.py` glob. All other citations re-verified against the working copy (H1 L105–145, H5 L92/L95, L327–340/L471, lib.rs L79, rust.yml L64–65, bench L161/171/181).

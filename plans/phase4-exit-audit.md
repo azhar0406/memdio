@@ -1,6 +1,6 @@
 # Phase 4 exit audit — R4 (re-run against the CURRENT tree)
 
-**Audit snapshot:** tree audited at local commit `7aa7bee` (parent `ad91c42`, branch `phase4-repeats`) **plus the working tree**, audited 2026-12-12. Commit `7aa7bee` exists only locally — it is **not pushed** to any upstream and **not merged**. Supersedes the R3 audit. Every row re-verified by direct command execution or file read at snapshot time.
+**Audit snapshot:** tree audited at local commit `cdf908d` (parent `7aa7bee`, branch `phase4-repeats`) **plus the working tree**, audited 2026-12-12. Commit `cdf908d` exists only locally — it is **not pushed** to any upstream and **not merged**. Supersedes the R4 audit. Every row re-verified by direct command execution or file read at snapshot time.
 
 **Tooling:** `.venv/bin/python` (Python 3.14.6), pytest 9.1.1, ruff 0.15.20.
 
@@ -14,7 +14,7 @@
 | (b) `.venv/bin/python -m pytest memdio-rs/bench -q` | FAIL | Collection interrupted: `ERROR memdio-rs/bench/test_compose_parity.py` — `SyntaxError: ':' expected after dictionary key` at `memdio-rs/bench/compose_parity.py:347` (`as_ratio=ratio,` instead of `"as_ratio": ratio,`). 1 error during collection, 0 tests ran. | `compose_parity.py` is modified (git status `M`) and syntactically broken in the current tree. |
 | (c) ruff clean | FAIL | `.venv/bin/python -m ruff check memdio-rs/bench/` → 2 errors, both `invalid-syntax` at `compose_parity.py:347` (`as_ratio=ratio,`). | Not clean until the syntax error is fixed. Source not edited by this audit. |
 | (d) Mac per-cell artifacts + MANIFESTs | PARTIAL | `phase4-results/mac/results/short/` and `.../long/` each contain 5 timing JSONs, 1 parity JSON, 1 parity summary.md, 1 postfix-MANIFEST.txt, and 5 raw-*/ dirs. Short manifest verifies CLEAN (verify_manifest exit 0, 7 OK). Long manifest records paths `results/<file>` (no `long/` component) though files live at `results/long/<file>`; verify_manifest exit 2 (0 OK / 7 FAIL). `RELOCATION.md` records the relocation and re-verifies 7/7 sha256+size matches. | Long-manifest pre-relocation path caveat: paths differ because the long cell ran at 12:03 (pre per-cell out-dir fix) and short at 12:21 (post fix). Hashes are intact; only path layout is stale. |
-| (e) Four fixes verdicts | (see sub-table) | claims r2 APPROVED; compose r2 APPROVED; stats-spec r3 APPROVED; manifest r2 PENDING. | Detail below. |
+| (e) Four fixes verdicts | (see sub-table) | claims r2 APPROVED; compose r4 APPROVED; stats-spec r3 APPROVED; manifest r2 PENDING. | Detail below. |
 | (f) Agent37 cell NOT RUN | FAIL (hard blocker) | `phase4-results/a37/` does not exist. `status.md` Session 8b: hard blocker unchanged — the runner clones pinned commit `ad91c42` from the PUBLIC GitHub repo, but `ad91c42` exists only locally (`phase4-repeats` has no upstream / no authorized `git push` yet). Plus runner B2/B3 fixes and a second CHANGES_REQUESTED→APPROVED review (A37 runner fresh review is CHANGES_REQUESTED: raw-mode `aexec` skips remote exit-code check and defaults missing `exit_code` to 0) before launch. | One instance user-approved; cell cannot launch until blocker cleared. |
 | (g) Mac speedup numbers reproduce exactly | PASS | `phase4-results/stats-recompute-mac.md`: every metric in both cells recomputes bitwise-identical (delta 0.0) to `postfix-parity-mac.json` using `run_repeats` pure functions; both cells STABLE. | Verified 2026-12-12; no benchmark run, no artifact/source edited. |
 
@@ -23,7 +23,7 @@
 | Fix | Verdict | Evidence |
 |---|---|---|
 | claims r2 | APPROVED | `plans/review-phase4-claims-tool-r2-20261212.md`: F1/F2 blockers fixed, 22/22 tests pass, ruff clean; F3 remains as low-risk design choice. |
-| compose r2 | APPROVED | `plans/review-phase4-compose-parity-r2-20261212.md`: all 4 findings resolved, 19 passed, ruff clean. |
+| compose r4 | APPROVED | `plans/review-phase4-compose-parity-r4-20261212.md`: 30 tests, all passing; full suite at `cdf908d` = 2963 bench + 398 tests. |
 | stats-spec r3 | APPROVED | `plans/review-phase4-stats-spec-r3-20261212.md`: finding 1 closed, released numbers match independent recomputation to 6 decimals. |
 | manifest r2 | PENDING | `phase4-results/verification-manifest.md`: long manifest NOT-CLEAN (exit 2); fix is manifest path reconciliation (regenerate with `results/long/…` paths or accept `RELOCATION.md` as the exit bridge). Fresh independent APPROVED file does not exist yet. |
 
