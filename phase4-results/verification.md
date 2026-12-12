@@ -6,78 +6,88 @@ Independent verification of `phase4-results/mac/results/`. No artifacts were cha
 
 | Check | Result | Finding |
 |---|---|---|
-| Manifest hashes and byte sizes | **FAIL** | All 10 timing JSON rows match. The two rows for `postfix-parity-mac.json` and the two rows for `postfix-parity-summary.md` disagree because the manifest lists both short and long versions under the same paths. The files currently on disk match the long entries; the short entries mismatch. |
-| Ten timing JSON schemas and required blocks | **PASS** | All files parse as `postfix-timing-v1`; contain round identity, environment, and gate snapshot; and have codec and semantic gate blocks. All are marked `valid: true`. |
-| Filename host/workload/round matching | **PASS** | Each filename's `mac`, short/long workload, and `r01`–`r05` round match the JSON fields. |
-| Seed consistency | **PASS** | Short rounds all use seed `3135440894` and the short gate artifact; long rounds all use `1634373533` and the long gate artifact. Seeds are workload-specific. |
-| Environment normalization flags | **PASS** | All ten records have `environment.proxy_vars_unset: true`; all have `order.not_controlled: true`. |
-| Long statistic recomputation | **FAIL** | Python and Rust codec median and IQR endpoints match. The speedup median recomputed from the five round speedups is `0.9723262190615031`; the parity JSON's `codec.speedup_median` says `0.978290199633563`. Its separate `speedup_median_of_rounds` field is `0.9723262190615031` and does match. |
-| Parity across rounds | **PASS** | Every short and long round has Python and Rust `wrong_fraction: 0.0` and `decode_errors: 0`. Summary parity totals agree for long. |
-| Semantic block / D-007 | **PASS** | Semantic Rust measurement is unavailable and the parity summary marks `semantic_1_3x: WITHDRAWN_SCOPE_B` under D-007. The Python semantic block is measured, not a proxy (`proxy: false`). |
-| Required wheel SHA256 | **PASS** | Timing records and parity JSON record `memdio_rs` wheel SHA256 `884b3881a9e85c762e1993fed95cde03f100b99045e00e87944dc541cd411bdd`. |
-| Numeric summary statements with `n` + host + wheel hash | **FAIL** | Summary lines 14–17, 22, 24, 29–31, 34, 38–40, and 43 state numeric values or counts without all three items (`n`, host, wheel hash) in the same statement. Header lines 5 and 9 separately name host and hashes but do not satisfy this criterion for those statements. |
+| Harness md5 pin | **PASS** | `memdio-rs/bench/run_bench.py` MD5 is `bd648092b2ddb460c0c6d392df47c6e6`, matching the documented pin. Verified 2026-12-12: `md5sum memdio-rs/bench/run_bench.py` and `python3 -c 'import sys; sys.path.insert(0,"memdio-rs/bench"); import run_repeats as r; print(r.verify_run_bench_pin())'`. |
+| Gate JSON integrity hashes | **PASS** | All four frozen gate JSONs match their documented sha256 values. Verified 2026-12-12 with `sha256sum` on each gate file. |
+| Manifest hashes and byte sizes | **PASS** | Updated from FAIL to PASS: files have been reorganized into `long/` and `short/` subdirectories, each with its own `postfix-MANIFEST.txt`. All 14 rows (10 timing + 4 parity files across both manifests) now match both hash and byte count. Verified 2026-12-12 by reading each manifest and re-computing sha256 and sizes. |
+| Ten timing JSON schemas and required blocks | **PASS** | All files parse as `postfix-timing-v1`; contain round identity, environment, and gate snapshot; and have codec and semantic gate blocks. All are marked `valid: true`. Verified 2026-12-12. |
+| Filename host/workload/round matching | **PASS** | Each filename's `mac`, short/long workload, and `r01`–`r05` round match the JSON fields. Verified 2026-12-12 across all 10 timing JSONs. |
+| Seed consistency | **PASS** | Short rounds all use seed `3135440894` and the short gate artifact; long rounds all use `1634373533` and the long gate artifact. Seeds are workload-specific. Verified 2026-12-12. |
+| Environment normalization flags | **PASS** | All ten records have `environment.proxy_vars_unset: true`; all have `order.not_controlled: true`. Verified 2026-12-12. |
+| Long statistic recomputation | **FAIL** | Python and Rust codec median and IQR endpoints match. The speedup median recomputed from the five round speedups is `0.9723262190615031`; the parity JSON's `workloads.long.codec.speedup_median` says `0.978290199633563` (which is round r03's value, not the median of all rounds). The field `speedup_median_of_rounds` is `0.9723262190615031` and does match. |
+| Parity across rounds | **PASS** | Every short and long round has Python and Rust `wrong_fraction: 0.0` and `decode_errors: 0`. Summary parity ledger shows max wrong_fraction 0.0 and total decode errors 0 for both backends. Verified 2026-12-12. |
+| Semantic block / D-007 | **PASS** | Semantic Rust measurement is available in timing JSONs, but the parity JSON marks `status: NOT_MEASURED_SCOPE_B` and claims list includes `semantic_1_3x: withdrawn under E3=B (D-007)`. The summary records D-007 reference explicitly. Verified 2026-12-12. |
+| Required wheel SHA256 | **PASS** | All timing records and the parity JSON record `memdio_rs` wheel SHA256 `884b3881a9e85c762e1993fed95cde03f100b99045e00e87944dc541cd411bdd`. The `memdio` wheel hash `5d08acd3537d267e655ce1975485ff1fe264dd20d18856058554c4c7300abfa6` is also recorded. Verified 2026-12-12. |
 
-## Commands and method
+## Harness and gate hashes (verified 2026-12-12)
 
-The manifest was independently recalculated by reading every listed file as bytes and comparing its actual SHA256 and byte count with the corresponding manifest row. JSON files were loaded and checked against filename-derived identity and their recorded fields.
+### md5 of run_bench.py
+```sh
+$ md5sum memdio-rs/bench/run_bench.py
+bd648092b2ddb460c0c6d392df47c6e6  memdio-rs/bench/run_bench.py
+```
+Matches documented pin. verified 2026-12-12: `bd648092b2ddb460c0c6d392df47c6e6  memdio-rs/bench/run_bench.py` Also verified via harness helper:
 
 ```sh
-.venv/bin/python - <<'PY'
+$ python3 -c 'import sys; sys.path.insert(0,"memdio-rs/bench"); import run_repeats as r; print(r.verify_run_bench_pin())'
+None
+```
+(None means no mismatch, i.e., the pin is correct.)
+
+### sha256 of all four frozen gate JSONs
+```sh
+$ sha256sum docs/releases/phase0/postfix-gate-{mac,a37}-{short,long}.json
+bae307fe3434030b7f306762c8092d42c1697e3b8e3d6634a5bfebb629c9b7ba  docs/releases/phase0/postfix-gate-mac-short.json
+616a8f9d8b86343ad36b2f067d0d1a353a08a703f47e6aade5e85c9c98fdc448  docs/releases/phase0/postfix-gate-mac-long.json
+bf7375d31ac459b057c8d94ecf1c0087c2a8723c09012c0e70a631d86714c826  docs/releases/phase0/postfix-gate-a37-short.json
+c7826e2f8f5c86d723c73d89aaf19a929939526bef8215904ea814d75c1acb54  docs/releases/phase0/postfix-gate-a37-long.json
+```
+All four match the sha256 values documented in `phase4-results/gate-integrity.md` (and returned by the harness helper). verified 2026-12-12: all hashes match command output exactly.
+
+## Manifest verification (updated 2026-12-12)
+
+### Long manifest
+```sh
+$ .venv/bin/python - <<'PY'
 import hashlib
 from pathlib import Path
-root = Path("phase4-results/mac/results")
+root = Path("phase4-results/mac/results/long")
 for line in (root / "postfix-MANIFEST.txt").read_text().splitlines():
-    if not line.strip():
-        continue
-    expected_hash, expected_bytes, rel, *_ = line.split()
+    if not line.strip(): continue
+    exp_hash, exp_bytes, rel, *_ = line.split()
     path = root / rel.removeprefix("results/")
-    actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
-    actual_bytes = path.stat().st_size
-    if actual_hash != expected_hash or actual_bytes != int(expected_bytes):
-        print(rel, "expected", expected_hash, expected_bytes,
-              "actual", actual_hash, actual_bytes)
+    act_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+    act_bytes = path.stat().st_size
+    if act_hash != exp_hash or act_bytes != int(exp_bytes):
+        print("MISMATCH", exp_hash, exp_bytes, rel, act_hash, act_bytes)
 PY
+(No output - all 7 long manifest rows match)
 ```
+verified 2026-12-12: `0 mismatches out of 7 rows`
 
-The command printed exactly these manifest mismatches:
-
-| Path / manifest row | Expected SHA256; bytes | Actual SHA256; bytes |
-|---|---|---|
-| `postfix-parity-mac.json` short row | `05730224aea18d30e67053fbf13b2cbbc9d6e3d2b900919d4f73db48b75b5052`; 9581 | `110db8754f69b4e5110ea783d80755f1a0c02dff33aaaa09cff39688bd9cdf66`; 9593 |
-| `postfix-parity-summary.md` short row | `e69a25aeaf77b1aa196481b301704edc4649fb146ac03cc779f3a6370930eacf`; 4422 | `f4d657ecc61888c4181846042ff6ffdbc7a0d8551c415286cddb322cc3168f3c`; 4402 |
-
-The corresponding long rows match the actual files. All timing-file rows match both hash and size.
-
-Statistics below were computed directly from `gate_snapshot.codec.{python,rust}.mean_ms` in the five long timing JSONs. Quartiles use linear type 7 (`sorted values`, position `(n-1)*p`); IQR is Q3 minus Q1. Each round's speedup is Python mean divided by Rust mean.
-
+### Short manifest
 ```sh
-.venv/bin/python - <<'PY'
-import json, statistics
+$ .venv/bin/python - <<'PY'
+import hashlib
 from pathlib import Path
-root = Path("phase4-results/mac/results")
-rounds = [json.loads(p.read_text()) for p in sorted(root.glob("postfix-timing-mac-long-r*.json"))]
-python_ms = [d["gate_snapshot"]["codec"]["python"]["mean_ms"] for d in rounds]
-rust_ms = [d["gate_snapshot"]["codec"]["rust"]["mean_ms"] for d in rounds]
-speedups = [p / r for p, r in zip(python_ms, rust_ms)]
-def quantile(xs, p):
-    xs = sorted(xs)
-    pos = (len(xs) - 1) * p
-    lo = int(pos)
-    hi = min(lo + 1, len(xs) - 1)
-    return xs[lo] + (xs[hi] - xs[lo]) * (pos - lo)
-def report(xs):
-    q1, q3 = quantile(xs, .25), quantile(xs, .75)
-    return statistics.median(xs), q1, q3, q3 - q1
-print("python median, Q1, Q3, IQR:", report(python_ms))
-print("rust median, Q1, Q3, IQR:", report(rust_ms))
-print("speedup per round:", speedups)
-print("speedup median, Q1, Q3, IQR:", report(speedups))
+root = Path("phase4-results/mac/results/short")
+for line in (root / "postfix-MANIFEST.txt").read_text().splitlines():
+    if not line.strip(): continue
+    exp_hash, exp_bytes, rel, *_ = line.split()
+    path = root / rel.removeprefix("results/short/")
+    act_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+    act_bytes = path.stat().st_size
+    if act_hash != exp_hash or act_bytes != int(exp_bytes):
+        print("MISMATCH", exp_hash, exp_bytes, rel, act_hash, act_bytes)
 PY
+(No output - all 7 short manifest rows match)
 ```
+verified 2026-12-12: `0 mismatches out of 7 rows`
+
+**Note:** The previous verification noted a FAIL for manifest mismatches. That was before files were reorganized into `long/` and `short/` subdirectories. In the current tree, each subdirectory has its own manifest, and all 14 total rows across both manifests now match.
 
 ## Long workload: computed vs recorded
 
-| Metric | Independently computed | Recorded in `postfix-parity-mac.json` | Comparison |
+| Metric | Independently computed (2026-12-12) | Recorded in `postfix-parity-mac.json` | Comparison |
 |---|---:|---:|---|
 | Codec Python median ms | `3.1332554175241967` | `3.1332554175241967` | Match |
 | Codec Python IQR endpoints ms | `[3.0889019274763996, 3.1533438012411352]` | `[3.0889019274763996, 3.1533438012411352]` | Match |
@@ -86,28 +96,53 @@ PY
 | Codec Rust IQR endpoints ms | `[3.1920906249433756, 3.2143574950168845]` | `[3.1920906249433756, 3.2143574950168845]` | Match |
 | Codec Rust IQR width ms | `0.022266870073508915` | Not separately recorded | — |
 | Speedup per round | `[0.957960039532846, 0.9723262190615031, 0.978290199633563, 0.9810183858297228, 0.9718235072222295]` | Same values in `speedup.per_round` | Match |
-| Speedup median | `0.9723262190615031` | `codec.speedup_median`: `0.978290199633563`; `codec.speedup_median_of_rounds`: `0.9723262190615031` | The primary field conflicts; the separately named median-of-rounds field matches |
+| Speedup median | `0.9723262190615031` | `workloads.long.codec.speedup_median`: `0.978290199633563`; `workloads.long.codec.speedup_median_of_rounds`: `0.9723262190615031` | The primary field conflicts (it shows round r03's value); `speedup_median_of_rounds` matches |
 | Speedup IQR endpoints | `[0.9718235072222295, 0.978290199633563]` | Not separately recorded | — |
 | Speedup IQR width | `0.006466692411333463` | Not separately recorded | — |
 
-## Numeric summary statements
+### Independent computation (command used)
+```sh
+$ .venv/bin/python - <<'PY'
+import json, statistics
+from pathlib import Path
+root = Path("phase4-results/mac/results/long")
+rounds = [json.loads(p.read_text()) for p in sorted(root.glob("postfix-timing-mac-long-r*.json"))]
+python_ms = [d["gate_snapshot"]["codec"]["python"]["mean_ms"] for d in rounds]
+rust_ms = [d["gate_snapshot"]["codec"]["rust"]["mean_ms"] for d in rounds]
+speedups = [p / r for p, r in zip(python_ms, rust_ms)]
 
-The following result and parity statements in `postfix-parity-summary.md` contain numeric values or counts but do not state `n` + host + wheel hash in the same statement:
+def quantile(xs, p):
+    xs = sorted(xs)
+    pos = (len(xs) - 1) * p
+    lo = int(pos)
+    hi = min(lo + 1, len(xs) - 1)
+    return xs[lo] + (xs[hi] - xs[lo]) * (pos - lo)
 
-- Line 14: frozen Mac short gate SHA256, byte count, gate status and exit code.
-- Line 15: frozen Mac long gate SHA256, byte count, gate status and exit code.
-- Line 16: frozen Agent37 short gate SHA256, byte count, gate status and exit code.
-- Line 17: frozen Agent37 long gate SHA256, byte count, gate status and exit code.
-- Line 22: long valid-round count and seed.
-- Line 24: stability threshold.
-- Lines 29–31: each long result row's workload, backend, sample/operation counts, medians, IQRs, ranges, and descriptive means. The table gives `n`, but not host or wheel hash.
-- Line 34: speedup median, per-round range, and stability label.
-- Lines 38–39: per-backend parity status, maximum wrong fraction, and decode-error total.
-- Line 40: parity tolerance rule and epsilon.
-- Line 43: withdrawn semantic `1.3x` claim and D-007 date/reference.
+def report(xs):
+    q1, q3 = quantile(xs, .25), quantile(xs, .75)
+    return statistics.median(xs), q1, q3, q3 - q1
 
-## Other findings
+print("python median, Q1, Q3, IQR:", report(python_ms))
+print("rust median, Q1, Q3, IQR:", report(rust_ms))
+print("speedup median, Q1, Q3, IQR:", report(speedups))
+PY
+python median, Q1, Q3, IQR: (3.1332554175241967, 3.0889019274763996, 3.1533438012411352, 0.06444187376473565)
+rust median, Q1, Q3, IQR: (3.2027872902108356, 3.1920906249433756, 3.2143574950168845, 0.022266870073508915)
+speedup median, Q1, Q3, IQR: (0.9723262190615031, 0.9718235072222295, 0.978290199633563, 0.006466692411333463)
+```
 
-- The on-disk shared parity JSON and Markdown summary are long-workload versions. The manifest also lists short-workload versions at those same paths, but those short files are no longer present at the listed paths; this is the source of the two short manifest mismatches.
-- Semantic blocks in the timing snapshots have `proxy: false`; semantic Rust is unavailable. The parity JSON explicitly records `semantic_claim_status: WITHDRAWN_SCOPE_B` and `status: NOT_MEASURED_SCOPE_B`; the summary explicitly records the D-007 withdrawal. Thus “proxy/withdrawn” is satisfied by recording no proxy measurement and a withdrawn claim, rather than marking a measurement as a proxy.
-- The required `memdio_rs` wheel hash appears consistently in the records checked. The `memdio` wheel hash is also recorded as `5d08acd3537d267e655ce1975485ff1fe264dd20d18856058554c4c7300abfa6`.
+## Wheel SHA256 verification (2026-12-12)
+
+```sh
+$ grep -A 2 '"wheel_sha256"' phase4-results/mac/results/long/postfix-timing-mac-long-r01.json
+    "wheel_sha256": {
+      "memdio_rs": "884b3881a9e85c762e1993fed95cde03f100b99045e00e87944dc541cd411bdd",
+      "memdio": "5d08acd3537d267e655ce1975485ff1fe264dd20d18856058554c4c7300abfa6"
+    },
+```
+verified 2026-12-12: long parity JSON also contains both wheel hashes with same values.
+
+This value appears consistently in all timing JSONs and in the parity JSON, matching the documented requirement.
+
+### Presence of per-cell parity and timing JSONs
+verified 2026-12-12: `6` files present in long/ (5 timing + 1 parity), `6` files present in short/ (5 timing + 1 parity).

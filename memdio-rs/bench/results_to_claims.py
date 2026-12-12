@@ -252,8 +252,19 @@ def extract_claims(doc: dict, host: str, path: Path, sha256: str,
                 manifest_sha=manifest_sha,
             ))
 
-        # Speedup (only if stable)
+        # Speedup (only if stable).  Gated on exactly the same predicates as
+        # the median claims: non-empty per-round samples and n >= MIN_ROUNDS.
+        # n comes from the cell's valid round count (rounds_valid, else the
+        # codec block n) — never from len(speedup_per_round).
         if isinstance(spd_med, (int, float)) and spd_med > 0:
+            spd_n = cell.get("rounds_valid")
+            if not isinstance(spd_n, int):
+                spd_n = None
+                for be in ("python", "rust"):
+                    blk = codec.get(be)
+                    if isinstance(blk, dict) and isinstance(blk.get("n"), int):
+                        spd_n = blk.get("n")
+                        break
             # Refuse if UNSTABLE
             if not stable:
                 refusals.append(Refusal(
@@ -265,7 +276,7 @@ def extract_claims(doc: dict, host: str, path: Path, sha256: str,
                         "never as a speedup claim."
                     ),
                 ))
-            # Refuse if no per-round samples
+            # Refuse if no per-round samples (same gate as median claims)
             elif not per_round_ok:
                 refusals.append(Refusal(
                     host=host, workload=wl, metric="codec-speedup",
@@ -275,50 +286,30 @@ def extract_claims(doc: dict, host: str, path: Path, sha256: str,
                         "required for speedup claims (§4.2, VC-3)."
                     ),
                 ))
+            # Refuse if the cell's valid round count is below the minimum
+            elif not isinstance(spd_n, int) or spd_n < MIN_ROUNDS:
+                refusals.append(Refusal(
+                    host=host, workload=wl, metric="codec-speedup",
+                    reason=(
+                        f"codec speedup refused: n={spd_n}, "
+                        f"rounds_valid={cell.get('rounds_valid')}; requires "
+                        f">= {MIN_ROUNDS} valid per-round samples (§4.2, VC-3)."
+                    ),
+                ))
             else:
-                # Get n from python or rust block (they should match)
-                n = None
-                for be in ("python", "rust"):
-                    blk = codec.get(be)
-                    if isinstance(blk, dict) and isinstance(blk.get("n"), int):
-                        n = blk.get("n")
-                        break
-                speedup_per_round = codec.get("speedup_per_round", [])
-                if not isinstance(speedup_per_round, list) or len(speedup_per_round) < MIN_ROUNDS:
-                    # Refuse if speedup_per_round missing or insufficient
-                    actual_n = len(speedup_per_round) if isinstance(speedup_per_round, list) else 0
-                    refusals.append(Refusal(
-                        host=host, workload=wl, metric="codec-speedup",
-                        reason=(
-                            f"codec speedup refused: speedup_per_round "
-                            f"has {actual_n} entries; requires >= {MIN_ROUNDS} "
-                            "per-round samples (§4.2, VC-3)."
-                        ),
-                    ))
-                elif not isinstance(n, int) or n < MIN_ROUNDS:
-                    # Refuse if n from codec block is missing or insufficient
-                    refusals.append(Refusal(
-                        host=host, workload=wl, metric="codec-speedup",
-                        reason=(
-                            f"codec speedup refused: codec block n={n} (from "
-                            f"python/rust); requires >= {MIN_ROUNDS} per-round "
-                            "samples (§4.2, VC-3)."
-                        ),
-                    ))
-                else:
-                    # All checks pass - emit the claim
-                    iqr = codec.get("iqr", [])
-                    claims.append(Claim(
-                        host=host, workload=wl,
-                        metric="codec-speedup",
-                        value=f"{spd_med:.4f}x",
-                        n=n,  # Use actual n from codec block, not fabricated count
-                        iqr=f"[{iqr[0]:.4f}, {iqr[1]:.4f}]"
-                              if isinstance(iqr, list) and len(iqr) == 2 else "N/A",
-                        wheel_sha=wheel,
-                        source_path=src_path, source_sha256=sha256,
-                        manifest_sha=manifest_sha,
-                    ))
+                # All checks pass - emit the claim
+                iqr = codec.get("iqr", [])
+                claims.append(Claim(
+                    host=host, workload=wl,
+                    metric="codec-speedup",
+                    value=f"{spd_med:.4f}x",
+                    n=spd_n,  # valid round count, not len(speedup_per_round)
+                    iqr=f"[{iqr[0]:.4f}, {iqr[1]:.4f}]"
+                          if isinstance(iqr, list) and len(iqr) == 2 else "N/A",
+                    wheel_sha=wheel,
+                    source_path=src_path, source_sha256=sha256,
+                    manifest_sha=manifest_sha,
+                ))
         # Semantic
         sem = cell.get("semantic", {})
         if not isinstance(sem, dict):

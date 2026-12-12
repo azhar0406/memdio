@@ -28,7 +28,9 @@ SCRIPT = HERE / "results_to_claims.py"
 # Fixture builder
 # ---------------------------------------------------------------------------
 
-def _doc(n=5, stable=True, proxy=False, e3="B", sem_status="WITHDRAWN_SCOPE_B",
+def _doc(n=5, stable=True, proxy=False, e3="B",
+         sem_claim_status="WITHDRAWN_SCOPE_B",
+         sem_block_status="NOT_MEASURED_SCOPE_B",
          round_files=None, scope_claims=True, wheel=None,
          speedup=0.978, speedup_n=5):
     rf = round_files if round_files is not None else [
@@ -49,7 +51,7 @@ def _doc(n=5, stable=True, proxy=False, e3="B", sem_status="WITHDRAWN_SCOPE_B",
         "semantic": {
             "python": {"n": n, "median_ms": 14.977, "proxy": proxy},
             "rust": {"measured": False},
-            "status": sem_status,
+            "status": sem_block_status,
         },
     }
     doc = {
@@ -57,7 +59,7 @@ def _doc(n=5, stable=True, proxy=False, e3="B", sem_status="WITHDRAWN_SCOPE_B",
         "host_alias": "mac",
         "status": "COMPLETE",
         "scope": {"e3_contract": e3,
-                  "semantic_claim_status": sem_status,
+                  "semantic_claim_status": sem_claim_status,
                   "scope_decision_ref": "decisions.md sD-007"},
         "environment": {
             "wheel_sha256": wheel if wheel is not None
@@ -107,7 +109,9 @@ def _run_cli(results_dir, *extra):
 def test_refusal_n_below_5():
     claims, refusals = rtc.extract_claims(
         _doc(n=4), "mac", Path("x.json"), "sha", "")
-    assert claims == []
+    # n<5 applies to timing claims; a WITHDRAWN semantic note (value is not a
+    # numeric conclusion) may still be emitted, so exclude non-timing metrics.
+    assert not any(c.metric.startswith("codec-") for c in claims)
     assert any("n=4" in r.reason for r in refusals)
     assert any(r.metric.startswith("codec-") for r in refusals)
 
@@ -170,10 +174,11 @@ def test_refusal_proxy_semantic():
 
 
 def test_non_proxy_emit_semantic_note():
+    # Real-data shape: scope.semantic_claim_status == "WITHDRAWN_SCOPE_B" and
+    # semantic.status == "NOT_MEASURED_SCOPE_B" are distinct fields.  The
+    # semantic WITHDRAWN note fires from the block status, not the scope status.
     claims, refusals = rtc.extract_claims(
-        _doc(proxy=False, sem_status="WITHDRAWN_SCOPE_B"), "mac", Path("x.json"), "sha", "")
-    # Under WITHDRAWN_SCOPE_B the semantic is emitted as WITHDRAWN,
-    # not refused.
+        _doc(proxy=False), "mac", Path("x.json"), "sha", "")
     assert any("semantic" in c.metric.lower() for c in claims)
     assert any("WITHDRAWN" in c.value for c in claims
                if "semantic" in c.metric.lower())
@@ -185,7 +190,7 @@ def test_non_proxy_emit_semantic_note():
 
 def test_refusal_13x_not_withdrawn_scope():
     claims, refusals = rtc.extract_claims(
-        _doc(e3="B", sem_status="ASSERTABLE_SCOPE_A", scope_claims=False),
+        _doc(e3="B", sem_claim_status="ASSERTABLE_SCOPE_A", scope_claims=False),
         "mac", Path("x.json"), "sha", "")
     assert any("semantic" in r.metric and "WITHDRAWN" in r.reason
                for r in refusals)
@@ -193,14 +198,14 @@ def test_refusal_13x_not_withdrawn_scope():
 
 def test_refusal_13x_missing_claims_entry():
     claims, refusals = rtc.extract_claims(
-        _doc(e3="B", sem_status="WITHDRAWN_SCOPE_B", scope_claims=False),
+        _doc(e3="B", sem_claim_status="WITHDRAWN_SCOPE_B", scope_claims=False),
         "mac", Path("x.json"), "sha", "")
     assert any("semantic_1_3x" in r.reason for r in refusals)
 
 
 def test_13x_stated_and_withdrawn_accepted():
     claims, refusals = rtc.extract_claims(
-        _doc(e3="B", sem_status="WITHDRAWN_SCOPE_B", scope_claims=True),
+        _doc(e3="B", sem_claim_status="WITHDRAWN_SCOPE_B", scope_claims=True),
         "mac", Path("x.json"), "sha", "")
     assert not any("1.3x" in r.metric and "WITHDRAWN" in r.reason
                    for r in refusals)

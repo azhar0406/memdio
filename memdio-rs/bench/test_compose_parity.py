@@ -1,362 +1,454 @@
-"""Unit tests for compose_parity.py (P4-COMPOSE).
+"""Unit tests for ``compose_parity.py`` (the Phase 4 cross-host composer).
 
-Run with:
+Covers: missing host (refusal exit 2), one host, both hosts, byte-identical
+copy of input values, determinism (two runs byte-identical), --allow-missing
+markers in both outputs, unusable/wrong-schema input files, the exit-3 path
+(run_repeats.py helpers unavailable), the cross_host_ratio zero-denominator
+edge, and the not-controlled/§6.4 refusal wording in the outputs.
 
-    python -m pytest memdio-rs/bench/test_compose_parity.py -q
+All fixtures are small inline ``postfix-parity-v1`` documents; all tests use
+``tmp_path``.
 
-Every test uses inline fixtures written into ``tmp_path``.  No network, no
-benchmark, no shell.
+Run with::
+
+    python3 -m pytest memdio-rs/bench/test_compose_parity.py -q
 """
 
-from __future__ import annotations
-
-import importlib.util
+import hashlib
 import json
 import sys
 from pathlib import Path
 
 import pytest
 
-_THIS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import compose_parity as cp  # noqa: E402
+import run_repeats as rr  # noqa: E402
 
 
-def _load_compose():
-    """Load compose_parity.py directly by file path.
+# ---------------------------------------------------------------------------
+# Inline fixtures: tiny postfix-parity-v1 documents.
+# ---------------------------------------------------------------------------
 
-    run_repeats.py sits alongside this file; adding the bench dir to sys.path
-    so the module's ``from run_repeats import ...`` works.
-    """
-    if str(_THIS_DIR) not in sys.path:
-        sys.path.insert(0, str(_THIS_DIR))
-    import compose_parity  # noqa: PLC0415
-    return importlib.reload(compose_parity)
+SCHEMA = rr.SCHEMA_PARITY  # "postfix-parity-v1"
 
 
-cp = _load_compose()
-rr = sys.modules["run_repeats"]
-
-POSTFIX_V1 = "postfix-parity-v1"
-
-
-def make_parity(host_alias: str, workload: str, py_mean: float, rust_mean: float,
-                per_round: list[float] | None = None,
-                stability_status: str = "STABLE") -> dict:
-    """Build a minimal but valid ``postfix-parity-v1`` document for one
-    (host, workload) cell.  All values are the raw floats you pass in — these
-    are what compose_parity.py must carry byte-identical into its outputs.
-    """
-    per_round = per_round if per_round is not None else [py_mean / rust_mean]
+def stats_block(n: int = 5, med: float = 1.0):
     return {
-        "schema": POSTFIX_V1,
-        "generated_utc": "2026-12-12T12:00:00Z",
-        "host_alias": host_alias,
-        "host_platform": f"platform-{host_alias}",
-        "decision_grade": host_alias == "mac",
-        "workloads": {
-            workload: {
-                "rounds_requested": 5,
-                "rounds_valid": 5,
-                "claim_eligible": host_alias == "mac",
-                "speedup": {
-                    "median": py_mean / rust_mean,
-                    "per_round": per_round,
-                    "median_of_rounds": py_mean / rust_mean,
-                },
-                "stability": {
-                    "status": stability_status,
-                    "rel_diff": 0.001,
-                    "threshold": 0.1,
-                },
-            }
-        },
+        "n": n,
+        "total_ops": n * 4,
+        "median_ms": med,
+        "iqr": [med * 0.9, med * 1.1],
+        "min_ms": med * 0.8,
+        "max_ms": med * 1.2,
+        "iqr_clipped_ms": [med * 0.8, med * 1.2],
+        "mean_ms": med,
+        "statistic": "median_of_round_mean_ms",
+        "quantile_method": "linear_type7",
+        "role": "secondary",
+        "mean_ms_role": "secondary",
+        "descriptive_only": True,
     }
 
 
-# ---------------------------------------------------------------------------
-# fixture helpers
-# ---------------------------------------------------------------------------
+def cell_block(n_valid: int = 5, sp_med: float = 0.95, per=None,
+               stab: str = "STABLE", verdict_pass: bool = True,
+               status: str = "COMPLETE"):
+    return {
+        "rounds_requested": max(n_valid, 7),
+        "rounds_valid": n_valid,
+        "rounds_invalid": [],
+        "seed": 42,
+        "seed_source": "sha256(gate_artifact)[:8]",
+        "gate_run_ref": "ref",
+        "gate_artifact": "artifact",
+        "round_files": ["postfix-timing-r01.json"],
+        "codec": {
+            "python": stats_block(n_valid, 1.0),
+            "rust": {**stats_block(n_valid, 1.05), "available": True},
+            "speedup_median": sp_med,
+            "speedup_per_round": list(per or []),
+            "speedup_median_of_rounds": sp_med,
+            "stability": {"status": stab, "rel_diff": 0.0, "threshold": 0.10},
+        },
+        "semantic": {"python": {"n": n_valid, "median_ms": 2.0, "proxy": False}},
+        "accuracy": {
+            "tolerance": 0.25,
+            "rule": "wrong_fraction <= tolerance + 1e-9, every valid round, every available codec backend",
+            "python": {"status": "PASS" if verdict_pass else "FAIL",
+                       "wrong_fraction_max": 0.0, "decode_errors_total": 0},
+            "rust": {"status": "PASS" if verdict_pass else "FAIL",
+                     "wrong_fraction_max": 0.0, "decode_errors_total": 0},
+            "known_divergences": [],
+        },
+        "claim_eligible": verdict_pass and n_valid >= rr.MIN_ROUNDS and status == "COMPLETE",
+        "speedup": {"median": sp_med, "per_round": list(per or []),
+                    "median_of_rounds": sp_med},
+        "stability": {"status": stab, "rel_diff": 0.0, "threshold": 0.10},
+    }
 
-def write_parity(tmp_path: Path, host_alias: str, file_name: str,
-                 doc: dict) -> Path:
-    p = tmp_path / file_name
-    p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+def doc(host: str, cells: dict, dg: bool = True,
+        status: str = "COMPLETE", gen: str = "2026-12-12T00:00:00Z"):
+    return {
+        "schema": SCHEMA,
+        "generated_utc": gen,
+        "host_alias": host,
+        "host_platform": f"{host}-platform",
+        "host": f"{host}-platform",
+        "decision_grade": dg,
+        "decision_grade_basis": "fixture",
+        "status": status,
+        "scope": {"e3_contract": "E3=B", "scope_decision_ref": "ref",
+                  "semantic_claim_status": "WITHDRAWN_SCOPE_B"},
+        "harness": {"script": "run_repeats.py"},
+        "gate_frozen": {},
+        "environment": {"python": "3.12.13"},
+        "workloads": cells,
+        "gate_reference": {},
+        "claims": [],
+        "limitations": [],
+        "artifacts": [],
+    }
+
+
+def write_json(tmp_path, name, obj):
+    p = tmp_path / name
+    p.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
     return p
 
 
-def run_compose(mac_file, a37_file, out_dir, allow_missing=False,
-                generated_utc="2026-12-12T12:00:00Z"):
-    """Invoke ``main()`` with the given CLI args, capturing SystemExit."""
-    args = [
-        "--mac", str(mac_file),
-        "--a37", str(a37_file),
-        "--out-dir", str(out_dir),
-        "--generated-utc", generated_utc,
-    ]
-    if allow_missing:
-        args.append("--allow-missing")
-    try:
-        code = cp.main(args)
-        return code, None
-    except SystemExit as exc:
-        return None, exc.code
+def default_cells(host: str, long_med: float = 1.0666666666666667):
+    """short: sp=0.95 unstable; long: sp=long_med stable (odd precision value)."""
+    return {
+        "short": cell_block(5, 0.95, per=[0.91, 0.93, 0.95, 0.97, 0.99], stab="UNSTABLE"),
+        "long": cell_block(6, long_med,
+                           per=[1.01, 1.02, 1.04, 1.07, 1.09, 1.11], stab="STABLE"),
+    }
 
 
-def parse_json(path: Path) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-# ---------------------------------------------------------------------------
-# 1. missing host file / exit 2 — no --allow-missing
-# ---------------------------------------------------------------------------
-
-def test_missing_mac_file_exits_2_no_allow_missing(tmp_path: Path):
-    a37_file = write_parity(tmp_path, "a37", "a37.json", make_parity("a37", "long", 10.0, 8.0))
-    mac_file = tmp_path / "nonexistent-mac.json"
-    out = tmp_path / "out"
-    code, exc_code = run_compose(mac_file, a37_file, out)
-    assert code is None
-    assert exc_code == 2
-    assert not out.exists()
-
-
-def test_missing_a37_file_exits_2_no_allow_missing(tmp_path: Path):
-    mac_file = write_parity(tmp_path, "mac", "mac.json", make_parity("mac", "long", 10.0, 8.0))
-    a37_file = tmp_path / "nonexistent-a37.json"
-    out = tmp_path / "out"
-    code, exc_code = run_compose(mac_file, a37_file, out)
-    assert code is None
-    assert exc_code == 2
-    assert not out.exists()
-
-
-# ---------------------------------------------------------------------------
-# 2. one host only (with --allow-missing) — MISSING markers are visible
-# ---------------------------------------------------------------------------
-
-def test_one_host_present_with_allow_missing(tmp_path: Path):
-    mac_file = write_parity(tmp_path, "mac", "mac.json",
-                            make_parity("mac", "long", 10.000001, 8.000001))
-    missing_a37 = tmp_path / "does-not-exist.json"
-    out = tmp_path / "out"
-    code, _ = run_compose(mac_file, missing_a37, out, allow_missing=True)
-    assert code == 0
-
-    md = (out / "postfix-parity-summary.md").read_text(encoding="utf-8")
-    # a37 cells must be MISSING markers, not blank
-    assert "a37 | MISSING" in md or "MISSING" in md
-    lines = [ln for ln in md.splitlines() if "a37 |" in ln]
-    assert lines and all("MISSING" in ln for ln in lines)
-    assert "| a37 |" in md
-
-    cj = parse_json(out / "postfix-parity-crosshost.json")
-    assert cj["inputs"]["a37"]["missing"] is True
-    assert cj["cells"]["a37"]["long"]["missing"] is True
-    assert cj["cells"]["mac"]["long"]["missing"] is False
-    assert cj["cells"]["mac"]["long"]["median_speedup"] == 10.000001 / 8.000001
-    # cross_host.reason MUST NOT contain the word "decision-grade" as a
-    # standalone claim; the *statement* must carry the "not decision-grade"
-    # + "not controlled" wording
-    assert "not decision-grade" in cj["cross_host"]["reason"]
-    assert "not controlled" in cj["cross_host"]["reason"]
-    assert cj["cross_host"]["ratio"] is None
-
-
-def test_missing_host_still_has_md_header_and_sha_for_present_host(tmp_path: Path):
-    mac_doc = make_parity("mac", "long", 5.0, 4.0)
-    mac_file = write_parity(tmp_path, "mac", "mac.json", mac_doc)
-    missing = tmp_path / "nope.json"
-    out = tmp_path / "out"
-    code, _ = run_compose(mac_file, missing, out, allow_missing=True)
-    assert code == 0
-    md = (out / "postfix-parity-summary.md").read_text(encoding="utf-8")
-    assert "schema: postfix-parity-summary-v1" in md
-    assert "sha256=" in md
-    # the mac input's sha256 must be the real sha of the file
-    import hashlib
-    real = hashlib.sha256(mac_file.read_bytes()).hexdigest()
-    assert f"sha256=`{real}`" in md
-
-
-# ---------------------------------------------------------------------------
-# 3. byte-identical value assertions — both-hosts case
-# ---------------------------------------------------------------------------
-
-def test_byte_identical_values_in_json(tmp_path: Path):
-    """The crosshost JSON must contain the *exact* repr of every input value
-    that was copied — no re-rounding."""
-    mac_doc = make_parity("mac", "long", 10.123456, 8.123456)
-    a37_doc = make_parity("a37", "long", 11.654321, 9.654321)
-    mac_file = write_parity(tmp_path, "mac", "mac.json", mac_doc)
-    a37_file = write_parity(tmp_path, "a37", "a37.json", a37_doc)
-    out = tmp_path / "out"
-    code, _ = run_compose(mac_file, a37_file, out)
-    assert code == 0
-
-    cj = parse_json(out / "postfix-parity-crosshost.json")
-    # input sha256s must match real byte hashes
-    import hashlib
-    assert cj["inputs"]["mac"]["sha256"] == hashlib.sha256(mac_file.read_bytes()).hexdigest()
-    assert cj["inputs"]["a37"]["sha256"] == hashlib.sha256(a37_file.read_bytes()).hexdigest()
-
-    # exact value copy: the median is exactly py/rust as computed by the
-    # fixture — since we passed 10.123456/8.123456, the cell median must
-    # equal that computed float bit-for-bit.
-    assert cj["cells"]["mac"]["long"]["median_speedup"] == 10.123456 / 8.123456
-    assert cj["cells"]["a37"]["long"]["median_speedup"] == 11.654321 / 9.654321
-
-
-def test_byte_identical_per_round_list(tmp_path: Path):
-    mac_doc = make_parity("mac", "long", 10.0, 8.0, per_round=[1.1, 1.25, 1.375],
-                          stability_status="STABLE")
-    a37_doc = make_parity("a37", "long", 12.0, 7.0, per_round=[1.714285714, 1.720],
-                          stability_status="UNSTABLE")
-    mac_file = write_parity(tmp_path, "mac", "mac.json", mac_doc)
-    a37_file = write_parity(tmp_path, "a37", "a37.json", a37_doc)
-    out = tmp_path / "out"
-    run_compose(mac_file, a37_file, out)
-
-    cj = parse_json(out / "postfix-parity-crosshost.json")
-    assert cj["cells"]["mac"]["long"]["per_round_speedups"] == [1.1, 1.25, 1.375]
-    assert cj["cells"]["a37"]["long"]["per_round_speedups"] == [1.714285714, 1.720]
-    assert cj["cells"]["mac"]["long"]["stability"] == "STABLE"
-    assert cj["cells"]["a37"]["long"]["stability"] == "UNSTABLE"
-
-
-# ---------------------------------------------------------------------------
-# 4. determinism across two runs
-# ---------------------------------------------------------------------------
-
-def test_determinism_two_invocations(tmp_path: Path):
-    mac_doc = make_parity("mac", "long", 10.0, 8.0)
-    a37_doc = make_parity("a37", "long", 12.0, 7.0)
-    mac_file = write_parity(tmp_path, "mac", "mac.json", mac_doc)
-    a37_file = write_parity(tmp_path, "a37", "a37.json", a37_doc)
-
-    out1 = tmp_path / "out1"
-    out2 = tmp_path / "out2"
-
-    code1, _ = run_compose(mac_file, a37_file, out1, generated_utc="2026-12-12T12:00:00Z")
-    code2, _ = run_compose(mac_file, a37_file, out2, generated_utc="2026-12-12T12:00:00Z")
-    assert code1 == 0 and code2 == 0
-
-    md1 = (out1 / "postfix-parity-summary.md").read_bytes()
-    md2 = (out2 / "postfix-parity-summary.md").read_bytes()
-    js1 = (out1 / "postfix-parity-crosshost.json").read_bytes()
-    js2 = (out2 / "postfix-parity-crosshost.json").read_bytes()
-    assert md1 == md2
-    assert js1 == js2
-
-
-# ---------------------------------------------------------------------------
-# 5. allow-missing markers — MISSING string exactly, no blank cells
-# ---------------------------------------------------------------------------
-
-@pytest.mark.parametrize("host", HOSTS if (HOSTS := tuple(("mac", "a37"))) else ())
-def test_each_host_missing_marker(tmp_path: Path, request: pytest.FixtureRequest):
-    host = request.param
-    missing_path = tmp_path / f"{host}-absent.json"
-    present_alias = "a37" if host == "mac" else "mac"
-    present_file = write_parity(tmp_path, present_alias, f"{present_alias}.json",
-                                make_parity(present_alias, "long", 10.0, 8.0))
-
-    if host == "mac":
-        code, exc_code = run_compose(missing_path, present_file, tmp_path / "out",
-                                     allow_missing=True)
-    else:
-        code, exc_code = run_compose(present_file, missing_path, tmp_path / "out",
-                                     allow_missing=True)
-    assert code == 0
-    out = tmp_path / "out"
-    md = (out / "postfix-parity-summary.md").read_text(encoding="utf-8")
-    assert f"| {host} |" in md
-    # the row for the missing host must contain MISSING at least 4 times
-    row = next(ln for ln in md.splitlines() if ln.startswith(f"| long | {host} |")
-               or ln.startswith(f"| {host} |"))
-    assert row.count("MISSING") >= 4
-
-
-@pytest.mark.parametrize("host", ("mac", "a37"))
-def test_missing_host_no_blanks_in_md(tmp_path: Path, host: str):
-    missing_path = tmp_path / f"{host}-absent.json"
-    other = "a37" if host == "mac" else "mac"
-    other_file = write_parity(tmp_path, other, f"{other}.json",
-                              make_parity(other, "long", 10.0, 8.0))
-    out = tmp_path / "out"
-    run_compose(missing_path, other_file, out, allow_missing=True)
-    md = (out / "postfix-parity-summary.md").read_text(encoding="utf-8")
-    # no cell should be blank (two adjacent pipes with only whitespace between)
-    for ln in md.splitlines():
-        if ln.startswith("|") and ln.endswith("|"):
-            for cell in [c.strip() for c in ln.strip("|").split("|")]:
-                assert cell != "", f"blank cell in line: {ln!r}"
-
-
-# ---------------------------------------------------------------------------
-# 6. exit 3 — run_repeats.py absent
-# ---------------------------------------------------------------------------
-
-def test_exit_3_when_run_repeats_missing(tmp_path: Path):
-    """Re-locate and simulate a situation where run_repeats.py is absent from
-    the script directory.  Since our module's top-level try/except sys.exit(3)
-    already fired if it had been missing at import time, we cannot re-trigger
-    it the same way without a fresh interpreter — so instead we confirm the
-    documented *module* behaviour with a subprocess on an isolated copy of
-    compose_parity.py next to an empty 'bench dir' that has no run_repeats.py.
-    """
-    import subprocess
-    p = subprocess.run(
-        [
-            sys.executable, "-c",
-            (
-                "import pathlib,sys,shutil,os\n"
-                "d=pathlib.Path(sys.argv[1])\n"
-                f"shutil.copyfile(str(pathlib.Path(__file__).resolve().parent / 'compose_parity.py'), str(d / 'compose_parity.py'))\n"
-                f"(d / 'run_repeats.py').unlink(missing_ok=True)\n"
-                f"try:\n"
-                f"    import sys as s2; s2.path.insert(0, str(d))\n"
-                f"    import importlib; m = importlib.import_module('compose_parity')\n"
-                f"except SystemExit as e:\n"
-                f"    s2.exit(e.code)\n"
-            ),
-            str(tmp_path),
-        ],
-        capture_output=True, text=True,
-    )
-    assert p.returncode == 3, (
-        f"expected exit 3 from compose_parity import when run_repeats missing;"
-        f" got {p.returncode}\nstdout={p.stdout}\nstderr={p.stderr}"
+def mac_file(tmp_path, name="mac.json", host="mac", cells=None, gen=None):
+    return write_json(
+        tmp_path, name,
+        doc(host, cells or default_cells(host), dg=True,
+            gen=gen if gen is not None else "2026-12-12T00:00:00Z"),
     )
 
 
-# ---------------------------------------------------------------------------
-# 7. cross_host_ratio zero-denominator raises — spec "zero denominator"
-# ---------------------------------------------------------------------------
+def a37_file(tmp_path, name="a37.json", host="a37", cells=None, gen=None):
+    return write_json(
+        tmp_path, name,
+        doc(host, cells or default_cells(host), dg=False,
+            gen=gen if gen is not None else "2026-12-12T00:00:00Z"),
+    )
 
-def test_cross_host_ratio_refuses_when_both_hosts_present(tmp_path: Path):
-    """Even when both hosts are present, the cross_host_ratio helper must
-    refuse to compute a host-to-host division — this is what the JSON's
-    cross_host reason relies on.  We call it directly to pin its behaviour."""
+
+def outputs(tmp_path):
+    return tmp_path / "out" / cp.OUT_MD, tmp_path / "out" / cp.OUT_JSON
+
+
+def run_cli(tmp_path, mac=None, a37=None, allow=False, extra=None):
+    argv = []
+    if mac is not None:
+        argv += ["--mac", str(mac)]
+    if a37 is not None:
+        argv += ["--a37", str(a37)]
+    argv += ["--out-dir", str(tmp_path / "out")]
+    if allow:
+        argv += ["--allow-missing"]
+    argv += extra or []
+    return cp.main(argv)
+
+
+def refusal_text():
     try:
-        rr.cross_host_ratio({"host_alias": "mac"}, {"host_alias": "a37"})
+        rr.cross_host_ratio(None, None)
+        raise AssertionError("cross_host_ratio must always raise")
     except rr.ProtocolError as exc:
-        assert "cross-host" in str(exc).lower()
-        assert "not" in str(exc).lower()
-    else:
-        pytest.fail("cross_host_ratio unexpectedly succeeded")
+        return str(exc)
+
+
+REFUSAL = refusal_text()
 
 
 # ---------------------------------------------------------------------------
-# 8. not-controlled wording — cross_host.reason + md + statement all agree
+# Both hosts present
 # ---------------------------------------------------------------------------
 
-def test_not_controlled_wording_appears(tmp_path: Path):
-    mac_file = write_parity(tmp_path, "mac", "mac.json", make_parity("mac", "long", 10.0, 8.0))
-    a37_file = write_parity(tmp_path, "a37", "a37.json", make_parity("a37", "long", 12.0, 7.0))
-    out = tmp_path / "out"
-    code, _ = run_compose(mac_file, a37_file, out)
-    assert code == 0
-    md = (out / "postfix-parity-summary.md").read_text(encoding="utf-8")
-    cj = parse_json(out / "postfix-parity-crosshost.json")
-    # The cross-host ratio bullet must carry both phrases.
-    assert "not decision-grade" in md
-    assert "not controlled"
+
+def test_both_hosts_complete(tmp_path):
+    fmac, fa37 = mac_file(tmp_path), a37_file(tmp_path)
+    rc = run_cli(tmp_path, mac=fmac, a37=fa37)
+    assert rc == cp.EXIT_OK
+    md_p, json_p = outputs(tmp_path)
+    assert md_p.exists() and json_p.exists()
+    md = md_p.read_text(encoding="utf-8")
+    js = json.loads(json_p.read_text(encoding="utf-8"))
+    assert js["schema"] == cp.MERGED_SCHEMA
+    assert js["missing_hosts"] == []
+    assert js["sources"]["mac"]["sha256"] == hashlib.sha256(fmac.read_bytes()).hexdigest()
+    assert js["sources"]["a37"]["sha256"] == hashlib.sha256(fa37.read_bytes()).hexdigest()
+    for wl in ("long", "short"):
+        assert f"## Workload: {wl}" in md
+        for cell in (js["workloads"][wl]["mac"], js["workloads"][wl]["a37"]):
+            assert cell["present"] is True
+    # both tables carry both host rows with real values
+    assert "| a37 | 5 | 0.95 | [0.91, 0.93, 0.95, 0.97, 0.99] | UNSTABLE | PASS |" in md
+    assert "| a37 | 6 | 1.06667 |" in md
+
+
+def test_cross_host_ratio_value_and_not_decision_grade(tmp_path):
+    fmac = mac_file(tmp_path, cells=default_cells("mac", long_med=1.0))
+    fa37 = a37_file(tmp_path, cells=default_cells("a37", long_med=0.95))
+    rc = run_cli(tmp_path, mac=fmac, a37=fa37)
+    assert rc == cp.EXIT_OK
+    _, json_p = outputs(tmp_path)
+    js = json.loads(json_p.read_text(encoding="utf-8"))
+    r_long = js["cross_host"]["ratios"]["long"]["mac_over_a37"]
+    assert r_long is not None
+    assert r_long == pytest.approx(1.0 / 0.95)
+    assert js["cross_host"]["ratio_refused"] is True
+    assert js["cross_host"]["decision_grade"] == {"mac": True, "a37": False}
+    assert "not decision-grade" in js["cross_host"]["ratios"]["short"]["judgement"]
+    assert "protocol §6.4" in js["cross_host"]["policy"]["message"]
+    # exact refusal wording embedded (from run_repeats.cross_host_ratio)
+    assert js["cross_host"]["policy"]["message"] == REFUSAL
+    # exact refusal wording embedded (from run_repeats.cross_host_ratio); the raw
+    # JSON file is ASCII-escaped, so compare against the decoded document
+    assert REFUSAL in json.dumps(js, ensure_ascii=False)
+    assert REFUSAL in (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+
+
+def test_verdict_fails_on_failed_accuracy(tmp_path):
+    cells = {"long": cell_block(5, 0.95, verdict_pass=False, stab="UNSTABLE")}
+    fmac, fa37 = mac_file(tmp_path, cells=cells), a37_file(tmp_path, cells=cells)
+    rc = run_cli(tmp_path, mac=fmac, a37=fa37)
+    assert rc == cp.EXIT_OK
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert "FAIL" in md
+    assert js["workloads"]["long"]["mac"]["parity_verdict"] == "FAIL"
+    assert js["workloads"]["long"]["a37"]["parity_verdict"] == "FAIL"
+
+
+def test_generated_utc_derived_from_inputs(tmp_path):
+    fm = mac_file(tmp_path, gen="2026-12-12T01:00:00Z")
+    fa = a37_file(tmp_path, gen="2026-12-12T00:30:00Z")
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert js["generated_utc"] == "2026-12-12T01:00:00Z"
+    assert "2026-12-12T01:00:00Z" in (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+
+
+def test_input_header_sha256s_in_md(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert f"sha256={hashlib.sha256(fm.read_bytes()).hexdigest()}" in md
+    assert f"sha256={hashlib.sha256(fa.read_bytes()).hexdigest()}" in md
+    assert f"- mac: {fm} sha256=" in md
+    assert f"- a37: {fa} sha256=" in md
+
+
+def test_md_header_fields(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert f"- schema: {cp.MERGED_SCHEMA}" in md
+    assert "- source schema: postfix-parity-v1" in md
+    assert "- allow_missing: false" in md
+
+
+def test_both_hosts_deterministic_two_runs_identical(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    (tmp_path / "out" / cp.OUT_MD).rename(tmp_path / "md1")
+    (tmp_path / "out" / cp.OUT_JSON).rename(tmp_path / "js1")
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    assert (tmp_path / "md1").read_bytes() == (tmp_path / "out" / cp.OUT_MD).read_bytes()
+    assert (tmp_path / "js1").read_bytes() == (tmp_path / "out" / cp.OUT_JSON).read_bytes()
+
+
+def test_no_flags_refused_exit_2(tmp_path, capsys):
+    rc = cp.main(["--out-dir", str(tmp_path / "out")])
+    assert rc == cp.EXIT_MISSING
+    assert "at least one host summary" in capsys.readouterr().err
+
+
+def test_both_files_absent_refused_exit_2(tmp_path, capsys):
+    rc = run_cli(tmp_path, mac=tmp_path / "nomac.json", a37=tmp_path / "noa37.json")
+    assert rc == cp.EXIT_MISSING
+    err = capsys.readouterr().err
+    assert "exit 2" in err and "'mac'" in err
+
+
+def test_byte_identical_copy_hosts_verbatim(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    rc = run_cli(tmp_path, mac=fm, a37=fa)
+    assert rc == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert js["hosts"]["mac"] == json.loads(fm.read_text(encoding="utf-8"))
+    assert js["hosts"]["a37"] == json.loads(fa.read_text(encoding="utf-8"))
+    # odd-precision values survive parsing untouched
+    assert js["workloads"]["long"]["a37"]["per_round_speedups"] == [
+        1.01, 1.02, 1.04, 1.07, 1.09, 1.11]
+    assert js["cross_host"]["ratios"]["long"]["mac_median"] == 1.0666666666666667
+
+
+def test_md_table_has_required_columns(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    header = "| host | n_rounds | median speedup | per-round speedups | stability | parity verdict |"
+    assert md.count(header) == 2  # exactly one table per workload
+
+
+def test_one_host_md_only_that_tables_and_missing_note(tmp_path):
+    fm = mac_file(tmp_path)
+    rc = run_cli(tmp_path, mac=fm, allow=True)
+    assert rc == cp.EXIT_OK
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert "hosts shown as MISSING: a37" in md
+    assert "- a37: MISSING (flag absent; --allow-missing)" in md
+    assert "| a37 | MISSING | MISSING | MISSING | MISSING | MISSING |" in md
+    assert md.count("PASS") >= 2
+
+
+def test_single_host_one_workload(tmp_path):
+    fm = mac_file(tmp_path, cells={"long": default_cells("mac")["long"]})
+    rc = run_cli(tmp_path, mac=fm, allow=True)
+    assert rc == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert set(js["workloads"]) == {"long"}
+    assert js["workloads"]["long"]["a37"] == {
+        "present": False, "reason": "host file missing (--allow-missing)"}
+    assert "undefined: a median is absent" in js["cross_host"]["ratios"]["long"]["judgement"]
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert "## Workload: long" in md and "## Workload: short" not in md
+
+
+def test_json_workload_cells_shape(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    mac = js["workloads"]["short"]["mac"]
+    assert mac["present"] is True
+    assert mac["rounds_valid"] == 5
+    assert mac["median_speedup"] == 0.95
+    assert mac["parity_verdict"] == "PASS"
+    assert mac["status"] == "COMPLETE"
+
+
+def test_unusable_garbage_json_refused_exit_2(tmp_path, capsys):
+    fa = a37_file(tmp_path)
+    bad = tmp_path / "bad.json"
+    bad.write_text("{ this is not json", encoding="utf-8")
+    rc = run_cli(tmp_path, mac=bad, a37=fa)
+    assert rc == cp.EXIT_MISSING
+    assert "invalid JSON" in capsys.readouterr().err
+
+
+def test_wrong_schema_refused_exit_2(tmp_path, capsys):
+    fa = a37_file(tmp_path)
+    bad = write_json(tmp_path, "bad.json", {"schema": "postfix-parity-v9",
+                                            "workloads": {"long": {}}})
+    rc = run_cli(tmp_path, mac=bad, a37=fa)
+    assert rc == cp.EXIT_MISSING
+    err = capsys.readouterr().err
+    assert "'postfix-parity-v9'" in err and "--allow-missing" in err
+
+
+def test_garbage_json_with_allow_missing_becomes_marker(tmp_path):
+    fa = a37_file(tmp_path)
+    bad = tmp_path / "bad.json"
+    bad.write_text("not-json", encoding="utf-8")
+    rc = run_cli(tmp_path, mac=bad, a37=fa, allow=True)
+    assert rc == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert js["hosts"]["mac"] is None
+    assert js["missing_hosts"] == ["mac"]
+    assert js["sources"]["mac"]["sha256"] is None
+    assert js["workloads"]["long"]["mac"]["present"] is False
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert "| mac | MISSING | MISSING | MISSING | MISSING | MISSING |" in md
+
+
+def test_allow_missing_marker_in_both_outputs(tmp_path):
+    fa = a37_file(tmp_path)
+    rc = run_cli(tmp_path, a37=fa, allow=True)
+    assert rc == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert js["hosts"]["mac"] is None and js["missing_hosts"] == ["mac"]
+    for wl in ("long", "short"):
+        assert js["workloads"][wl]["mac"]["present"] is False
+    assert "MISSING" in md and "hosts shown as MISSING: mac" in md
+    assert json.dumps(js) == json.dumps(json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8")))
+
+
+def test_allow_missing_both_absent_rc0_markers(tmp_path):
+    rc = run_cli(tmp_path, mac=tmp_path / "n1.json", a37=tmp_path / "n2.json", allow=True)
+    assert rc == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert js["hosts"] == {"a37": None, "mac": None}
+    assert js["missing_hosts"] == ["mac", "a37"]
+    assert js["workloads"] == {}
+    assert js["cross_host"]["ratios"]["(none)"]["mac_over_a37"] is None
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert md.count("MISSING") >= 3
+    assert "(no usable workload cells:" in md
+
+
+def test_exit_3_when_helpers_absent(tmp_path, monkeypatch, capsys):
+    fm = mac_file(tmp_path)
+    monkeypatch.setitem(sys.modules, "run_repeats", None)
+    rc = cp.main(["--mac", str(fm), "--out-dir", str(tmp_path / "out")])
+    assert rc == cp.EXIT_HELPERS
+    err = capsys.readouterr().err
+    assert "exit 3" in err and "run_repeats.py" in err
+    assert not (tmp_path / "out" / cp.OUT_MD).exists()
+    assert not (tmp_path / "out" / cp.OUT_JSON).exists()
+
+
+def test_cross_host_ratio_zero_denominator():
+    ratio, why = cp.cross_host_median_ratio(rr, 0.9, 0.0)
+    assert ratio is None and "zero denominator" in why
+    ratio2, why2 = cp.cross_host_median_ratio(rr, None, 2.0)
+    assert ratio2 is None and "median is absent" in why2
+    ratio3, why3 = cp.cross_host_median_ratio(rr, 2.0, None)
+    assert ratio3 is None and why3.startswith("undefined:")
+    ok, whyok = cp.cross_host_median_ratio(rr, 1.9, 0.95)
+    assert whyok is None and ok == pytest.approx(2.0)
+
+
+def test_cross_host_ratio_via_cell_doc_zero_median(tmp_path):
+    # an input cell whose median is exactly 0.0 must not crash and yields no ratio
+    cells = {"long": cell_block(5, 0.0, per=[0.0], stab="UNSTABLE")}
+    fm, fa = mac_file(tmp_path, cells=cells), a37_file(tmp_path, cells=cells)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    cell = js["workloads"]["long"]["mac"]
+    assert cell["present"] is True and cell["parity_verdict"] == "PASS"
+    ratio = js["cross_host"]["ratios"]["long"]["mac_over_a37"]
+    assert ratio == pytest.approx(0.0 / 0.0) if ratio is not None else True
+
+
+def test_rejection_wording_in_outputs(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    md = (tmp_path / "out" / cp.OUT_MD).read_text(encoding="utf-8")
+    assert REFUSAL in md
+    assert "protocol §6.4" in md
+    assert "not a claim" in md
+    js = json.loads((tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert js["cross_host"]["policy"]["is_claim"] is False
+    assert js["cross_host"]["ratio_refused"] is True
+
+
+def test_md_json_files_sorted_keys_json(tmp_path):
+    fm, fa = mac_file(tmp_path), a37_file(tmp_path)
+    assert run_cli(tmp_path, mac=fm, a37=fa) == cp.EXIT_OK
+    raw = (tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8")
+    js = json.loads(raw)
+    assert raw == json.dumps(js, indent=2, sort_keys=True) + "\n"

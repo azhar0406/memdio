@@ -1,25 +1,31 @@
 # Committed Phase 4 results — layout and rules
 
 This directory holds committed, reproducible benchmark results for the postfix
-parity phase 4 repeats. One directory per session, one session per host per
-day:
+parity phase 4 repeats. Results are stored per host, then per workload cell:
 
-    bench-results/<YYYYMMDD>-phase4-<host>/
+    phase4-results/<host>/
+    ├── COMMAND.txt              # runner command line + pinned harness commit
+    ├── .bench-host-ok.json      # host provenance (platform, python, nonce)
+    ├── archive-pre-rerun-*/     # optional: superseded run kept for history
+    └── results/
+        ├── short/
+        └── long/
 
-Example: `bench-results/20261212-phase4-mac/`.
+Example: `phase4-results/mac/results/short/` and
+`phase4-results/mac/results/long/`.
 
-## Required files per session directory
+## Required files per workload cell (`phase4-results/<host>/results/<workload>/`)
 
-- `postfix-parity-<host>.json` — aggregated parity summary (§7.1 envelope).
+- `postfix-timing-<host>-<workload>-rNN.json` — one timing file per round.
+- `postfix-parity-<host>.json` — the parity envelope for that workload.
 - `postfix-parity-summary.md` — the §7.3 Markdown rendering of the summary.
-- `postfix-timing-<host>-<workload>-rNN.json` — one timing round file per
-  round and workload (short, long).
 - `postfix-MANIFEST.txt` — the §7.4 append-only manifest (see below).
-- `COMMAND.txt` — the exact runner command line used, the pinned harness
-  commit, and the wheel sha256s (memdio_rs and memdio).
+- `raw-<host>-<workload>-rNN-<alias>/` — the raw gate output per round
+  (`bench_gate.json`, `bench_gate.md`).
 
-A session directory missing any of these is incomplete and must not be
-committed as final.
+Host-level provenance lives in `phase4-results/<host>/COMMAND.txt` (exact
+runner command line plus pinned harness commit) and
+`phase4-results/<host>/.bench-host-ok.json`; it is not duplicated per cell.
 
 ## postfix-MANIFEST.txt rules
 
@@ -28,20 +34,33 @@ committed as final.
 - Each line: `sha256  size_bytes  path  host_alias  workload  role
   generated_utc` (fields separated by two spaces; `role` is `rNN` or
   `summary`).
-- Paths are relative to the session directory root and must never escape it.
+- Manifest `path`s are relative to the host directory
+  (`phase4-results/<host>/`), e.g. `results/short/postfix-timing-mac-short-r01.json`,
+  and must never escape the `--root` passed to the verifier.
 
 ## Verification gate
 
-Before any results commit, run from the repository root:
+Before any results commit, run from the repository root, with `--root` set to
+the host directory the manifest paths are written against. This command verifies
+the short cell as currently stored:
 
     .venv/bin/python memdio-rs/bench/verify_manifest.py \
-        --manifest bench-results/<session>/postfix-MANIFEST.txt \
-        --root bench-results/<session>
+        --manifest phase4-results/<host>/results/<workload>/postfix-MANIFEST.txt \
+        --root phase4-results/<host>
 
-Exit 0 = all files verified. Exit 2 (mismatch/missing), 3 (malformed line) or
-4 (empty manifest) blocks the commit. The tool re-hashes and re-sizes every
-referenced file, rejects absolute paths, `..` traversal and conflicting
-duplicate entries, and never reads outside `--root`.
+The current Mac long-cell manifest predates the per-cell layout and records
+`results/<file>` paths, while its files live under `results/long/`; verification
+with `--root phase4-results/mac` therefore fails for missing files. The manifest
+must be regenerated from the original run or corrected through the approved
+artifact process before it can pass this command. Do not change `--root` to hide
+the mismatch.
+
+Exit 0 = all files verified. Exit 2 (mismatch/missing/symlink escape), 3
+(malformed line) or 4 (manifest not found or empty) blocks the commit. The
+tool re-hashes and re-sizes every referenced file, rejects absolute paths, `..`
+traversal and conflicting duplicate entries, resolves every path component and
+refuses any intermediate or final symlink that resolves outside `--root`, and
+never reads outside `--root`.
 
 Note: a per-workload summary path (`postfix-parity-<host>.json`,
 `postfix-parity-summary.md`) is manifested once per workload run; the last

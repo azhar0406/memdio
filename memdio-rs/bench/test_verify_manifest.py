@@ -200,6 +200,62 @@ def test_symlink_target_rejected(tmp_path):
     assert vm.main(["--manifest", str(mp)]) == 2
 
 
+def test_intermediate_symlink_dir_outside_root_rejected(tmp_path, capsys,
+                                                        monkeypatch):
+    # root/sub/link -> outside/ must not let "sub/link/secret.txt" escape root.
+    root = tmp_path / "root"
+    outside = tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    secret = outside / "secret.txt"
+    secret.write_bytes(b"SECRET\n")
+    (root / "sub").mkdir()
+    (root / "sub" / "link").symlink_to(outside)
+    sha = hashlib.sha256(b"SECRET\n").hexdigest()
+
+    # The hash is correct: if the verifier read the outside file it would pass.
+    # Make hashing impossible so the test proves the target is never opened.
+    def boom(_path):
+        raise AssertionError("outside --root file was hashed")
+
+    monkeypatch.setattr(vm, "_hash_and_size", boom)
+
+    mp = make_manifest(tmp_path, [mline(sha, 7, "sub/link/secret.txt")])
+    assert vm.main(["--manifest", str(mp), "--root", str(root)]) == 2
+    out = capsys.readouterr().out
+    assert "FAIL" in out
+    assert "escapes --root via symlink" in out
+    assert "0 OK, 1 FAIL" in out
+
+
+def test_intermediate_symlink_dir_inside_root_allowed(tmp_path, capsys):
+    # Chosen behavior: an intermediate symlink that stays inside the resolved
+    # root is allowed (only the final component is rejected outright). The
+    # resolved target is hashed normally.
+    root = tmp_path / "root"
+    real = root / "real"
+    real.mkdir(parents=True)
+    payload = b"payload\n"
+    (real / "a.json").write_bytes(payload)
+    (root / "alias").symlink_to(real)
+    sha = hashlib.sha256(payload).hexdigest()
+    mp = make_manifest(tmp_path, [mline(sha, len(payload), "alias/a.json")])
+    assert vm.main(["--manifest", str(mp), "--root", str(root)]) == 0
+    assert "1 OK, 0 FAIL" in capsys.readouterr().out
+
+
+def test_final_symlink_outside_root_rejected(tmp_path, capsys):
+    root = tmp_path / "root"
+    root.mkdir()
+    secret = tmp_path / "secret.json"
+    secret.write_bytes(b"SECRET\n")
+    (root / "link.json").symlink_to(secret)
+    sha = hashlib.sha256(b"SECRET\n").hexdigest()
+    mp = make_manifest(tmp_path, [mline(sha, 7, "link.json")])
+    assert vm.main(["--manifest", str(mp), "--root", str(root)]) == 2
+    assert "escapes --root via symlink" in capsys.readouterr().out
+
+
 def test_multi_file_mixed_results(tmp_path, capsys):
     sha1, size1 = artifact(tmp_path, "good.json")
     sha2, size2 = artifact(tmp_path, "bad.json")

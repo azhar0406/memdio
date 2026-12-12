@@ -9,10 +9,15 @@ Each manifest line has the shape (fields separated by two spaces)::
 trailing fields are tolerated with a warning. The verifier re-hashes every
 referenced file under ``--root`` (default: the manifest's directory) and
 checks size_bytes as well. Paths must be relative and stay inside the root;
-absolute paths, ``..`` traversal and duplicate paths are rejected.
+absolute paths and ``..`` traversal are rejected at parse time. A duplicate
+path with identical content only warns; a conflicting duplicate (same path,
+different hash/size) fails. At verify time every path is resolved and must
+remain inside the resolved root, so a symlink on any component (intermediate
+directory or final file) cannot point outside ``--root``; the outside file is
+never read. A final-component symlink is rejected outright.
 
-Exit codes: 0 all verified, 2 hash/size mismatch or missing file,
-3 malformed line, 4 empty manifest.
+Exit codes: 0 all verified, 2 hash/size mismatch, missing file or symlink
+escape, 3 malformed line, 4 manifest not found or empty.
 """
 
 from __future__ import annotations
@@ -25,7 +30,6 @@ from pathlib import Path, PurePosixPath
 
 FIELD_SEP = "  "
 EXPECTED_FIELDS = 7  # sha256, size, path, host, workload, role, generated_utc
-VALID_ROLES = {"summary"}
 
 
 def _parse_line(raw: str, lineno: int) -> dict:
@@ -109,6 +113,26 @@ def parse_manifest(path: Path) -> tuple[list, list]:
     return entries, warnings
 
 
+class PathEscapeError(ValueError):
+    """A manifest path resolves outside ``--root`` (e.g. via a symlink)."""
+
+
+def _resolve_within_root(root: Path, rel_path: str) -> Path:
+    """Resolve ``rel_path`` under ``root`` and require it to stay inside.
+
+    Follows every symlink on the way, so an intermediate directory symlink
+    (not just a symlinked final component) cannot escape the root. Raises
+    :class:`PathEscapeError` *before* the caller touches the file, so the
+    outside target is never opened, stat'ed as a file, or hashed.
+    """
+    root_resolved = root.resolve()
+    resolved = (root_resolved / PurePosixPath(rel_path)).resolve()
+    if resolved != root_resolved and not resolved.is_relative_to(root_resolved):
+        raise PathEscapeError(
+            f"path escapes --root via symlink: {rel_path!r} -> {resolved}")
+    return resolved
+
+
 def _hash_and_size(path: Path) -> tuple[str, int]:
     h = hashlib.sha256()
     size = 0
@@ -128,6 +152,9 @@ def verify(entries: list, root: Path) -> tuple[list, int, int]:
         status = "OK"
         detail = ""
         try:
+            # Resolve first: any symlink component leading outside the root is
+            # rejected here, before is_file()/open() could touch the target.
+            _resolve_within_root(root, e["path"])
             if target.is_symlink() or not target.is_file():
                 status, detail = "FAIL", "missing file"
             else:
@@ -138,6 +165,8 @@ def verify(entries: list, root: Path) -> tuple[list, int, int]:
                     status, detail = "FAIL", (
                         f"size mismatch (manifest {e['size_bytes']}, "
                         f"actual {actual_size})")
+        except PathEscapeError as exc:
+            status, detail = "FAIL", str(exc)
         except OSError as exc:
             status, detail = "FAIL", f"unreadable: {exc}"
         if status == "OK":
