@@ -198,8 +198,6 @@ locks/
 # Per-tool agent instruction stubs (squad-generated, near-identical)
 AGENTS.md
 GEMINI.md
-WARP.md
-CLAUDE.md
 
 # uv lockfile (regenerate with `uv lock` if you standardize on uv)
 uv.lock
