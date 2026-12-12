@@ -17,6 +17,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_bench  # noqa: E402
 
 
+def _native_available() -> bool:
+    """True when the compiled ``memdio_rs_native`` extension is importable.
+
+    The Python CI job installs only the Python extras and does not build the
+    Rust extension; the tests that assert a ``rust`` backend therefore only
+    apply where the native module is present.
+    """
+    try:
+        import memdio_rs_native  # noqa: F401
+    except Exception:
+        return False
+    return True
+
+
+requires_native = pytest.mark.skipif(
+    not _native_available(),
+    reason="memdio_rs_native not installed (pure-Python CI job)",
+)
+
+
 def base_report() -> dict:
     """A report in which every gate condition is satisfied."""
     return {
@@ -245,6 +265,7 @@ def test_proxy_flag_records_proxy_note():
 import os
 
 
+@requires_native
 def test_rust_measurements_bound_to_native_functions_not_shared_global():
     """The Rust measurements use the *bound* functions, not the shared global.
 
@@ -304,6 +325,7 @@ def test_binding_fails_when_bound_functions_are_fallback(monkeypatch):
         run_bench.measure_standalone_codec_rust(20, fake_encode, fake_decode, "rust")
 
 
+@requires_native
 def test_binding_hard_fails_on_wrong_backend_label():
     """A native binding labelled with a non-rust backend must also hard-fail.
 
@@ -322,6 +344,7 @@ def test_binding_hard_fails_on_wrong_backend_label():
         run_bench.measure_standalone_codec_rust(20, _enc, _dec, "python-fallback")
 
 
+@requires_native
 def test_native_binding_accepted_when_symbols_are_native(monkeypatch):
     """Genuine native symbols under a 'rust' label are accepted (no false fail)."""
     _enc, _dec, backend = run_bench._load_backend(use_rust=True)
@@ -343,6 +366,7 @@ def test_native_binding_accepted_when_symbols_are_native(monkeypatch):
     assert "no Rust semantic scan" in sem["reason"]
 
 
+@requires_native
 def test_rust_codec_measures_real_roundtrip(monkeypatch):
     """The wired MC3M codec is not a proxy: it round-trips real text at accuracy 1.0."""
     _enc, _dec, backend = run_bench._load_backend(use_rust=True)
@@ -384,6 +408,7 @@ def test_preserve_env_keeps_var(monkeypatch):
     assert os.environ.get("MEMDIO_USE_RUST") == "1"
 
 
+@requires_native
 def test_capture_after_opposite_load_is_stable():
     """A captured native binding survives an opposite detection and still agrees."""
     # First clobber the shared global into rust mode, then into python.
