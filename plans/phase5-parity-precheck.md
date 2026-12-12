@@ -16,8 +16,8 @@ Legend: `B` = byte-equal (`==`), `R` = byte-exact recovery (four legs), `S` = st
 | A2 zlib compress/decompress, level 6 | `memdio_rs/__init__.py` L61-70; prod `encoder.py` L109 | `lib.rs` `zlib_compress`/`zlib_decompress` L232-246 | no |
 | A3 CRC32 IEEE-802.3 | `memdio_rs/__init__.py` L73-75; `encoder.py` L119, L143 | `lib.rs` `crc32` L249-259 (`!crc` = IEEE poly 0xEDB88320) | no |
 | A4 RS(255,223) encode/decode | fallback `memdio_rs/__init__.py` `_rs_encode` L122-142, `ecc_encode` L145-159, `ecc_decode` L162-177; prod `memdio/core/ecc.py` L6-25 (`reedsolo.RSCodec(32)`) | `lib.rs` `ReedSolomonECC` encode L139-147 / decode L158-196; `multichannel.rs` `Gf::encode_chunk` L121-149, `decode_block` L165-221 | **y** (see #3) |
-| A5 MEM3 encode/decode + encode_bytes/decode_bytes | fallback `memdio_rs/__init__.py` `_encode_bytes` L211-227, `_decode_bytes` L229-241, `_decode_freq_hz` L243-272, `encode` L274-281, `decode` L283-303; prod `encoder.py` L106-121/L166-222 | `lib.rs` `encode_bytes` L326-344, `decode_bytes` L350-359, `encode` L483-492, `decode` L497-500, `decode_bytes_with_header` L503-519 | **y** (see #1) |
-| A6 MC3M encode/decode/bytes-slots | `memdio/core/multichannel.py` L28-31, L70-95, L159-176, L178-184, L186-207, L209-288 | `multichannel.rs` `mc3m_encode` L416-438, `mc3m_decode` L460-521, `mc3m_decode_ecc` L530-591, `mc3m_bytes_to_slots` L595-612, `mc3m_slots_to_bytes` L616-630 | **y** (see #4) |
+| A5 MEM3 encode/decode + encode_bytes/decode_bytes | fallback `memdio_rs/__init__.py` `_encode_bytes` L211-227, `_decode_bytes` L230-240, `_decode_freq_hz` L243-269, `encode` L274-281, `decode` L283-303; prod `encoder.py` L106-121/L166-222 | `lib.rs` `encode_bytes` L326-344, `decode_bytes` L350-359, `encode` L483-492, `decode` L497-500, `decode_bytes_with_header` L503-519 | **y** (see #1) |
+| A6 MC3M encode/decode/bytes-slots | `memdio/core/multichannel.py` L28-31, L70-95, L159-176, L178-184, L186-207, L209-288 | `multichannel.rs` `mc3m_encode` L416-438, `mc3m_decode` L460-517, `mc3m_decode_ecc` L530-591, `mc3m_bytes_to_slots` L595-612, `mc3m_slots_to_bytes` L616-630 | **y** (see #4) |
 | A7 DSP encode/decode (MC3M tones) | `memdio/core/multichannel.py` `encode` L186-207, `decode` L209-288 | `dsp.rs` `dsp_encode_bytes` L172-211, `dsp_decode_bytes` L220-... | no (see #1 for MC3M peak-norm) |
 | B0 bench golden ordering/seed | `memdio-rs/bench/run_repeats.py` derive_seed L171-173, shuffle_cells L179-192, codec_order L160-163 | — (no Rust symbol; Rust consumes the seed) | n/a (golden, not codec) |
 
@@ -37,7 +37,7 @@ Legend: `B` = byte-equal (`==`), `R` = byte-exact recovery (four legs), `S` = st
 
 | # | Surface | Python ref | Rust site | Assertion | Gap? |
 |---|---|---|---|---|---|
-| N1 | Decode FFT magnitudes / peak bin | `memdio_rs/__init__.py` L243-272; `multichannel.py` L209-288 | `lib.rs` `segment_fft_magnitudes` L369-389; `dsp.rs` `segment_rfft_magnitudes` L136 | only `R` recovery; magnitudes NOT byte-compared (N1 reason) | no |
+| N1 | Decode FFT magnitudes / peak bin | `memdio_rs/__init__.py` L243-269; `multichannel.py` L209-288 | `lib.rs` `segment_fft_magnitudes` L369-389; `dsp.rs` `segment_rfft_magnitudes` L136 | only `R` recovery; magnitudes NOT byte-compared (N1 reason) | no |
 | N2 | Reject malformed blobs | `encoder.py` L123-164; `memdio_rs/__init__.py` L200-209 | `lib.rs` `parse_header` L278-307, `DecodeError` L528 | structural same reject-stage; when accept, identical output | no |
 | N3 | Loader opt-in/fallback | `memdio_rs/_loader.py` backend/`using_rust`/`fallback_reason` L24-115 | n/a (Python selects module) | structural backend identity; both produce same golden framed bytes | n/a |
 | N4 | Throughput/latency | `bench/run_bench.py` L289-335 | same | Phase 4 statistics; not a Phase 5 byte assertion | n/a |
@@ -53,7 +53,7 @@ Legend: `B` = byte-equal (`==`), `R` = byte-exact recovery (four legs), `S` = st
    the single most likely hard fail.** The MC3M side is already aligned (dsp.rs L197-210
    normalizes; `dsp_parity_and_ecc.rs` already asserts peak≈1.0 at L94-95).
 
-2. **Conditional ECC wire path (OQ-9/#2).** `encoder.py` L111-116 (encode) and L146-150
+2. **Conditional ECC wire path (OQ-9/#2).** `encoder.py` L111-116 (encode) and L149-157
    (decode) skip ECC on `ImportError`, producing a non-RS wire format the Rust decoder
    cannot parse. Rust never conditionals (always RS). `P5-K` removes it; `§5.11` grep
    (`! grep -n 'except ImportError' memdio/core/encoder.py`) catches the shipped divergent
@@ -67,7 +67,7 @@ Legend: `B` = byte-equal (`==`), `R` = byte-exact recovery (four legs), `S` = st
    divergence in the fallback authority itself.
 
 4. **MC3M framing not asserted vs production (R8/#4).** Current DSP cross-language tests
-   build their framing with `tests/test_rust_dsp_cross_language.py::_framed` (L260-280),
+   build their framing with `tests/test_rust_dsp_cross_language.py::_framed` (L260-282),
    which uses **raw zlib, no RS** (`payload = compressed`), unlike production
    `MultiChannelEncoder._prepare_data` (RS-framed). No test currently asserts
    `mc3m_*` byte-equality against the production slot packer (`L159-184`). `P5-C`

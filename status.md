@@ -711,3 +711,10 @@ User: "git push origin phase4-repeats and Mac re-run with the truly frozen wheel
 4. Then the Agent37 cell, then the exit-audit re-run.
 ### Cleanup
 - All 16 workers closed by the supervisor; `cao-ctl cleanup` + `cao-ctl cleanup check` = CLEAN (see the report).
+## Session 10 — resume (2026-12-12 ~21:15): runner re-review, fixes, then the remote cells
+- **Fleet:** 16/16 HTTP 201, zero FAILED. `origin/phase4-repeats` = `489f517` (hardening already pushed).
+- **Re-review R2b (78c34d5c) — CHANGES_REQUESTED, two blockers:** (F1) the record's exact command and P2 point `PHASE4_WHEEL_DIR` at the wrong pair (`.cao-tasks/20261212-phase4-wheels`, 884b3881…/5d08acd3…); the frozen pair is `.cao-tasks/20261212-phase9-wheels` and the runner will fail closed on the wrong one. (F2) `mac_repeat_runner.sh:353` does not unset `NO_PROXY`/`no_proxy`, which `run_repeats.py` `PROXY_VARS` treats as an aborting violation (exit 5, zero rounds). Non-blocking: N1 exit-code header, F3/N2 COMMAND.txt+SOURCE_HASHES wording, N3 no `postfix-SOURCE_HASHES.txt` at the pin.
+- **Exit-audit R4 review (f1f8f96e) — CHANGES_REQUESTED:** audit is stale at `489f517`; pytest/ruff now PASS, manifest-r2 APPROVED, Agent37 blockers cleared; the two cells remain PENDING.
+- **Fixes assigned:** `3eec72ac` runner NO_PROXY + header (bash -n + dry-run proof), `a58344f6` record F1/F3/N2, `40ffbceb` exit-audit R5 refresh. `d1a905ac` retried on the security review (first two attempts produced no file).
+- **Verified green today:** tests 398 passed/1 skipped, bench 2970 passed, ruff clean both scopes at `489f517`; compose_parity 37 passed on a mac2 fixture; verify_manifest accepts `results/long/<file>` and rejects the hand-edited path; runner refusal tests all PASS with no network; C1/C3 Phase 6 prechecks 16/16.
+- **Mac re-run still NOT started; no host contacted, no Agent37 instance.**
