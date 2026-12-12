@@ -25,7 +25,8 @@ Normative definitions (protocol §5):
 from __future__ import annotations
 
 import math
-from typing import Iterable, List, Optional, Sequence, Tuple
+
+from typing import List, Optional, Sequence, Tuple
 
 STABILITY_THRESHOLD = 0.10
 
