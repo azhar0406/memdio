@@ -1,9 +1,42 @@
 # Backlog — memdio
 
-Updated: 2026-12-12 (Phase 2 DONE; Phase 3 in progress)
+Updated: 2026-12-12 (session 8b — Phase 4 code work COMPLETE and reviewed; exit blocked on one user action)
 
 Source of truth for ready work. `status.md` holds session state, `decisions.md` holds rulings.
-Plan of record: `plans/phase-plan-r5.md` (supersedes r1–r4; Phase 0 HIGH confidence, Phases 1–6 INFERRED but user-approved).
+Plan of record: `plans/phase-plan-r5.md` (supersedes r1–r4).
+
+## Phase 4 — where it stands (read this first)
+
+Local branch `phase4-repeats` tip **`d85980d`** (local only; nothing pushed, nothing merged). Chain: `ad91c42` → `7aa7bee` → `cdf908d` → `d85980d`.
+
+Done and reviewed:
+- All four review items closed: claims tool, manifest tooling (symlink escape), compose parity (incl. per-cell `--cell` mode), stats spec.
+- Verdicts: claims r2 APPROVED · stats-spec r3 APPROVED · manifest r2 APPROVED · A37 runner r2 APPROVED · compose r4 APPROVED.
+- Evidence at `cdf908d`: `pytest memdio-rs/bench` 2963 passed; `pytest tests` 398 passed / 1 skipped; ruff clean.
+- Mac short + long artifacts present per-cell; Mac speedups reproduce bitwise-exactly; composed aggregates deterministic.
+
+## BLOCKED ON THE USER (one action unblocks two items)
+
+**`git push origin phase4-repeats`.** Both runners clone the public repo at a pinned commit, so:
+1. the user-approved Agent37 repeat cell cannot start (`ad91c42`/`cdf908d` exist only locally), and
+2. the long-cell `postfix-MANIFEST.txt` cannot be regenerated through the approved artifact process (ruling S8-1 in `decisions.md`).
+
+Also still user-only: merge of `phase4-repeats` to `main`, tag, release, PyPI publish.
+
+## Ready tasks (start here once the push is authorised)
+
+1. **Mac long-cell re-run** at the pushed pin (5 rounds, per-cell out dirs) to regenerate the long MANIFEST paths; then `verify_manifest` must be CLEAN for both cells.
+2. **Agent37 cell**: one instance, `cao-ctl track add agent37 <id> ...` at creation, `--rounds 5 --workload both`, pull to `phase4-results/a37/<workload>/`, delete, verify 404, `track done`, `cleanup check` CLEAN. Preflight is green apart from the missing remote pin (`.cao-tasks/20261212-phase4/a37-preflight.md`).
+3. **Phase 4 exit audit re-run** after 1 and 2 → expect 10 PASS / 0 PARTIAL / 0 PENDING.
+4. **Phase 5 start** (harness chunks are planned): `plans/phase5-harness-chunks.md` (H1–H6, review items applied), `plans/phase5-parity-test-matrix.md` (21 concrete tests), `plans/phase5-exit-criteria.md`, `plans/phase5-module-map.md`.
+5. **Phase 6 start**: `plans/phase6-execution-plan.md` + `plans/phase6-chunk-precheck.md` (C1/C3 runnable now, C2 user-gated), consolidation dry run approved with a must-not-automate list.
+
+## Open non-blocking findings carried forward
+
+- A37 runner parity gate ignores a backend `available` flag (r2 residual).
+- `order.realised=null` while alternation is claimed (artifact schema check).
+- Raw-gate dirs are absent from the manifests — producer/spec defect (ruling 2, S8-1).
+- Phase 5 precheck had two citation defects; both fixed and re-verified.
 
 ## Current state
 
