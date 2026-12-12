@@ -1113,6 +1113,35 @@ def _append_manifest(out: Path, lines: list) -> str:
     return _sha256_of_file(mp)
 
 
+def _write_summary_bundle(summary: dict, out: Path, base: Path, host: str,
+                          workload: str, arts: list, ts: str) -> tuple[str, int]:
+    """Write summary JSON + §7.3 Markdown, append §7.4 manifest lines.
+
+    Shared by the complete and the aborted path: an aborted session is a record
+    (§6.5), so its real artifacts are manifested exactly like a complete one.
+    Returns (manifest sha256, number of lines appended).
+    """
+    summary_path = out / f"postfix-parity-{host}.json"
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n")
+    gen = summary.get("generated_utc") or ts
+    mlines = [manifest_line(sha256=a["sha256"], size_bytes=a["bytes"], path=a["file"],
+                            host_alias=host, workload=workload, role=a["role"],
+                            generated_utc=gen) for a in arts]
+    mlines.append(manifest_line(sha256=_sha256_of_file(summary_path),
+                                size_bytes=summary_path.stat().st_size,
+                                path=_relpath(summary_path, base),
+                                host_alias=host, workload=workload,
+                                role="summary", generated_utc=gen))
+    md_path = out / "postfix-parity-summary.md"
+    md_path.write_text(render_summary_md(summary, manifest_lines=mlines) + "\n")
+    mlines.append(manifest_line(sha256=_sha256_of_file(md_path),
+                                size_bytes=md_path.stat().st_size,
+                                path=_relpath(md_path, base),
+                                host_alias=host, workload=workload,
+                                role="summary", generated_utc=gen))
+    return _append_manifest(out, mlines), len(mlines)
+
+
 # --------------------------------------------------------------------------
 # §7.1 / §7.4 — envelope + manifest construction (pure)
 # --------------------------------------------------------------------------
@@ -1705,8 +1734,8 @@ def main(argv=None) -> int:
         summary = aggregate(documents, generated_utc=_utc_now(),
                             gate_integrity=(pre_integrity, post), artifacts=arts,
                             host_alias=args.host, status=status, aborted_reason=reason)
-        (out / f"postfix-parity-{args.host}.json").write_text(
-            json.dumps(summary, indent=2) + "\n")
+        _write_summary_bundle(summary, out, Path(workdir), args.host, args.workload,
+                              arts, ts)
         print(f"ABORT: {reason}", file=sys.stderr)
         return EXIT_ABORT
 
@@ -1741,32 +1770,21 @@ def main(argv=None) -> int:
 
     # r2 item 2: post-session re-hash of all four gate artifacts (VC-10).
     post_integrity = gate_integrity_snapshot(args.gate_dir)
+    pre_sha = {a["file"]: a["sha256"] for a in pre_integrity["artifacts"]}
+    post_sha = {a["file"]: a["sha256"] for a in post_integrity["artifacts"]}
+    if not post_integrity["all_match"] or pre_sha != post_sha:
+        return _emit_abort(ProtocolError(
+            "GATE_INTEGRITY_CHANGED: post-session re-hash of the four gate JSONs "
+            "differs from the pre-session snapshot (§6.2 step 4, VC-10)"))
     arts = [_artifact_entry(p, Path(workdir), args.host, args.workload, f"r{rn:02d}", ts)
             for p, rn, _a in written]
     summary = aggregate(documents, generated_utc=_utc_now(),
                         gate_integrity=(pre_integrity, post_integrity), artifacts=arts,
                         host_alias=args.host)
-    summary_path = out / f"postfix-parity-{args.host}.json"
-    summary_path.write_text(json.dumps(summary, indent=2) + "\n")
-    md_path = out / "postfix-parity-summary.md"
-    gen = summary.get("generated_utc") or ts
     # r2 item 3: manifest lines (§7.4) for every round file and the summary.
-    mlines = [manifest_line(sha256=a["sha256"], size_bytes=a["bytes"], path=a["file"],
-                            host_alias=args.host, workload=args.workload, role=a["role"],
-                            generated_utc=gen) for a in arts]
-    mlines.append(manifest_line(sha256=_sha256_of_file(summary_path),
-                                size_bytes=summary_path.stat().st_size,
-                                path=_relpath(summary_path, Path(workdir)),
-                                host_alias=args.host, workload=args.workload,
-                                role="summary", generated_utc=gen))
-    md_path.write_text(render_summary_md(summary, manifest_lines=mlines) + "\n")
-    mlines.append(manifest_line(sha256=_sha256_of_file(md_path),
-                                size_bytes=md_path.stat().st_size,
-                                path=_relpath(md_path, Path(workdir)),
-                                host_alias=args.host, workload=args.workload,
-                                role="summary", generated_utc=gen))
-    manifest_sha = _append_manifest(out, mlines)
-    print(f"postfix-MANIFEST.txt sha256={manifest_sha} ({len(mlines)} lines appended)")
+    manifest_sha, nlines = _write_summary_bundle(summary, out, Path(workdir),
+                                                 args.host, args.workload, arts, ts)
+    print(f"postfix-MANIFEST.txt sha256={manifest_sha} ({nlines} lines appended)")
     valid = summary["workloads"][args.workload]["rounds_valid"]
     return exit_code(valid, args.rounds)
 
