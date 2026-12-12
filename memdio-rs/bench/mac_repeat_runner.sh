@@ -48,7 +48,8 @@
 #   ENV_TOKEN               only needed by mac_scp.py when key auth is unavailable
 #
 # Exit codes: 0 ok (or dry-run); 1 usage/precondition/cleanup failure; 2 integrity failure;
-#             the harness's own 3/4/5 are reported and returned as-is after pull + cleanup.
+#             the harness's own 3/4/5 are passed through and returned as-is after pull + cleanup;
+#             an ssh transport failure may surface as 255.
 
 set -euo pipefail
 
@@ -350,7 +351,7 @@ PIN='$PIN'
 cd '$R_WORK'
 # Re-verify the pin immediately before launching: a run must never start on a moved HEAD.
 [ "\$(git rev-parse HEAD)" = "\$PIN" ] || { echo "FAIL: HEAD moved before run"; exit 2; }
-unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy NO_PROXY no_proxy
 unset MEMDIO_USE_RUST
 export PYTHONPATH='$R_WORK:$R_WORK/ext'
 export MEMDIO_ACCURACY_TOLERANCE=0.25
