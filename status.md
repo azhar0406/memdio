@@ -718,3 +718,25 @@ User: "git push origin phase4-repeats and Mac re-run with the truly frozen wheel
 - **Fixes assigned:** `3eec72ac` runner NO_PROXY + header (bash -n + dry-run proof), `a58344f6` record F1/F3/N2, `40ffbceb` exit-audit R5 refresh. `d1a905ac` retried on the security review (first two attempts produced no file).
 - **Verified green today:** tests 398 passed/1 skipped, bench 2970 passed, ruff clean both scopes at `489f517`; compose_parity 37 passed on a mac2 fixture; verify_manifest accepts `results/long/<file>` and rejects the hand-edited path; runner refusal tests all PASS with no network; C1/C3 Phase 6 prechecks 16/16.
 - **Mac re-run still NOT started; no host contacted, no Agent37 instance.**
+### Session 10 — Mac re-run COMPLETE (mac2), A37 cell launched
+- **Committed and pushed:** `2fe943b` (F2: mac runner unsets NO_PROXY/no_proxy + exit-code header note) and `8c9b885` (docs/reviews). `origin/phase4-repeats` = `8c9b885`.
+- **Gate reviews:** `plans/review-phase4-runner-fix-20261212.md` APPROVED and `plans/review-phase4-mac-runner-r2-20261212.md` APPROVED (blockers 1 and 3 cleared). R2b functional review CHANGES_REQUESTED → F1 record fix + F2 runner fix both applied (`a58344f6`, `3eec72ac`).
+- **Mac re-run executed** at the pushed pin with the frozen Phase 0 wheels into `phase4-results/mac2/`, `--rounds 5 --workload both`, runner exit 0:
+  - `results/long/postfix-MANIFEST.txt` path column now reads `results/long/<file>`; `verify_manifest.py --root phase4-results/mac2` → **7 OK / 0 FAIL / 7 total** for BOTH cells. **Manifest blocker 2 (ruling S8-1) is CLOSED natively.**
+  - All 10 timing JSONs: `exit_code=1` (E3=B), 5 rounds per cell, host macOS-26.5-arm64, Python 3.12.13, `environment.wheel_sha256` = the frozen pair (`1b9f8aba…`, `48e58543…`) in every round.
+  - Attestation `.bench-host-ok.json` nonce `14a9b20d…`, created 2026-12-12T16:34:17Z, `workdir_kind remote-$WORK`.
+  - Record-keeper files written: `phase4-results/mac2/COMMAND.txt` + `SHA256SUMS` (37 files, `shasum -c` all OK).
+- First launch attempt was killed by the sandbox wrapper when the exec call returned; relaunched detached under the host shell. No remote leftovers from the aborted attempt (runner trap removed `/tmp/p4r-*`).
+- **A37 cell launched** in real mode: one instance, `PHASE4_AUTHORIZED=1 --rev 8c9b885 --rounds 5 --workload both`, linux frozen wheel dir + pure wheel, pull dir `phase4-results/a37`. The runner tracks the instance with `cao-ctl track add agent37`, deletes it, verifies 404 and requires `cleanup check` CLEAN.
+- Worker 696b5072 reported it cannot reach the repo from its cloud session (README path missing) — its tasks will be reassigned; all its earlier "NONE" returns traced to that environment, not to the models in general.
+### Session 10 — Agent37 cell COMPLETE; four-cell composition done
+- **A37 cell (one authorized instance `iwx10hn60x`, name `memdio-repeat-20261212`)** at pin `8c9b885`, linux frozen wheel `1becd96c…` + pure `48e58543…`, `--rounds 5 --workload both`, runner exit 0.
+  - short and long both PASS the runner's parity+completeness gate; bundle sha256 `a110b894…` matched on both sides.
+  - `phase4-results/a37/results/{short,long}/postfix-MANIFEST.txt` → 7 rows each, native `results/<cell>/…` paths; `verify_manifest.py --root phase4-results/a37` → **7 OK / 0 FAIL** both cells.
+  - `.bench-host-ok.json`: `Linux-4.19.0-gvisor-x86_64-with-glibc2.36`, Python 3.11.2, nonce `a1c4a263…`, created 2026-12-12T16:40:35Z.
+  - Lifecycle: instance tracked at creation, deleted, GET 404, `track done`, `cao-ctl cleanup check` **CLEAN**; `track list` now shows no open items.
+  - Record-keeper files written: `phase4-results/a37/COMMAND.txt` + `SHA256SUMS` (38 files, `shasum -c` all OK).
+- **Four-cell composition:** `phase4-results/composed2/results/{short,long}/` from `compose_parity.py --cell` ×4 (mac2 short/long + a37 short/long), exit 0, zero MISSING, every cell parity PASS; cross-host ratio refused per protocol §6.4, a37 `decision_grade=False` (descriptive only) as the protocol requires.
+- **Mac2 SHA256SUMS** extended to include `COMMAND.txt` (38 entries, all OK).
+- **Assets under review:** final exit-audit R6 (`45f533b9`), a37 bundle audit, a37 stats recompute, composed2 review, README `mac → mac2` path update, plus the R2-C1 promotion-report fix.
+- Note: a worker note claiming a `compose_parity.py:347` SyntaxError in the working tree is stale — the file compiles and its 37 tests pass; R6 must say so.

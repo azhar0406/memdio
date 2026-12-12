@@ -25,7 +25,7 @@ Everything lives in one SQLite database per user. No external services, no separ
 | Semantic search | 150ms¹ |
 | MCP server cold start | 127ms¹ |
 
-¹ These are single-run measurements from development. Provenance (host, n, date) not found in the repo. For verified timing results with median+n statistics, see Phase 4 results (`phase4-results/mac/results/`).
+¹ These are single-run measurements from development. Provenance (host, n, date) not found in the repo. For verified timing results with median+n statistics, see Phase 4 results (`phase4-results/mac2/results/`). For the four-cell cross-host composition (Mac Mini short/long + Agent37 short/long, with Agent37 non-decision grade), see `phase4-results/composed2/`.
 
 ## Installation
 
