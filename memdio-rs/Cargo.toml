@@ -27,7 +27,18 @@ harness = false
 required-features = ["bench"]
 
 [dependencies]
-flate2 = "1.1.11"
+# flate2 zlib backend pinned to `zlib` (C libz via libz-sys), NOT the default
+# miniz_oxide: miniz_oxide is a pure-Rust port whose deflate output differs
+# from CPython's zlib (OQ-3 — the miniz backend's block-layout decisions can
+# emit non-identical compressed bytes even for the same input and the same
+# level 6, e.g. on empty input the stored-block framing is already different).
+# Python's `zlib.compress(data, 6)` is the byte oracle for the codec (see
+# `zlib_compress` in `src/lib.rs` and `memdio_rs/__init__.py`), so the Rust
+# side must run the same reference implementation (C libz) under the hood;
+# feature unification makes any other crate linking flate2 in the same build
+# accept `zlib` as the enabled backend as well. `rust_backend` is not
+# requested because it would re-activate the non-matching miniz_oxide path.
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib"] }
 # `extension-module` (restored — the standard pyo3 convention for extension
 # modules) tells pyo3-ffi to keep the CPython symbols of the cdylib UNDEFINED
 # — no `cargo:rustc-link-lib` for libpython is emitted for this crate's

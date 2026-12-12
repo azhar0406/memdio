@@ -29,6 +29,7 @@ No numpy, soundfile, fastembed or torch is required for these pure functions.
 
 from __future__ import annotations
 
+import math
 import struct
 import zlib
 from typing import List, Optional
@@ -182,6 +183,66 @@ def _chunks(data: bytes, size: int):
         yield data[j : j + size]
 
 
+# --- Range-reduced, libm-free sinusoid (shared polynomial, H8) ----------------
+# Mirror of `memdio-rs/src/dsp.rs::sincos_poly`. Both sides evaluate the exact
+# same fixed operation order so the generated float64 signals are bit-identical:
+#
+#   k = floor(x * (2/pi) + 0.5)                       # nearest pi/2 multiple
+#   r = x - k*(pi/2)_hi - k*(pi/2)_lo                 # Cody-Waite two-term split
+#   z = r*r
+#   sin ~= r + r*z*P,  ~= (1 - 0.5*z) + z*z*Q,       # Horner for P and Q
+# quadrant rotation by (k mod 4).
+#
+# Every intermediate is an IEEE-754 correctly rounded +,-,* or / (no FMA
+# contraction, no libm call), so Python and Rust doubles agree bit-for-bit.
+TWO_OVER_PI = 0.6366197723675814
+PIO2_HI = 1.5707963267341256
+PIO2_LO = 6.077094383272197e-11
+# Minimax coefficients in DESCENDING degree (Horner seed first): P6..P1, Q6..Q1.
+_SIN_COEFFS = (
+    0.000000000000000000000000000000000158969099521155,
+    -0.0000000000000000025050760253406867,
+    2.75573137070700676789e-06,
+    -1.98412698295895385996e-04,
+    8.33333333332248946124e-03,
+    -0.16666666666666632,
+)
+_COS_COEFFS = (
+    -1.13596475577881948265e-11,
+    2.08757472102987356667e-09,
+    -2.75573143513906633035e-07,
+    2.48015872894767294178e-05,
+    -1.38888888888741095749e-03,
+    0.041666666666666600,
+)
+
+
+def _sincos_poly(x: float) -> "tuple[float, float]":
+    """Return ``(sin x, cos x)`` via the range-reduced shared polynomial."""
+    k = math.floor(x * TWO_OVER_PI + 0.5)
+    r = x - k * PIO2_HI
+    r = r - k * PIO2_LO
+    z = r * r
+    # Horner evaluation of the minimax polynomials on [-pi/4, pi/4].
+    p = 0.0
+    for c in _SIN_COEFFS:
+        p = p * z + c
+    q = 0.0
+    for c in _COS_COEFFS:
+        q = q * z + c
+    s = r + r * z * p
+    c = 1.0 - 0.5 * z + z * z * q
+    match int(k) & 3:
+        case 0:
+            return s, c
+        case 1:
+            return c, -s
+        case 2:
+            return -s, -c
+        case _:
+            return -c, s
+
+
 # --- Frequency encode/decode (200-4000 Hz, 256 slots, Hann window) ----------
 
 def _byte_to_freq(byte_val: int) -> float:
@@ -212,19 +273,28 @@ def _encode_bytes(payload: bytes) -> List[float]:
     """Encode a header+payload byte string to a float signal (one tone/byte).
 
     Applies a Hann window per segment (matching the reference ``BinaryEncoder``)
-    to reduce spectral leakage between adjacent byte tones.
+    to reduce spectral leakage between adjacent byte tones. Tone and Hann-window
+    synthesis use the range-reduced, libm-free polynomial ``_sincos_poly`` (mirror
+    of ``memdio-rs/src/dsp.rs``) so the float64 array is bit-identical to the Rust
+    side: no ``numpy`` sin/cos are used on the synthesis path.
     """
     segment = SEGMENT_LENGTH
-    t_segment = np.arange(segment) / SAMPLE_RATE
-    window = np.hanning(segment)
-    signal = np.zeros(len(payload) * segment, dtype=np.float64)
+    t_segment = [j / SAMPLE_RATE for j in range(segment)]
+    # Hann window via polynomial cosine: 0.5 - 0.5*cos(2*pi*j/(segment-1)).
+    window = [
+        0.5 - 0.5 * _sincos_poly(2.0 * math.pi * j / (segment - 1))[1]
+        for j in range(segment)
+    ]
+    signal: List[float] = [0.0] * (len(payload) * segment)
     for i, byte_val in enumerate(payload):
         freq = _byte_to_freq(byte_val)
         start = i * segment
-        signal[start : start + segment] = (
-            np.sin(2 * np.pi * freq * t_segment) * window
-        )
-    return signal.tolist()
+        for j in range(segment):
+            signal[start + j] = _sincos_poly(2.0 * math.pi * freq * t_segment[j])[0] * window[j]
+    peak = max((abs(s) for s in signal), default=0.0)
+    if peak > 0:
+        signal = [s / peak for s in signal]
+    return signal
 
 
 def _decode_bytes(signal: List[float]) -> bytes:

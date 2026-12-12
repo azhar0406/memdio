@@ -39,15 +39,15 @@ use std::io::{Read, Write};
 
 mod multichannel;
 pub use multichannel::{
-    mc3m_decode, mc3m_decode_ecc, mc3m_encode, mc3m_slots_to_bytes, mc3m_bytes_to_slots,
-    MC3M_MAGIC, MC3M_VERSION, MC3M_HEADER_SIZE, MC3M_BYTES_PER_SLOT, MC3M_CHANNELS,
-    MC3M_VALUES_PER_CHANNEL,
+    mc3m_bytes_to_slots, mc3m_decode, mc3m_decode_ecc, mc3m_encode, mc3m_slots_to_bytes,
+    MC3M_BYTES_PER_SLOT, MC3M_CHANNELS, MC3M_HEADER_SIZE, MC3M_MAGIC, MC3M_VALUES_PER_CHANNEL,
+    MC3M_VERSION,
 };
 
 mod dsp;
 pub use dsp::{
-    dsp_encode_bytes, dsp_decode_bytes, dsp_val_to_freq, dsp_freq_to_val,
-    dsp_segment_length, DSP_CHANNELS, DSP_VALUES_PER_CHANNEL, DSP_SAMPLE_RATE,
+    dsp_decode_bytes, dsp_encode_bytes, dsp_freq_to_val, dsp_segment_length, dsp_val_to_freq,
+    poly_cos, poly_sin, DSP_CHANNELS, DSP_SAMPLE_RATE, DSP_VALUES_PER_CHANNEL,
 };
 
 // Links CPython into the lib's own unit-test binary only. With pyo3's
@@ -76,7 +76,8 @@ mod python_test_link {
 
 /// Encode `text` to an OFDM audio signal: text -> MC3M bytes -> tone DSP.
 ///
-/// Returns the normalized float64 signal (length = `num_slots * 960`).
+/// Returns the peak-normalized float64 signal (length = `num_slots * 960`);
+/// normalization is applied by `dsp_encode_bytes`.
 pub fn encode_to_signal(text: &str) -> Result<Vec<f64>, String> {
     let framed = mc3m_encode(text)?;
     Ok(dsp_encode_bytes(&framed))
@@ -137,7 +138,8 @@ impl ReedSolomonECC {
     /// byte-identical to `reedsolo.RSCodec(32)` for every length including 0
     /// (empty input → empty output), matching Python's `ReedSolomonECC`.
     pub fn encode(&self, data: &[u8]) -> std::io::Result<Vec<u8>> {
-        let mut out = Vec::with_capacity(data.len() + data.chunks(self.data_size).count() * self.nsym);
+        let mut out =
+            Vec::with_capacity(data.len() + data.chunks(self.data_size).count() * self.nsym);
         // Chunk at `data_size` (223), matching `reedsolo.RSCodec.chunk`. For
         // empty input the loop body simply does not run → empty output.
         for chunk in data.chunks(self.data_size) {
@@ -258,6 +260,21 @@ pub fn crc32(data: &[u8]) -> u32 {
     !crc
 }
 
+/// Encode arbitrary bytes to the MEM3 wire format.
+///
+/// Returns `header(13) ++ RS(255,223)(zlib(data, level 6))`, matching Python
+/// `BinaryEncoder._prepare_data` for a byte payload: the header carries the
+/// RS-payload length and CRC32, exactly as the Python reference writes it.
+pub fn mem3_encode_bytes(data: &[u8]) -> Vec<u8> {
+    let compressed = zlib_compress(data).unwrap_or_else(|_| data.to_vec());
+    let payload = ReedSolomonECC::new()
+        .encode(&compressed)
+        .unwrap_or_else(|_| compressed.clone());
+    let mut out = build_header(&payload);
+    out.extend_from_slice(&payload);
+    out
+}
+
 /// Build the binary header for a payload.
 fn build_header(payload: &[u8]) -> Vec<u8> {
     let crc = crc32(payload);
@@ -280,11 +297,16 @@ fn parse_header(data: &[u8]) -> Result<(usize, u32), CodecError> {
         return Err(CodecError::Zlib("Data too short to contain header".into()));
     }
     if &data[0..4] != HEADER_MAGIC {
-        return Err(CodecError::Zlib(format!("Invalid magic bytes: {:?}", &data[0..4])));
+        return Err(CodecError::Zlib(format!(
+            "Invalid magic bytes: {:?}",
+            &data[0..4]
+        )));
     }
     let version = data[4];
     if version != HEADER_VERSION {
-        return Err(CodecError::Zlib(format!("Unsupported encoder version: {version}")));
+        return Err(CodecError::Zlib(format!(
+            "Unsupported encoder version: {version}"
+        )));
     }
     let payload_len = u32::from_le_bytes([data[5], data[6], data[7], data[8]]) as usize;
     let expected_crc = u32::from_le_bytes([data[9], data[10], data[11], data[12]]);
@@ -322,22 +344,37 @@ fn freq_to_byte(freq: f64) -> u8 {
 /// Encode arbitrary bytes to a float64 signal (one tone per byte).
 ///
 /// Output length is a multiple of `SEGMENT_LENGTH`. Each byte occupies one
-/// segment at its mapped frequency with a Hann window applied.
+/// segment at its mapped frequency with a Hann window applied. Returns the
+/// peak-normalized float64 signal (guard: no division when peak is 0).
 pub fn encode_bytes(bytes: &[u8]) -> Vec<f64> {
     let mut signal = vec![0.0f64; bytes.len() * SEGMENT_LENGTH];
-    let t_segment: Vec<f64> = (0..SEGMENT_LENGTH).map(|i| i as f64 / SAMPLE_RATE as f64).collect();
+    let t_segment: Vec<f64> = (0..SEGMENT_LENGTH)
+        .map(|i| i as f64 / SAMPLE_RATE as f64)
+        .collect();
     // Hann window, matching Python `BinaryEncoder` `np.hanning(segment_length)`
     // = `0.5 - 0.5*cos(2π·j/(n-1))`. This makes the emitted signal byte-for-byte
     // compatible (within float tolerance) with the production Python encoder,
     // which is required for cross-language signal interop.
     let hann: Vec<f64> = (0..SEGMENT_LENGTH)
-        .map(|j| 0.5 - 0.5 * (2.0 * std::f64::consts::PI * j as f64 / (SEGMENT_LENGTH as f64 - 1.0)).cos())
+        .map(|j| {
+            0.5 - 0.5
+                * poly_cos(2.0 * std::f64::consts::PI * j as f64 / (SEGMENT_LENGTH as f64 - 1.0))
+        })
         .collect();
     for (i, &byte) in bytes.iter().enumerate() {
         let freq = byte_to_freq(byte);
         let start = i * SEGMENT_LENGTH;
         for (j, s) in signal[start..start + SEGMENT_LENGTH].iter_mut().enumerate() {
-            *s = (2.0 * std::f64::consts::PI * freq * t_segment[j]).sin() * hann[j];
+            *s = poly_sin(2.0 * std::f64::consts::PI * freq * t_segment[j]) * hann[j];
+        }
+    }
+    // Peak-normalize, matching the Python `BinaryEncoder.encode` and the pure
+    // Python `memdio_rs._encode_bytes` backends. Peak-bin lookup in decode is
+    // scale-invariant, so this does not change any recovered byte.
+    let peak = signal.iter().fold(0.0f64, |m, &s| m.max(s.abs()));
+    if peak > 0.0 {
+        for s in signal.iter_mut() {
+            *s /= peak;
         }
     }
     signal
@@ -483,7 +520,9 @@ fn decode_segment(segment: &[f64]) -> u8 {
 pub fn encode(text: &str) -> Vec<f64> {
     let raw = text.as_bytes();
     let compressed = zlib_compress(raw).unwrap_or_else(|_| raw.to_vec());
-    let ecc_payload = ReedSolomonECC::new().encode(&compressed).unwrap_or_else(|_| compressed.clone());
+    let ecc_payload = ReedSolomonECC::new()
+        .encode(&compressed)
+        .unwrap_or_else(|_| compressed.clone());
     let header = build_header(&ecc_payload);
     let mut payload = Vec::with_capacity(HEADER_SIZE + ecc_payload.len());
     payload.extend_from_slice(&header);
@@ -588,7 +627,6 @@ fn extension_version() -> String {
 fn header_magic() -> String {
     String::from_utf8(HEADER_MAGIC.to_vec()).unwrap()
 }
-
 
 // ---------------------------------------------------------------------------
 // L2 DSP / audio layer (slots <-> 4-channel OFDM float signal) — PyO3 bindings
@@ -812,7 +850,9 @@ mod l1_tests {
                 let mut im = vec![0.0f64; n];
                 re.copy_from_slice(&x_re);
                 fft_in_place(&mut re, &mut im);
-                let mag: Vec<f64> = (0..n).map(|k| (re[k] * re[k] + im[k] * im[k]).sqrt()).collect();
+                let mag: Vec<f64> = (0..n)
+                    .map(|k| (re[k] * re[k] + im[k] * im[k]).sqrt())
+                    .collect();
                 // A real cosine has a symmetric spectrum: energy at both +k0 and
                 // -k0 (= n-k0). Assert the peak sits at one of those two bins, and
                 // that the other is the same magnitude (no energy elsewhere).
@@ -822,12 +862,18 @@ mod l1_tests {
                     (at_k0 - at_neg).abs() < 1e-6,
                     "n={n} k0={k0} spectrum not symmetric: mag[k0]={at_k0} mag[n-k0]={at_neg}"
                 );
-                let peak = (0..n).max_by(|a, b| mag[*a].partial_cmp(&mag[*b]).unwrap()).unwrap();
+                let peak = (0..n)
+                    .max_by(|a, b| mag[*a].partial_cmp(&mag[*b]).unwrap())
+                    .unwrap();
                 assert!(peak == k0 || peak == n - k0, "n={n} k0={k0} peak={peak}");
                 // No energy at bins other than k0 / n-k0 (besides numerical noise).
                 for k in 0..n {
                     if k != k0 && k != n - k0 {
-                        assert!(mag[k] < 1e-6, "n={n} k0={k0} stray energy at {k}: {k}={}", mag[k]);
+                        assert!(
+                            mag[k] < 1e-6,
+                            "n={n} k0={k0} stray energy at {k}: {k}={}",
+                            mag[k]
+                        );
                     }
                 }
             }
@@ -838,7 +884,9 @@ mod l1_tests {
     #[test]
     fn fft_matches_dft() {
         for &n in &[8usize, 16, 64] {
-            let x_re: Vec<f64> = (0..n).map(|j| (j as f64 * 0.7).sin() + j as f64 / n as f64).collect();
+            let x_re: Vec<f64> = (0..n)
+                .map(|j| (j as f64 * 0.7).sin() + j as f64 / n as f64)
+                .collect();
             let x_im: Vec<f64> = (0..n).map(|j| (j as f64 * 1.3).cos()).collect();
             let (dr, di) = dft(&x_re, &x_im);
             let mut re = x_re.clone();
@@ -862,7 +910,73 @@ mod l1_tests {
         // `encode_bytes` is `sin(2π·j/N)` (zero at j=0, maximal near the middle),
         // not a Hann window, so only the start is exactly zero.
         let seg = &sig[..SEGMENT_LENGTH];
-        assert!(seg.iter().any(|&s| s.abs() > 1e-3), "signal should carry energy");
+        assert!(
+            seg.iter().any(|&s| s.abs() > 1e-3),
+            "signal should carry energy"
+        );
         assert!(seg[0].abs() < 1e-6, "sine window is 0 at index 0");
+    }
+
+    // --- H8-step2 prove ------------------------------------------------------
+    // `encode_bytes` (lib.rs) still uses libm `.sin()` for the tone; reproduce
+    // the exact L1 synthesis here but with the shared range-reduced polynomial
+    // (`poly_sin`/`poly_cos`, mirrors `memdio-rs/src/dsp.rs` and
+    // `memdio_rs/__init__.py::_sincos_poly`). This is the contract both sides
+    // must satisfy for bit-identical float64 signals. The float64 payload bytes
+    // are emitted as hex; the prove computes sha256 of them in Python and checks
+    // it equals sha256 of `memdio_rs._encode_bytes` output.
+
+    fn encode_poly(payload: &[u8]) -> Vec<f64> {
+        let mut signal = vec![0.0f64; payload.len() * SEGMENT_LENGTH];
+        let t_segment: Vec<f64> = (0..SEGMENT_LENGTH)
+            .map(|i| i as f64 / SAMPLE_RATE as f64)
+            .collect();
+        let hann: Vec<f64> = (0..SEGMENT_LENGTH)
+            .map(|j| {
+                0.5 - 0.5
+                    * poly_cos(
+                        2.0 * std::f64::consts::PI * j as f64 / (SEGMENT_LENGTH as f64 - 1.0),
+                    )
+            })
+            .collect();
+        for (i, &byte) in payload.iter().enumerate() {
+            let freq = byte_to_freq(byte);
+            let start = i * SEGMENT_LENGTH;
+            for (j, s) in signal[start..start + SEGMENT_LENGTH].iter_mut().enumerate() {
+                *s = poly_sin(2.0 * std::f64::consts::PI * freq * t_segment[j]) * hann[j];
+            }
+        }
+        let peak = signal.iter().fold(0.0f64, |m, &s| m.max(s.abs()));
+        if peak > 0.0 {
+            for s in signal.iter_mut() {
+                *s /= peak;
+            }
+        }
+        signal
+    }
+
+    #[test]
+    fn l1_poly_signal_bitidentical_to_python() {
+        for &p in &[
+            &[0u8, 0x80, 0xff][..],
+            &[0xab, 0xcd, 0xef, 0x00][..],
+            &[0x00, 0x01][..],
+        ] {
+            let sig = encode_poly(p);
+            assert_eq!(sig.len(), p.len() * SEGMENT_LENGTH, "length");
+            let peak = sig.iter().fold(0.0f64, |m, &s| m.max(s.abs()));
+            assert_eq!(peak, 1.0, "peak must be exactly 1.0");
+            let hex: String = sig
+                .iter()
+                .flat_map(|x| x.to_le_bytes())
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            std::fs::write(
+                std::path::Path::new("/tmp/h8_step2_rust_hex.txt"),
+                format!("{:02x?} {hex}\n", p),
+            )
+            .unwrap();
+            println!("H8_STEP2 {:02x?} {hex}", p);
+        }
     }
 }

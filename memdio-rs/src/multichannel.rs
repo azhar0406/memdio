@@ -95,7 +95,7 @@ impl Gf {
             let mut ng = vec![0u8; gen.len() + 1];
             for (j, &v) in gen.iter().enumerate() {
                 ng[j] ^= v; // v * 1  (the constant "1" of the [1, root] factor)
-                // v * alpha^i via exp/log (root != 0 always here since alpha^i != 0).
+                            // v * alpha^i via exp/log (root != 0 always here since alpha^i != 0).
                 let r = exp[(log[v as usize] as usize + log[root as usize] as usize) % 255];
                 ng[j + 1] ^= r; // v * alpha^i (the "root" of the factor)
             }
@@ -207,9 +207,7 @@ impl Gf {
             }
         }
         if err_pos.is_empty() {
-            return Err(
-                "syndromes non-zero but no error locations (unrecoverable)".into(),
-            );
+            return Err("syndromes non-zero but no error locations (unrecoverable)".into());
         }
         if err_pos.len() > nsym / 2 {
             return Err("too many errors to correct".into());
@@ -268,7 +266,7 @@ impl Gf {
                 let idx = err_loc.len() - 1 - j; // err_loc[-(j+1)]
                 delta ^= self.mul(err_loc[idx], synd[i - j]);
             }
-    
+
             // Shift old_loc: old_loc = old_loc + [0].
             old_loc.push(0);
 
@@ -278,24 +276,15 @@ impl Gf {
                     //   new_loc = old_loc * delta  (scalar scale, same length as old_loc)
                     //   old_loc = err_loc * (1 / delta)
                     //   err_loc = new_loc
-                    let new_loc: Vec<u8> = old_loc
-                        .iter()
-                        .map(|&v| self.mul(v, delta))
-                        .collect();
+                    let new_loc: Vec<u8> = old_loc.iter().map(|&v| self.mul(v, delta)).collect();
                     let inv_delta = self.div(1, delta);
-                    old_loc = err_loc
-                        .iter()
-                        .map(|&v| self.mul(v, inv_delta))
-                        .collect();
+                    old_loc = err_loc.iter().map(|&v| self.mul(v, inv_delta)).collect();
                     err_loc = new_loc;
                 }
                 // Rule A: always applied (line 655 in reedsolo):
                 //   err_loc = gf_poly_add(err_loc, gf_poly_scale(old_loc, delta))
                 // gf_poly_add is right-aligned (highest degrees at the end).
-                let scaled: Vec<u8> = old_loc
-                    .iter()
-                    .map(|&v| self.mul(v, delta))
-                    .collect();
+                let scaled: Vec<u8> = old_loc.iter().map(|&v| self.mul(v, delta)).collect();
                 let end = err_loc.len().max(scaled.len());
                 // Right-aligned XOR into a length-`end` buffer.
                 let mut new_err: Vec<u8> = vec![0u8; end];
@@ -379,7 +368,10 @@ impl Gf {
             // `gf_poly_eval(err_eval[::-1], X_i^{-1})` inside rs_correct_errata, so we
             // evaluate the reversed `omega` here. `err_loc` is the error-locator poly
             // (low->high), whose reverse `err_loc[::-1]` is reedsolo's high->low form.
-            let y = self.mul(self.eval_poly(&omega.iter().rev().cloned().collect::<Vec<_>>(), xi_inv), xi);
+            let y = self.mul(
+                self.eval_poly(&omega.iter().rev().cloned().collect::<Vec<_>>(), xi_inv),
+                xi,
+            );
 
             // err_loc_prime(X_i) = prod_{j != i} (1 - X_i^{-1} * X_j).
             let mut lp2 = 1u8;
@@ -405,7 +397,8 @@ impl Gf {
         if b == 0 || a == 0 {
             0
         } else {
-            self.exp[(self.log[a as usize] as usize + 255 - self.log[b as usize] as usize) % 255] as u8
+            self.exp[(self.log[a as usize] as usize + 255 - self.log[b as usize] as usize) % 255]
+                as u8
         }
     }
 }
@@ -420,11 +413,11 @@ pub fn mc3m_encode(text: &str) -> Result<Vec<u8>, String> {
     let gf = Gf::new();
     let mut payload = Vec::new();
     // Chunk at 223 bytes (nsize - nsym), matching `reedsolo.RSCodec.chunk`.
-    // For empty input, `range(0, 0, 223)` yields nothing -> empty payload.
-    if !compressed.is_empty() {
-        for chunk in compressed.chunks(RS_DATA_CHUNK) {
-            payload.extend_from_slice(&gf.encode_chunk(chunk));
-        }
+    // Always run the chunk loop: for an empty `compressed` it yields nothing,
+    // and for the standard zlib stream of empty input (8 bytes) it produces the
+    // same RS(255,223) payload as Python's `MultiChannelEncoder._prepare_data`.
+    for chunk in compressed.chunks(RS_DATA_CHUNK) {
+        payload.extend_from_slice(&gf.encode_chunk(chunk));
     }
 
     let crc = crc32(&payload);
@@ -448,10 +441,8 @@ fn mc3m_parse_header(data: &[u8]) -> Result<(usize, u32), String> {
     if data[4] != MC3M_VERSION {
         return Err(format!("unsupported encoder version: {}", data[4]));
     }
-    let payload_len =
-        u32::from_le_bytes([data[5], data[6], data[7], data[8]]) as usize;
-    let expected_crc =
-        u32::from_le_bytes([data[9], data[10], data[11], data[12]]);
+    let payload_len = u32::from_le_bytes([data[5], data[6], data[7], data[8]]) as usize;
+    let expected_crc = u32::from_le_bytes([data[9], data[10], data[11], data[12]]);
     Ok((payload_len, expected_crc))
 }
 
@@ -510,10 +501,8 @@ pub fn mc3m_decode(data: &[u8]) -> Result<String, String> {
         }
     }
 
-    let decompressed =
-        zlib_decompress(&compressed).map_err(|e| format!("zlib: {e}"))?;
-    String::from_utf8(decompressed)
-        .map_err(|e| format!("not valid utf-8: {e}"))
+    let decompressed = zlib_decompress(&compressed).map_err(|e| format!("zlib: {e}"))?;
+    String::from_utf8(decompressed).map_err(|e| format!("not valid utf-8: {e}"))
 }
 
 /// Decode with full Reed-Solomon **error correction** (syndrome-based),
@@ -586,21 +575,17 @@ pub fn mc3m_decode_ecc(data: &[u8]) -> Result<String, String> {
         ));
     }
 
-    let decompressed =
-        zlib_decompress(&compressed).map_err(|e| format!("zlib: {e}"))?;
+    let decompressed = zlib_decompress(&compressed).map_err(|e| format!("zlib: {e}"))?;
     String::from_utf8(decompressed).map_err(|e| format!("not valid utf-8: {e}"))
 }
 
 /// `MultiChannelEncoder._bytes_to_slots`). The final chunk is zero-padded.
 pub fn mc3m_bytes_to_slots(data: &[u8]) -> Vec<[u8; MC3M_CHANNELS]> {
-    let mut slots =
-        Vec::with_capacity(data.len().div_ceil(MC3M_BYTES_PER_SLOT));
+    let mut slots = Vec::with_capacity(data.len().div_ceil(MC3M_BYTES_PER_SLOT));
     for chunk in data.chunks(MC3M_BYTES_PER_SLOT) {
         let mut full = [0u8; MC3M_BYTES_PER_SLOT];
         full[..chunk.len()].copy_from_slice(chunk);
-        let bits = ((full[0] as u32) << 16)
-            | ((full[1] as u32) << 8)
-            | (full[2] as u32);
+        let bits = ((full[0] as u32) << 16) | ((full[1] as u32) << 8) | (full[2] as u32);
         slots.push([
             ((bits >> 18) & 0x3F) as u8,
             ((bits >> 12) & 0x3F) as u8,
@@ -613,10 +598,7 @@ pub fn mc3m_bytes_to_slots(data: &[u8]) -> Vec<[u8; MC3M_CHANNELS]> {
 
 /// Reassemble 4 x 6-bit values per slot back into bytes (matches
 /// `MultiChannelEncoder._slots_to_bytes`), truncating to `total_bytes`.
-pub fn mc3m_slots_to_bytes(
-    slots: &[[u8; MC3M_CHANNELS]],
-    total_bytes: usize,
-) -> Vec<u8> {
+pub fn mc3m_slots_to_bytes(slots: &[[u8; MC3M_CHANNELS]], total_bytes: usize) -> Vec<u8> {
     let mut out = Vec::with_capacity(total_bytes);
     for slot in slots {
         let bits = ((slot[0] as u32) << 18)
@@ -696,11 +678,7 @@ mod tests {
             for chunk in data.chunks(RS_DATA_CHUNK) {
                 encoded.extend_from_slice(&gf.encode_chunk(chunk));
             }
-            assert_eq!(
-                hex_str(&encoded),
-                hex_full,
-                "RS output mismatch for n={n}"
-            );
+            assert_eq!(hex_str(&encoded), hex_full, "RS output mismatch for n={n}");
         }
     }
 
@@ -711,7 +689,10 @@ mod tests {
         let blk: Vec<u8> = (0..223).collect();
         assert_eq!(gf.encode_chunk(&blk).len(), 255);
         // Chunk of 224 -> the caller splits into 223 + 1, so each is its own block.
-        assert_eq!(224 / RS_DATA_CHUNK + if 224 % RS_DATA_CHUNK != 0 { 1 } else { 0 }, 2);
+        assert_eq!(
+            224 / RS_DATA_CHUNK + if 224 % RS_DATA_CHUNK != 0 { 1 } else { 0 },
+            2
+        );
     }
 
     #[test]
@@ -741,8 +722,12 @@ mod tests {
             let slots = mc3m_bytes_to_slots(&encoded);
             let header_bytes = mc3m_slots_to_bytes(&slots[..5], MC3M_HEADER_SIZE);
             assert_eq!(&header_bytes[0..4], b"MC3M");
-            let data_len =
-                u32::from_le_bytes([header_bytes[5], header_bytes[6], header_bytes[7], header_bytes[8]]) as usize;
+            let data_len = u32::from_le_bytes([
+                header_bytes[5],
+                header_bytes[6],
+                header_bytes[7],
+                header_bytes[8],
+            ]) as usize;
             let total = MC3M_HEADER_SIZE + data_len;
             let reassembled = mc3m_slots_to_bytes(&slots, total);
             assert_eq!(reassembled, encoded);
@@ -775,11 +760,14 @@ mod tests {
         assert!(mc3m_decode(short).is_err());
     }
 
-
-    
-#[test]
+    #[test]
     fn empty_and_unicode_and_long_all_roundtrip() {
-        for text in ["", "café ☕ 123", "こんにちは🌍", &"The quick brown fox. ".repeat(500)] {
+        for text in [
+            "",
+            "café ☕ 123",
+            "こんにちは🌍",
+            &"The quick brown fox. ".repeat(500),
+        ] {
             let encoded = mc3m_encode(text).expect("encode");
             assert_eq!(mc3m_decode(&encoded).expect("decode"), text);
         }
@@ -849,7 +837,6 @@ mod tests {
         // decompression (valid UTF-8 guaranteed by construction).
         assert!(!clean.is_empty());
     }
-
 
     #[test]
     fn rs_decode_block_recovers_multi_symbol_errors() {
@@ -952,7 +939,9 @@ mod tests {
         let corrupt_hex = "00010203047a060708090a0b0c0d0e0f101112132e15161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788894a8b8c8d8e8f909192939b95969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcddde41841183b11fdb537421939696cda70e1db5c86684af222564b89cc6069f172e";
         let corrupt = hex_decode(corrupt_hex);
 
-        let recovered = gf.decode_block(&corrupt).expect("decode_block should correct");
+        let recovered = gf
+            .decode_block(&corrupt)
+            .expect("decode_block should correct");
         assert_eq!(
             &recovered[..data.len()],
             &data,
@@ -1005,7 +994,10 @@ mod tests {
                 blob[idx] ^= 0xFF;
             }
         }
-        assert!(mc3m_decode_ecc(&blob).is_err(), "should reject unrecoverable corruption");
+        assert!(
+            mc3m_decode_ecc(&blob).is_err(),
+            "should reject unrecoverable corruption"
+        );
     }
 
     #[test]
@@ -1019,5 +1011,4 @@ mod tests {
             assert_eq!(clean, text);
         }
     }
-
 }
