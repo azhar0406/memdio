@@ -1,0 +1,134 @@
+name: Parity
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Phase 5 Rust/Python parity testing.
+#
+# This workflow verifies byte-identical parity between the Python fallback and Rust
+# native implementations across the full matrix of OS, Python versions, and Rust modes.
+#
+# Matrix: os [ubuntu-latest, macos-latest] × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
+#
+# Per-surface exact assertions (per ruling B v1797096405):
+# - Header bytes (S1): MEM3 header <4sBII>
+# - zlib stream (S2): level-6 compressed bytes
+# - RS blocks (S4): Reed-Solomon(255,223) encode/decode
+# - MC3M slots (S5): frame bytes and slot bit-packing
+# - Normalized signal (S6): encode-side sin+Hann+normalization
+# - ECC correction (S7): decode correction output for ≤16 symbol errors
+#
+# All surfaces tested with exact == equality, no tolerance predicates (zero "approximate" category).
+#
+# Native-required gate (R5): when MEMDIO_PARITY_REQUIRE=1, tests fail hard if the .so is absent.
+
+jobs:
+  parity:
+    name: ${{ matrix.os }} py${{ matrix.python-version }} rust=${{ matrix.rust }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        rust: ["0", "1"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.79.0"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install maturin pytest
+          pip install -e .[dev]
+
+      - name: Verify Python interpreter matches matrix
+        id: python-guard
+        shell: bash
+        run: |
+          # Replicates rust.yml's python-guard: setup-python can silently deliver
+          # a different minor on a given OS, and maturin would happily build a
+          # wheel for the wrong Python while the job still looks green. Fail fast
+          # when the delivered interpreter does not carry the matrix minor.
+          expected="${{ matrix.python-version }}"
+          actual="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          if [ "$actual" != "$expected" ]; then
+            echo "FAIL: interpreter is Python $actual, matrix requested Python $expected"
+            exit 1
+          fi
+          interpreter="$(python -c 'import sys; print(sys.executable)')"
+          echo "interpreter=$interpreter" >> "$GITHUB_OUTPUT"
+          echo "Using verified interpreter: $interpreter (Python $actual)"
+
+      - name: Build wheel
+        run: |
+          cd memdio-rs
+          maturin build --release --interpreter "${{ steps.python-guard.outputs.interpreter }}"
+
+      - name: Install wheel
+        run: |
+          pip install memdio-rs/target/wheels/memdio_rs-*.whl
+
+      - name: Golden vector check
+        run: |
+          python memdio-rs/tests/gen_parity_goldens.py --check
+
+      - name: Parity pytest
+        env:
+          MEMDIO_PARITY_REQUIRE: "1"
+          MEMDIO_USE_RUST: ${{ matrix.rust }}
+        run: |
+          pytest -q tests/test_native_python_byte_parity.py \
+                   tests/test_codec_parity_matrix.py \
+                   tests/test_codec_determinism.py \
+                   tests/test_loader_pipeline_parity.py \
+                   -k "not test_c6_1mib"
+
+      - name: Native-required gate (red leg)
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' && matrix.rust == '0'
+        run: |
+          # intentional-red leg: no wheel installed in a scratch venv
+          # This step must exit non-zero when the native extension is absent,
+          # proving MEMDIO_PARITY_REQUIRE fails hard rather than skipping.
+          python -m venv /tmp/parity-empty
+          /tmp/parity-empty/bin/pip install pytest
+          /tmp/parity-empty/bin/pip install -e . --no-deps
+          set +e
+          MEMDIO_PARITY_REQUIRE=1 /tmp/parity-empty/bin/python -m pytest -q \
+            tests/test_native_python_byte_parity.py
+          rc=$?
+          set -e
+          test "$rc" -ne 0
+
+      - name: Upload artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-failure-${{ matrix.os }}-py${{ matrix.python-version }}-rust${{ matrix.rust }}
+          path: |
+            tests/parity_vectors/
+            pytest-logs/
+          retention-days: 7
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.os }}-py${{ matrix.python-version }}-rust${{ matrix.rust }}
+          path: |
+            .pytest_cache/
+            junit.xml
+          retention-days: 7

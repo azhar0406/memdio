@@ -55,6 +55,11 @@ jobs:
         # criterion/clap_lex MSRV regression cannot merge unnoticed.
         run: cargo test --features bench --benches
 
+      - name: Rust byte parity test
+        working-directory: memdio-rs
+        # Phase 5 parity: run byte_parity test against golden vectors
+        run: cargo test --locked --test byte_parity
+
   rust-wheel:
     name: build wheel (maturin, ${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
