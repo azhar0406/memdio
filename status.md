@@ -696,3 +696,18 @@ User: "git push origin phase4-repeats and Mac re-run with the truly frozen wheel
 2. **Frozen wheels located and hash-verified:** `.cao-tasks/20261205-phase0-resume/postfix-mac-wheel-artifact/memdio_rs-0.1.0-cp312-cp312-macosx_11_0_arm64.whl` = `1b9f8aba…fe3` (291,390 B) and `postfix-pure-wheel-artifact/memdio-0.2.0-py3-none-any.whl` = `48e58543…df5` (61,538 B). The wheels in `.cao-tasks/20261212-phase4-wheels/` are the WRONG pair (`884b3881…`, `5d08acd3…`) and must not be used again.
 3. **Fleet redeployed:** 16/16 HTTP 201, zero FAILED.
 4. **Order of work:** harden the Mac runner (`REPO_URL` injection) → enforce the frozen pins locally and on the host → run both Mac cells at the pushed pin with the frozen wheels (regenerates the long MANIFEST natively, closing blocker 2) → Agent37 cell → reviews → exit audit.
+
+## Session 9 — STOPPED BY USER (2026-12-12 ~20:35): "save the status and kill all I will restart"
+### Done this session
+- **PUSHED** `origin/phase4-repeats`: `ba45d23` → `b82d79a` → `d859938` (tracking set). User authorized this push.
+- **Frozen wheels located, staged and hash-verified:** `1b9f8aba…fe3` (cp312 macOS arm64, 291,390 B) and `48e58543…df5` (pure, 61,538 B), staged in `.cao-tasks/20261212-phase9-wheels/` with `SHA256SUMS` + README. The pair used by the earlier run (`884b3881…`, `5d08acd3…` in `.cao-tasks/20261212-phase4-wheels/`) is the WRONG pair and must never be used again.
+- **`15f84c2` (local, NOT yet pushed):** Mac runner hardened — `REPO_URL` allowlisted and validated unconditionally (verified: hostile `PHASE4_REPO_URL` now refused), the two frozen wheel pins enforced locally before the push and on the host before the run, cleanup failures exit 1. `bash -n` clean; dry-run at `b82d79a` with the staged wheels and `--pull-dir phase4-results/mac2` exits 0 with no host contact.
+- Preflight and record deliverables written: `.cao-tasks/20261212-phase4/mac-rerun-preflight.md`, `.cao-tasks/20261212-phase4/mac-rerun-record.md` (fill-in record, per-cell expected files, hash table H1–H13, `/tmp` cleanup checklist, PARTIAL→PASS promotion table), `.cao-tasks/20261212-phase4/wheel-pin-verify.md`.
+- **Mac re-run: NOT started. No host was contacted, no benchmark ran, no Agent37 instance existed.**
+### Resume point (next session)
+1. Push `15f84c2` (the runner hardening) — the re-run must clone that pin.
+2. Re-review the runner: `plans/review-phase4-mac-runner-r2-20261212.md` (task is queued, never delivered) — the hardening needs an independent verdict before a real run.
+3. Run both Mac cells at the pushed pin into `phase4-results/mac2/` with `PHASE4_WHEEL_DIR=.cao-tasks/20261212-phase9-wheels` (this regenerates the long MANIFEST natively and closes manifest blocker 2).
+4. Then the Agent37 cell, then the exit-audit re-run.
+### Cleanup
+- All 16 workers closed by the supervisor; `cao-ctl cleanup` + `cao-ctl cleanup check` = CLEAN (see the report).
