@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Phase 4 cross-host parity composer (``plans/phase4-repeat-protocol.md`` §6.4/§13).
 
-``compose_parity`` merges the per-host ``postfix-parity-v1`` summaries emitted
-by ``run_repeats.py`` into ONE cross-host summary:
+``compose_parity`` merges per-host ``postfix-parity-v1`` summaries into ONE
+cross-host summary:
 
 * ``<out-dir>/postfix-parity-summary.md`` — header (merged schema, source
   schema, generated_utc, sha256 of every input file), one table per workload
@@ -16,24 +16,27 @@ by ``run_repeats.py`` into ONE cross-host summary:
   same content: input summaries copied verbatim (byte-identical when parsed),
   keys sorted, fixed formatting.
 
+Two input forms:
+
+* legacy pair form: ``--mac FILE --a37 FILE`` (one file per host, each may
+  contain several workload cells);
+* per-cell form: repeatable ``--cell HOST:WORKLOAD:FILE`` (e.g.
+  ``--cell mac:short:mac-short.json``), composing each mentioned workload
+  into ``<out-dir>/results/<workload>/``. The two forms are mutually
+  exclusive.
+
 Design rules:
 * pure standard library, no third-party imports, no network;
 * deterministic — two runs over equal inputs produce equal file bytes (the
   output timestamp is derived from the inputs, never from the wall clock);
-* no recomputed statistics — medians, speedups and stability are copied from
-  the input cells; the only arithmetic is the ratio of two already-copied
-  medians (a zero denominator makes the ratio undefined);
-* helpers are imported from ``run_repeats.py`` (formatting, MIN_ROUNDS,
-  SCHEMA_PARITY, cross_host_ratio, ProtocolError); when that file is absent
+* statistics (median, iqr_bounds, stability, speedup_median) are always the
+  run_repeats helpers — never reimplemented locally;
+* helpers are imported from ``run_repeats.py``; when that file is absent
   the CLI exits 3, and a missing/unusable host file exits 2 unless
   ``--allow-missing`` is given, which renders visible ``MISSING`` markers.
 
-Usage::
-
-    python3 memdio-rs/bench/compose_parity.py \\
-        --mac postfix-parity-mac.json \\
-        --a37 postfix-parity-a37.json \\
-        --out-dir DIR [--allow-missing]
+Exit codes: 0 OK; 2 required input missing/unusable without
+``--allow-missing``; 3 run_repeats helpers not importable.
 """
 
 from __future__ import annotations
@@ -149,6 +152,22 @@ def ratio_judgement(rr, ratio, reason, dg_mac, dg_a37):
     return "decision-grade inputs; still descriptive only, not a claim (protocol §6.4)"
 
 
+def derived_stats(rr, block: dict) -> dict:
+    """Helper-derived statistics for one workload cell.
+
+    Every number here comes from a run_repeats helper — the composer never
+    reimplements the math: ``median``, ``iqr_bounds`` (per-round speedups)
+    and ``stability`` (copied median vs per-round median).
+    """
+    per = list((block.get("codec") or {}).get("speedup_per_round") or [])
+    med = block.get("speedup", {}).get("median")
+    return {
+        "per_round_median": rr.median(per) if per else None,
+        "per_round_iqr": list(rr.iqr_bounds(per)) if per else None,
+        "stability_check": rr.stability(per, med) if per else None,
+    }
+
+
 def md_cell_row(rr, host: str, doc: dict | None, wl: str) -> str:
     """One Markdown table row for a (host, workload) cell; all-data cells are
     ``MISSING`` when the host file is absent or the cell is not in it."""
@@ -172,6 +191,9 @@ def workload_cell_json(rr, doc: dict | None, wl: str) -> dict:
         return {"present": False, "reason": reason}
     blk = doc["workloads"][wl]
     c = blk.get("codec") or {}
+    py = (c.get("python") or {}).get("median_ms")
+    rust = (c.get("rust") or {}).get("median_ms")
+    sp_med = rr.speedup_median([py], [rust]) if py and rust else None
     return {
         "present": True,
         "rounds_requested": blk.get("rounds_requested"),
@@ -179,6 +201,10 @@ def workload_cell_json(rr, doc: dict | None, wl: str) -> dict:
         "status": doc.get("status"),
         "decision_grade": doc.get("decision_grade"),
         "median_speedup": c.get("speedup_median"),
+        "derived": {
+            "speedup_median_via_run_repeats": sp_med,
+            **derived_stats(rr, blk),
+        },
         "per_round_speedups": list(c.get("speedup_per_round") or []),
         "stability_status": (c.get("stability") or {}).get("status"),
         "parity_verdict": parity_verdict(rr, blk),
@@ -186,13 +212,102 @@ def workload_cell_json(rr, doc: dict | None, wl: str) -> dict:
     }
 
 
+def _compose_workload(rr, docs, wl, out_dir: Path, allow_missing: bool) -> int:
+    """Compose ONE workload table from per-host docs into ``out_dir``.
+
+    Every host without a doc (or without this workload cell) renders as a
+    full MISSING row; with ``allow_missing=False`` such a host is a refusal
+    (exit 2) before anything is written.
+    """
+    absent = [h for h in HOSTS if docs.get(h) is None]
+    if absent and not allow_missing:
+        print(
+            f"compose_parity: refusing to run (exit {EXIT_MISSING}): required "
+            f"host file(s) absent/unusable for workload '{wl}': {', '.join(absent)}",
+            file=sys.stderr,
+        )
+        return EXIT_MISSING
+
+    md = ["# Cross-host parity summary", ""]
+    md.append(f"- schema: {MERGED_SCHEMA}")
+    md.append(f"- source schema: {rr.SCHEMA_PARITY} (per-host summary from run_repeats.py)")
+    md.append(f"- allow_missing: {str(allow_missing).lower()}")
+    if absent:
+        md.append(f"- hosts shown as {MISSING}: {', '.join(absent)}")
+    md.append("")
+
+    for h in HOSTS:
+        md.append(md_cell_row(rr, h, docs.get(h), wl))
+    md.append("")
+
+    cells_json = {h: workload_cell_json(rr, docs.get(h), wl) for h in HOSTS}
+    med_mac = cells_json["mac"].get("median_speedup")
+    med_a37 = cells_json["a37"].get("median_speedup")
+    ratio, reason = cross_host_median_ratio(rr, med_mac, med_a37)
+    judgement = ratio_judgement(rr, ratio, reason, True, False)
+    md.append("## Cross-host (mac vs a37)")
+    md.append("")
+    md.append("| workload | mac median | a37 median | ratio (mac/a37) | judgement |")
+    md.append("|---|---:|---:|---:|---|")
+    md.append(f"| {wl} | {rr._fmt(med_mac)} | {rr._fmt(med_a37)} "
+              f"| {rr._fmt(ratio)} | {judgement} |")
+    md.append("")
+    md.append(f"- The ratio above is a descriptive statistic over copied median "
+              f"speedups; it is never a claim and never enters a verdict "
+              f"(protocol §6.4). refusal: {refusal_message(rr)}")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / OUT_MD).write_text("\n".join(md) + "\n", encoding="utf-8")
+    payload = {
+        "schema": MERGED_SCHEMA,
+        "workload": wl,
+        "allow_missing": allow_missing,
+        "missing_hosts": absent,
+        "cells": cells_json,
+        "cross_host": {
+            "mac_over_a37": ratio,
+            "judgement": judgement,
+            "policy": {
+                "imported_from": "run_repeats.cross_host_ratio",
+                "is_claim": False,
+                "refusal": refusal_message(rr),
+            },
+        },
+    }
+    (out_dir / OUT_JSON).write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {out_dir / OUT_MD}")
+    print(f"wrote {out_dir / OUT_JSON}")
+    return EXIT_OK
+
+
+def _parse_cell_specs(specs):
+    """Parse repeatable ``--cell HOST:WORKLOAD:FILE`` specs.
+
+    Returns ``(cells, error)``; ``cells`` is a list of ``(host, workload,
+    Path)`` triples.
+    """
+    cells = []
+    for spec in specs:
+        parts = spec.split(":")
+        if len(parts) != 3 or not all(parts):
+            return None, (f"malformed --cell {spec!r}: expected "
+                          "HOST:WORKLOAD:FILE")
+        host, workload, path = parts
+        if host not in HOSTS:
+            return None, (f"unknown host {host!r} in --cell {spec!r}: "
+                          f"host must be one of {', '.join(HOSTS)}")
+        cells.append((host, workload, Path(path)))
+    return cells, None
+
+
 def main(argv=None) -> int:
     rr, herr = helpers()
     if rr is None:
         print(
             "compose_parity: refusing to run (exit 3): cannot import the shared "
-            "statistics helpers from run_repeats.py "
-            f"({herr}); the composer must not duplicate stats math",
+            f"statistics helpers from run_repeats.py ({herr}); the composer "
+            "must not duplicate stats math",
             file=sys.stderr,
         )
         return EXIT_HELPERS
@@ -201,21 +316,66 @@ def main(argv=None) -> int:
         prog="compose_parity.py",
         description=(
             f"merge per-host {rr.SCHEMA_PARITY} summaries into one "
-            f"{MERGED_SCHEMA} Markdown report + machine-readable JSON"
+            f"{MERGED_SCHEMA} Markdown report + machine-readable JSON. "
+            "Pass either the legacy pair (--mac/--a37) or one or more "
+            "--cell HOST:WORKLOAD:FILE specs; the two forms are mutually "
+            "exclusive."
         ),
     )
     parser.add_argument("--mac", metavar="FILE", default=None,
-                        help="per-host postfix-parity-v1 summary file for host 'mac'")
+                        help="legacy pair form: per-host summary file for "
+                             "host 'mac'")
     parser.add_argument("--a37", metavar="FILE", default=None,
-                        help="per-host postfix-parity-v1 summary file for host 'a37'")
+                        help="legacy pair form: per-host summary file for "
+                             "host 'a37'")
+    parser.add_argument("--cell", metavar="HOST:WORKLOAD:FILE",
+                        action="append", default=None,
+                        help="per-cell form (repeatable): compose the named "
+                             "(host, workload) cell from FILE into "
+                             "<out-dir>/results/<workload>/")
     parser.add_argument("--out-dir", required=True, metavar="DIR",
-                        help="directory for postfix-parity-summary.md and "
-                             "postfix-parity-crosshost.json")
+                        help="directory for the summary/report outputs")
     parser.add_argument("--allow-missing", action="store_true",
                         help="report an absent/unusable host file with visible "
                              "MISSING markers instead of refusing (exit 2)")
     args = parser.parse_args(argv)
 
+    if args.cell:
+        cells, err = _parse_cell_specs(args.cell)
+        if err is not None:
+            print(f"compose_parity: {err}", file=sys.stderr)
+            return EXIT_MISSING
+        if args.mac or args.a37:
+            print("compose_parity: --cell is mutually exclusive with "
+                  "--mac/--a37", file=sys.stderr)
+            return EXIT_MISSING
+        # load each referenced per-cell file once
+        cell_docs = {}
+        for host, wl, path in cells:
+            doc, why = read_summary(rr, path)
+            if doc is None and not args.allow_missing:
+                print(
+                    f"compose_parity: refusing to run (exit {EXIT_MISSING}): "
+                    f"required host file for '{host}' workload '{wl}' "
+                    f"unusable: {why}; pass --allow-missing to mark this "
+                    "cell MISSING",
+                    file=sys.stderr,
+                )
+                return EXIT_MISSING
+            cell_docs[(host, wl)] = doc
+        # one output directory per distinct workload mentioned in --cell;
+        # a (host, workload) pair with no supplied file renders MISSING
+        workloads = sorted({wl for _h, wl, _p in cells})
+        for wl in workloads:
+            wl_docs = {h: cell_docs.get((h, wl)) for h in HOSTS}
+            rc = _compose_workload(
+                rr, wl_docs, wl, Path(args.out_dir) / "results" / wl,
+                args.allow_missing)
+            if rc != EXIT_OK:
+                return rc
+        return EXIT_OK
+
+    # legacy pair form (unchanged behaviour)
     paths = {"mac": args.mac, "a37": args.a37}
     if not any(paths.values()):
         print(
@@ -231,29 +391,30 @@ def main(argv=None) -> int:
         if p is None:
             if not args.allow_missing:
                 print(
-                    f"compose_parity: refusing to run (exit 2): required host file "
-                    f"for '{host}' absent and --allow-missing was not passed",
+                    f"compose_parity: refusing to run (exit {EXIT_MISSING}): "
+                    f"required host file for '{host}' absent and "
+                    "--allow-missing was not passed",
                     file=sys.stderr,
                 )
                 return EXIT_MISSING
-            hosts[host] = {"doc": None, "path": None, "sha256": None,
+            hosts[host] = {"doc": None, "path": p, "sha256": None,
                            "reason": "flag absent"}
             continue
         doc, why = read_summary(rr, Path(p))
         if doc is None:
             if not args.allow_missing:
                 print(
-                    f"compose_parity: refusing to run (exit 2): required host file "
-                    f"for '{host}' unusable: {p} ({why}); pass --allow-missing to "
-                    "mark this host MISSING",
+                    f"compose_parity: refusing to run (exit {EXIT_MISSING}): "
+                    f"required host file for '{host}' unusable: {why}; pass "
+                    "--allow-missing to mark this host MISSING",
                     file=sys.stderr,
                 )
                 return EXIT_MISSING
             hosts[host] = {"doc": None, "path": p, "sha256": None,
-                           "reason": f"unusable ({why})"}
+                           "reason": why}
             continue
-        hosts[host] = {"doc": doc, "path": p, "sha256": sha256_of_file(Path(p)),
-                       "reason": None}
+        hosts[host] = {"doc": doc, "path": p,
+                       "sha256": sha256_of_file(Path(p)), "reason": None}
 
     gens = []
     for h in HOSTS:
@@ -300,11 +461,6 @@ def main(argv=None) -> int:
         md.append("")
         md.append(f"(no usable workload cells: all host files {MISSING})")
 
-    md.append("")
-    md.append("## Cross-host (mac vs a37)")
-    md.append("")
-    md.append("| workload | mac median | a37 median | ratio (mac/a37) | judgement |")
-    md.append("|---|---:|---:|---:|---|")
     ratio_cells = {}
     if not workloads:
         reason = "no host summary available"
@@ -343,13 +499,13 @@ def main(argv=None) -> int:
                            for h in HOSTS} for wl in workloads},
         "cross_host": {
             "ratio_refused": True,
+            "decision_grade": dg,
             "policy": {
                 "imported_from": "run_repeats.cross_host_ratio",
                 "protocol_ref": "plans/phase4-repeat-protocol.md §6.4",
                 "message": refusal,
                 "is_claim": False,
             },
-            "decision_grade": dg,
             "ratios": ratio_cells,
         },
     }

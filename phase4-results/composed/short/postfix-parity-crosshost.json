@@ -1,0 +1,366 @@
+{
+  "allow_missing": true,
+  "cross_host": {
+    "decision_grade": {
+      "a37": null,
+      "mac": true
+    },
+    "policy": {
+      "imported_from": "run_repeats.cross_host_ratio",
+      "is_claim": false,
+      "message": "cross-host ratios are out of scope (protocol \u00a76.4): refusing to divide host None by host None; speedup is within one (host, workload) cell only",
+      "protocol_ref": "plans/phase4-repeat-protocol.md \u00a76.4"
+    },
+    "ratio_refused": true,
+    "ratios": {
+      "short": {
+        "a37_median": null,
+        "judgement": "undefined: a median is absent (host file missing or no valid rounds); not a claim (protocol \u00a76.4)",
+        "mac_median": 0.9765309410492627,
+        "mac_over_a37": null
+      }
+    }
+  },
+  "generated_utc": "2026-12-12T12:21:08Z",
+  "hosts": {
+    "a37": null,
+    "mac": {
+      "artifacts": [
+        {
+          "bytes": 4519,
+          "file": "results/short/postfix-timing-mac-short-r01.json",
+          "generated_utc": "2026-12-12T12:21:00Z",
+          "host_alias": "mac",
+          "role": "r01",
+          "sha256": "51a0c39382a64eb2a70550ffacb2f304f62e1f6713a016accdd1df67fb3f2be8",
+          "workload": "short"
+        },
+        {
+          "bytes": 4521,
+          "file": "results/short/postfix-timing-mac-short-r02.json",
+          "generated_utc": "2026-12-12T12:21:00Z",
+          "host_alias": "mac",
+          "role": "r02",
+          "sha256": "8ea666af38ab3a05b4e81b7acf5b877635660c694350d215907a84d4e4923113",
+          "workload": "short"
+        },
+        {
+          "bytes": 4523,
+          "file": "results/short/postfix-timing-mac-short-r03.json",
+          "generated_utc": "2026-12-12T12:21:00Z",
+          "host_alias": "mac",
+          "role": "r03",
+          "sha256": "5899cab8bf9e337abaeb5e6765e62c74004254ad714d1dc2c74d5744a5fb5b2d",
+          "workload": "short"
+        },
+        {
+          "bytes": 4520,
+          "file": "results/short/postfix-timing-mac-short-r04.json",
+          "generated_utc": "2026-12-12T12:21:00Z",
+          "host_alias": "mac",
+          "role": "r04",
+          "sha256": "5e825e85db2a476eff7bbcb3e3845c1cdedd51ec21fab9eee48d8a690a3e8bf0",
+          "workload": "short"
+        },
+        {
+          "bytes": 4522,
+          "file": "results/short/postfix-timing-mac-short-r05.json",
+          "generated_utc": "2026-12-12T12:21:00Z",
+          "host_alias": "mac",
+          "role": "r05",
+          "sha256": "e8c52693150d6918564b5b006b3c6804425229a80a1fe7f5a049289eb3f7f12e",
+          "workload": "short"
+        }
+      ],
+      "claims": [
+        {
+          "assertable": false,
+          "id": "codec_speedup",
+          "text": "descriptive only; median of round means with IQR; not a variance claim"
+        },
+        {
+          "assertable": false,
+          "id": "semantic_1_3x",
+          "text": "withdrawn under E3=B (D-007); no Rust semantic backend in frozen source"
+        }
+      ],
+      "decision_grade": true,
+      "decision_grade_basis": "mac: stable host, per rebuild-readiness-checklist \u00a75",
+      "environment": {
+        "accuracy_tolerance": 0.25,
+        "fresh_instance": null,
+        "instance_nonce": null,
+        "locale": "inherited",
+        "os": "macOS-26.5-arm64-arm-64bit",
+        "proxy_vars_unset": true,
+        "python": "3.12.13",
+        "source_rev": "ba45d23",
+        "use_rust_env": null,
+        "wheel_sha256": {
+          "memdio": "5d08acd3537d267e655ce1975485ff1fe264dd20d18856058554c4c7300abfa6",
+          "memdio_rs": "884b3881a9e85c762e1993fed95cde03f100b99045e00e87944dc541cd411bdd"
+        }
+      },
+      "gate_frozen": {
+        "all_match_provenance": true,
+        "artifacts": [
+          {
+            "bytes": 2491,
+            "exit_code": 1,
+            "file": "docs/releases/phase0/postfix-gate-mac-short.json",
+            "gate_passed": false,
+            "sha256": "bae307fe3434030b7f306762c8092d42c1697e3b8e3d6634a5bfebb629c9b7ba"
+          },
+          {
+            "bytes": 2491,
+            "exit_code": 1,
+            "file": "docs/releases/phase0/postfix-gate-mac-long.json",
+            "gate_passed": false,
+            "sha256": "616a8f9d8b86343ad36b2f067d0d1a353a08a703f47e6aade5e85c9c98fdc448"
+          },
+          {
+            "bytes": 2497,
+            "exit_code": 1,
+            "file": "docs/releases/phase0/postfix-gate-a37-short.json",
+            "gate_passed": false,
+            "sha256": "bf7375d31ac459b057c8d94ecf1c0087c2a8723c09012c0e70a631d86714c826"
+          },
+          {
+            "bytes": 2501,
+            "exit_code": 1,
+            "file": "docs/releases/phase0/postfix-gate-a37-long.json",
+            "gate_passed": false,
+            "sha256": "c7826e2f8f5c86d723c73d89aaf19a929939526bef8215904ea814d75c1acb54"
+          }
+        ],
+        "untouched_after_session": true
+      },
+      "gate_reference": {
+        "label": "descriptive_single_run",
+        "note": "Frozen E6 values, copied verbatim. Not a claim. Not pooled with repeats.",
+        "values": {
+          "short": {
+            "codec_speedup": 0.9590862053048581,
+            "python_codec_mean_ms": 3.150909887335729,
+            "python_semantic_mean_ms": 2.122625257470645,
+            "rust_codec_mean_ms": 3.285324999887962,
+            "semantic_rust_available": false
+          }
+        }
+      },
+      "generated_utc": "2026-12-12T12:21:08Z",
+      "harness": {
+        "run_bench_md5": "bd648092b2ddb460c0c6d392df47c6e6",
+        "run_bench_md5_measured": "bd648092b2ddb460c0c6d392df47c6e6",
+        "run_bench_sha256": "4d1573b1557cffc49689f04b996996507476c74ed5d21e5587e487f110c29913",
+        "script": "memdio-rs/bench/run_repeats.py",
+        "script_commit": "ba45d23",
+        "script_sha256": "771cd858bfc664bb98e4582da323f9f9089b865c0918051bce325f7753d1a97b"
+      },
+      "host": "macOS-26.5-arm64-arm-64bit",
+      "host_alias": "mac",
+      "host_platform": "macOS-26.5-arm64-arm-64bit",
+      "limitations": [
+        "no per-op sample arrays in the gate schema (n_ops inherited from the gate)",
+        "median of round means, not of pooled samples",
+        "a37 timings are non-decision-grade by default",
+        "locale inherited from the host baseline; the harness adds no workaround",
+        "within-round codec alternation is planned, not executed: the frozen run_bench.py has no order control (fixed python-then-rust); order.realised is null and order.not_controlled is true in every round (\u00a74.2 deviation)"
+      ],
+      "schema": "postfix-parity-v1",
+      "scope": {
+        "e3_contract": "B",
+        "scope_decision_ref": "decisions.md \u00a7D-007 (USER-RATIFIED 2026-12-11)",
+        "semantic_claim_status": "WITHDRAWN_SCOPE_B"
+      },
+      "status": "COMPLETE",
+      "workloads": {
+        "short": {
+          "accuracy": {
+            "known_divergences": [],
+            "python": {
+              "decode_errors_total": 0,
+              "status": "PASS",
+              "wrong_fraction_max": 0.0
+            },
+            "rule": "wrong_fraction <= tolerance + 1e-9, every valid round, every available codec backend",
+            "rust": {
+              "decode_errors_total": 0,
+              "status": "PASS",
+              "wrong_fraction_max": 0.0
+            },
+            "tolerance": 0.25,
+            "worst_round": 1,
+            "wrong_fraction_max": 0.0
+          },
+          "claim_eligible": true,
+          "codec": {
+            "python": {
+              "descriptive_only": true,
+              "iqr": [
+                3.119132287611137,
+                3.150909887335729
+              ],
+              "iqr_clipped_ms": [
+                3.1148208250669995,
+                3.166773962584557
+              ],
+              "max_ms": 3.166773962584557,
+              "mean_ms": 3.1352469750709133,
+              "mean_ms_role": "secondary",
+              "median_ms": 3.124597912756144,
+              "min_ms": 3.1148208250669995,
+              "n": 5,
+              "quantile_method": "linear_type7",
+              "role": "secondary",
+              "statistic": "median_of_round_mean_ms",
+              "total_ops": 20
+            },
+            "rust": {
+              "available": true,
+              "descriptive_only": true,
+              "iqr": [
+                3.1987495750945527,
+                3.2773729151813313
+              ],
+              "iqr_clipped_ms": [
+                3.187854584975866,
+                3.285324999887962
+              ],
+              "max_ms": 3.285324999887962,
+              "mean_ms": 3.229798748041503,
+              "mean_ms_role": "secondary",
+              "median_ms": 3.199691665067803,
+              "min_ms": 3.187854584975866,
+              "n": 5,
+              "quantile_method": "linear_type7",
+              "role": "secondary",
+              "statistic": "median_of_round_mean_ms",
+              "total_ops": 20
+            },
+            "speedup_median": 0.9765309410492627,
+            "speedup_median_of_rounds": 0.9737620129187287,
+            "speedup_per_round": [
+              0.9590862053048581,
+              0.9662537784197637,
+              0.9737620129187287,
+              0.9784424616829726,
+              0.9765309410492627
+            ],
+            "stability": {
+              "rel_diff": 0.002835474037882435,
+              "status": "STABLE",
+              "threshold": 0.1
+            }
+          },
+          "gate_artifact": "docs/releases/phase0/postfix-gate-mac-short.json",
+          "gate_run_ref": "bae307fe3434030b7f306762c8092d42c1697e3b8e3d6634a5bfebb629c9b7ba",
+          "round_files": [
+            "postfix-timing-mac-short-r01.json",
+            "postfix-timing-mac-short-r02.json",
+            "postfix-timing-mac-short-r03.json",
+            "postfix-timing-mac-short-r04.json",
+            "postfix-timing-mac-short-r05.json"
+          ],
+          "rounds_invalid": [],
+          "rounds_requested": 5,
+          "rounds_valid": 5,
+          "seed": 3135440894,
+          "seed_source": "sha256(gate_artifact)[:8]",
+          "semantic": {
+            "python": {
+              "available": true,
+              "descriptive_only": true,
+              "iqr": [
+                1.9811562451650389,
+                2.0339892435004003
+              ],
+              "iqr_clipped_ms": [
+                1.975582999875769,
+                2.1132387410034426
+              ],
+              "max_ms": 2.122625257470645,
+              "mean_ms": 2.02151659905212,
+              "mean_ms_role": "secondary",
+              "median_ms": 1.9942292492487468,
+              "min_ms": 1.975582999875769,
+              "n": 5,
+              "n_memories": 20,
+              "proxy": false,
+              "quantile_method": "linear_type7",
+              "role": "secondary",
+              "statistic": "median_of_round_mean_ms",
+              "top_k": 5,
+              "total_ops": 20
+            },
+            "rust": {
+              "measured": false,
+              "proxy": false,
+              "reason": "no Rust semantic backend in frozen source (62096dd)"
+            },
+            "status": "NOT_MEASURED_SCOPE_B"
+          },
+          "speedup": {
+            "median": 0.9765309410492627,
+            "median_of_rounds": 0.9737620129187287,
+            "per_round": [
+              0.9590862053048581,
+              0.9662537784197637,
+              0.9737620129187287,
+              0.9784424616829726,
+              0.9765309410492627
+            ]
+          },
+          "stability": {
+            "rel_diff": 0.002835474037882435,
+            "status": "STABLE",
+            "threshold": 0.1
+          }
+        }
+      }
+    }
+  },
+  "missing_hosts": [
+    "a37"
+  ],
+  "schema": "postfix-parity-crosshost-v1",
+  "source_schema": "postfix-parity-v1",
+  "sources": {
+    "a37": {
+      "missing_reason": "flag absent",
+      "path": null,
+      "sha256": null
+    },
+    "mac": {
+      "missing_reason": null,
+      "path": "/Users/azhar/Documents/E-Drive/Projects/memdio/phase4-results/mac/results/short/postfix-parity-mac.json",
+      "sha256": "3cdbbfa5725666982cdfb4a05e926af7d4dfb3c7979281f70391f60e3cc4e757"
+    }
+  },
+  "workloads": {
+    "short": {
+      "a37": {
+        "present": false,
+        "reason": "host file missing (--allow-missing)"
+      },
+      "mac": {
+        "claim_eligible": true,
+        "decision_grade": true,
+        "median_speedup": 0.9765309410492627,
+        "parity_verdict": "PASS",
+        "per_round_speedups": [
+          0.9590862053048581,
+          0.9662537784197637,
+          0.9737620129187287,
+          0.9784424616829726,
+          0.9765309410492627
+        ],
+        "present": true,
+        "rounds_requested": 5,
+        "rounds_valid": 5,
+        "stability_status": "STABLE",
+        "status": "COMPLETE"
+      }
+    }
+  }
+}

@@ -247,8 +247,8 @@ never depends on a specific LLM SDK.
 **Extraction backends.** `memdio.core.llm.default_llm()` builds that callable from your
 environment and works with **OpenAI, Claude, OpenRouter, Ollama, and llama.cpp** — the
 OpenAI-compatible ones (OpenAI/OpenRouter/Ollama/llama.cpp) go through the `openai` SDK,
-while Claude uses the native `anthropic` SDK. Install a backend with `pip install -e .[llm]`
-(OpenAI-compatible) and/or `.[anthropic]` (Claude).
+while Claude uses the native `anthropic` SDK. Install a backend with `pip install -e ".[llm]"`
+(OpenAI-compatible) and/or `".[anthropic]"` (Claude).
 
 ```bash
 # pick a provider (auto-detected from whichever key is set if unset)
@@ -263,10 +263,12 @@ export ANTHROPIC_API_KEY=sk-ant-...           # cheap/fast default model: claude
 ```
 
 ```python
+import os
+
 from memdio.core.storage import StorageManager
 from memdio.core.llm import default_llm
 
-sm = StorageManager(base_path="~/memdio")
+sm = StorageManager(base_path=os.path.expanduser("~/memdio"))
 llm = default_llm()   # built from env (OpenAI/Claude/OpenRouter/Ollama/llama.cpp); None if unset
 
 # remember: stores the raw memory AND its extracted atomic facts (tags='fact')

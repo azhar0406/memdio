@@ -1,6 +1,6 @@
 # Phase 4 exit audit — R4 (re-run against the CURRENT tree)
 
-**Audit snapshot:** `HEAD = ad91c42` (branch `phase4-repeats`) **plus the working tree**, audited 2026-12-12. Supersedes the R3 audit. Every row re-verified by direct command execution or file read at snapshot time.
+**Audit snapshot:** tree audited at local commit `7aa7bee` (parent `ad91c42`, branch `phase4-repeats`) **plus the working tree**, audited 2026-12-12. Commit `7aa7bee` exists only locally — it is **not pushed** to any upstream and **not merged**. Supersedes the R3 audit. Every row re-verified by direct command execution or file read at snapshot time.
 
 **Tooling:** `.venv/bin/python` (Python 3.14.6), pytest 9.1.1, ruff 0.15.20.
 
@@ -56,7 +56,7 @@
 ## Audit method (reproducible)
 
 ```sh
-git rev-parse --short HEAD                                  # ad91c42
+git rev-parse --short HEAD                                  # 7aa7bee
 md5 -q memdio-rs/bench/run_bench.py                         # bd648092b2ddb460c0c6d392df47c6e6
 shasum -a 256 memdio-rs/bench/run_repeats.py                # 771cd858…d1a97b
 .venv/bin/python -m pytest memdio-rs/bench -q               # FAIL: compose_parity.py:347 SyntaxError

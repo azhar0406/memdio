@@ -452,3 +452,115 @@ def test_md_json_files_sorted_keys_json(tmp_path):
     raw = (tmp_path / "out" / cp.OUT_JSON).read_text(encoding="utf-8")
     js = json.loads(raw)
     assert raw == json.dumps(js, indent=2, sort_keys=True) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# 9. --cell mode: four explicit per-cell inputs
+# ---------------------------------------------------------------------------
+
+
+def run_cell_cli(tmp_path, cells, allow=False):
+    argv = ["--out-dir", str(tmp_path / "out")]
+    for host, workload, path in cells:
+        argv += ["--cell", f"{host}:{workload}:{path}"]
+    if allow:
+        argv += ["--allow-missing"]
+    return cp.main(argv)
+
+
+def four_cells(tmp_path, missing=()):
+    """The four explicit per-cell files; `missing` omits (host, workload)
+    pairs, i.e. the file for that cell is simply not supplied."""
+    cells = []
+    for host in ("mac", "a37"):
+        for wl in ("short", "long"):
+            if (host, wl) in missing:
+                continue
+            path = write_json(
+                tmp_path, f"{host}-{wl}.json",
+                doc(host, {wl: cell_block(5, 0.95, per=[0.91, 0.93, 0.95,
+                                                          0.97, 0.99])}))
+            cells.append((host, wl, path))
+    return cells
+
+
+def test_cell_mode_four_cells_success(tmp_path):
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    for wl in ("short", "long"):
+        wl_dir = tmp_path / "out" / "results" / wl
+        md = (wl_dir / cp.OUT_MD).read_text(encoding="utf-8")
+        js = json.loads((wl_dir / cp.OUT_JSON).read_text(encoding="utf-8"))
+        assert f"| {wl} |" in md
+        assert js["cells"]["mac"]["present"] is True
+        assert js["cells"]["a37"]["present"] is True
+        assert "MISSING" not in md
+
+
+def test_cell_mode_missing_cell_without_allow_missing_exits_2(tmp_path):
+    cells = four_cells(tmp_path, missing={("a37", "long")})
+    rc = run_cell_cli(tmp_path, cells)
+    assert rc == cp.EXIT_MISSING
+    # refusal happens before anything is written
+    assert not (tmp_path / "out" / "results").exists()
+
+
+def test_cell_mode_missing_cell_with_allow_missing_marks_missing(tmp_path):
+    cells = four_cells(tmp_path, missing={("a37", "long")})
+    assert run_cell_cli(tmp_path, cells, allow=True) == cp.EXIT_OK
+    long_js = json.loads((tmp_path / "out" / "results" / "long" /
+                          cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert long_js["cells"]["a37"]["present"] is False
+    assert long_js["cells"]["mac"]["present"] is True
+    md = (tmp_path / "out" / "results" / "long" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    # no blank cells: the missing host's row is all MISSING markers
+    assert "| a37 | MISSING | MISSING | MISSING | MISSING | MISSING |" in md
+    assert not any("| a37 |  |" in ln or "| a37 |" in ln and "MISSING" not in ln
+                   for ln in md.splitlines())
+    # the supplied cell is unaffected
+    short_js = json.loads((tmp_path / "out" / "results" / "short" /
+                           cp.OUT_JSON).read_text(encoding="utf-8"))
+    assert short_js["cells"]["a37"]["present"] is True
+
+
+def test_cell_mode_mutually_exclusive_with_mac_a37(tmp_path):
+    cells = four_cells(tmp_path)
+    argv = ["--out-dir", str(tmp_path / "out"), "--mac", str(cells[0][2]),
+            "--cell", f"{cells[1][0]}:{cells[1][1]}:{cells[1][2]}"]
+    assert cp.main(argv) == cp.EXIT_MISSING
+
+
+def test_cell_mode_deterministic_two_runs(tmp_path):
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    first = {
+        wl: ((tmp_path / "out" / "results" / wl / cp.OUT_MD).read_bytes(),
+             (tmp_path / "out" / "results" / wl / cp.OUT_JSON).read_bytes())
+        for wl in ("short", "long")
+    }
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    for wl in ("short", "long"):
+        assert (tmp_path / "out" / "results" / wl / cp.OUT_MD).read_bytes() \
+            == first[wl][0]
+        assert (tmp_path / "out" / "results" / wl / cp.OUT_JSON).read_bytes() \
+            == first[wl][1]
+
+
+def test_cell_mode_calls_every_run_repeats_helper(tmp_path, monkeypatch):
+    calls = []
+    real = {name: getattr(rr, name) for name in
+            ("median", "iqr_bounds", "stability", "speedup_median")}
+
+    def spy(name):
+        def wrapper(*args, **kwargs):
+            calls.append(name)
+            return real[name](*args, **kwargs)
+        return wrapper
+
+    for name in real:
+        monkeypatch.setattr(rr, name, spy(name))
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    for name in ("median", "iqr_bounds", "stability", "speedup_median"):
+        assert name in calls, f"helper {name} was never invoked"
