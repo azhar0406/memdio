@@ -752,3 +752,18 @@ User: "git push origin phase4-repeats and Mac re-run with the truly frozen wheel
 - **Phase 5** — harness + parity test implementation. Ready inputs: `plans/phase5-harness-chunks.md` (H1–H6, review r2 APPROVED), `plans/phase5-parity-test-matrix.md`, `plans/phase5-exit-criteria.md`, `.cao-tasks/20261212-phase5/h1-h6-checklist.md`. No source changes were made this session.
 - **Phase 6** — docs consolidation: `plans/phase6-execution-plan.md`, `.cao-tasks/20261212-phase6/must-not-automate-checklist.md`; the deferred residuals above are its first items.
 - User-only items still open: merge `phase4-repeats` to `main`, tag, release, PyPI publish.
+## Session 11 — USER: "merge and go with phase 5" → then "stop and save status and kill all" (2026-12-12)
+### Done before the stop request
+- **MERGE COMPLETE:** `phase4-repeats` merged into `main` with a merge commit **`295db0c`** and pushed (`origin/main` a10e43e → `295db0c`). No tag, no release, no PyPI publish (not requested).
+- Fleet redeployed for Phase 5 (16/16 HTTP 201, zero FAILED), then closed on the user's stop instruction **before any Phase 5 task was assigned or started**. No source file was touched in this session.
+### Stop state
+- `main` = `295db0c` (Phase 4 merged), `phase4-repeats` = `26191a4` (both pushed).
+- Phase 4 is complete: R6 exit audit all gate items PASS; evidence of record `phase4-results/mac2`, `phase4-results/a37`, `phase4-results/composed2`.
+- **Phase 5 has NOT started.** Ready inputs for the next session: `plans/phase5-harness-chunks.md` (H1–H6, review r2 APPROVED), `plans/phase5-parity-test-matrix.md` (21 tests), `plans/phase5-exit-criteria.md`, `.cao-tasks/20261212-phase5/h1-h6-checklist.md`, `.cao-tasks/20261212-phase5/exit-criteria-checklist.md`. Backlog section "Ready tasks — start of Phase 5" is current.
+- Queue was empty; no task in flight; nothing to reassign.
+- Remote hosts: no benchmark process running, no Agent37 instance open (the only instance this phase, `iwx10hn60x`, was deleted and tracked-closed).
+### Resume point
+1. Redeploy the fleet (`cao-ctl deploy`).
+2. Chunk H1–H6 into independent file-scoped tasks (one developer per chunk, no shared files) plus the 21 parity tests, and queue at least 3 tasks per worker.
+3. Reviewers verify each chunk; Phase 5 exit per `plans/phase5-exit-criteria.md`.
+User-only items still open: tag, GitHub release, PyPI publish.
