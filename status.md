@@ -767,3 +767,40 @@ User: "git push origin phase4-repeats and Mac re-run with the truly frozen wheel
 2. Chunk H1–H6 into independent file-scoped tasks (one developer per chunk, no shared files) plus the 21 parity tests, and queue at least 3 tasks per worker.
 3. Reviewers verify each chunk; Phase 5 exit per `plans/phase5-exit-criteria.md`.
 User-only items still open: tag, GitHub release, PyPI publish.
+
+## Session 12 — 2026-12-12 (current) — Phase 5 harness implementation
+
+- **Start:** user said "continue what you left from previous session" → resume point was Phase 5 (not started).
+- **Fleet:** `cao-ctl deploy` 16/16 HTTP 201, zero FAILED (12 dev + 4 reviewers). Watchdog running.
+- **Assignments (round 1):** H1a a2a1e216; H1b 2955b189; H5a 6f7646d6; H5b 7c53e6f9; H3a 070b70b5; H2 d7f6a9a1; H3b ebfc8d8f; H4a 5126d626; H4b 34abcdf8; H6a 0f91fdd5; H6b fd2b2550; M1 mapping a309ed45. Reviewers: A1 ba274fbe, A2 c61cd87d, A3 e952fc9e, A4 b6794ce0.
+- **First wave outcome:** H3b, H4a, H4b, H6b (PARITY.md), H1b delivered; H1a/H2/H3a/H5a/H6a/M1 reported done with no deliverable → 6 recycles (one strike each, same model): e7c6946a→a2a1e216, de1983a2→d7f6a9a1, e3bcddc4→070b70b5, 35d2c597→6f7646d6, 2e53eb08→0f91fdd5, 05b79438→a309ed45; tasks reissued with a hard "file must exist + paste real output" rule.
+- **Decision B (vote v1797096405, closed):** Phase 5 parity predicate renamed **codec byte-parity** and restated as per-surface exact assertions (header bytes, zlib stream, RS blocks, MC3M slots, normalized signal array). The old "sha256 over header||zlib||ecc||framed||signal blob" wording is void; it matched no real stream and collided with Phase 4 `postfix-parity-v1` benchmark schema. Recorded in decisions.md.
+- **Decision A (vote v1797096661, open):** OQ-2/OQ-3 → authorise H7 (Cargo.toml zlib-compatible backend) + H8 (shared polynomial signal) for full byte parity. Supervisor voted A.
+- **Review A2 (c61cd87d, CHANGES_REQUESTED):** plan citations stale because H5 landed mid-audit; 4 of 11 create targets already present; 5 unowned Rust files modified at 22:54:43 (identical mtime). Supervisor inspection: `git diff` shows **rustfmt-only formatting** in `memdio-rs/src/dsp.rs`, `multichannel.rs`, `bench/benchmark.rs`, `tests/codec_roundtrip.rs`, `tests/dsp_roundtrip.rs` — no semantic change; attributed to a `cargo fmt` run, recorded here, no revert.
+- **Review B1 (e952fc9e, CHANGES_REQUESTED on H4a):** tests good; blocking items are plan-level: (1) zlib backend needs a Cargo.toml-only chunk → H7 assigned; (2) R3 signal pin needs a shared polynomial owner → vote v1797096661.
+- **Round 2/3:** 34abcdf8 H4b-verify, 5126d626 H4a-verify, ebfc8d8f locator tests, 2955b189 H1b-verify, fd2b2550 H6b-verify, 7c53e6f9 H7; reviewers B1–B4. Queue refilled with 6 planning/QA tasks.
+
+### Session 12 progress (Phase 5)
+
+- **USER ruling (23:20):** crowllm provider out of credits → all crowllm terminals closed (ebfc8d8f, ba274fbe, c61cd87d, e952fc9e, a2a1e216, bf8c64c6) and no crowllm model used again this session. Recorded in decisions.md. Reviewer capacity reduced to b6794ce0 (deepseek-v4-pro); all reviews now queue to it.
+- **Delivered and verified by the supervisor:**
+  - H1a generator + goldens: `memdio-rs/tests/gen_parity_goldens.py`, `tests/parity_vectors/codec_vectors.json` (2.27 MB, 46 vectors, bench keys), `tests/parity_vectors/signals.bin` (829 KB sidecar), `memdio-rs/tests/parity_goldens.rs` (312 KB) — `--check` exit 0, two runs byte-identical.
+  - H2 `memdio-rs/tests/byte_parity.rs` — 27 passed / 0 failed / 4 ignored (supervisor-run `cargo test --locked --test byte_parity`).
+  - H3a `tests/test_native_python_byte_parity.py`, H3b `tests/test_codec_determinism.py`, H4a `tests/test_codec_parity_matrix.py`, H4b `tests/test_loader_pipeline_parity.py`, locator `tests/_parity_native.py` + `tests/test_parity_native_locator.py` (11 passed).
+  - H5a tolerance removal landed (`dsp_parity_and_ecc.rs`, `test_rust_dsp_cross_language.py`), H5b normalization trio + unconditional ECC landed.
+  - H6a `.github/workflows/parity.yml` + one `byte_parity` step in `rust.yml`; R5 red-leg repaired (pip install pytest, `set +e`, rc capture). H6b `PARITY.md` verified (S1–S7, N1–N5, four filenames, zero approximate wording).
+  - H7 zlib backend: `flate2` pinned to `zlib`/libz-sys; after `maturin develop --locked` the zlib rows are green.
+  - H8 step 1–3: shared polynomial `sincos_poly` in `memdio-rs/src/dsp.rs` and `_sincos_poly` in `memdio_rs/__init__.py`; fallback now matches the golden byte-for-byte.
+- **Local parity state (supervisor-run):** `MEMDIO_PARITY_REQUIRE=1 pytest` on the four parity files = **36 passed, 2 failed** — both reds are the production Python synthesis still calling `np.sin` (`memdio/core/encoder.py:54,182`, `memdio/core/multichannel.py:201`): production `0x1.f982f4b9eb905p-20` vs fallback/golden `0x1.f982f4b9eb90ap-20` at C1_B00 sample 1. H8-step4 in flight (5126d626).
+- **Recycles this session:** e7c6946a, de1983a2, e3bcddc4, 35d2c597, 2e53eb08, 05b79438 (no deliverable), d7f6a9a1 / 0f91fdd5 / a309ed45 (2nd), 2955b189 (credit error), 8aa1c667 (tool-call parameter stripping, 3rd → BANNED martllm/qwen3.6-27b).
+- **Strikes:** all at 1/3 except martllm/qwen/qwen3.6-27b banned (3/3).
+- **Not done / open:** H8-step4 (production signal parity), H4a one red row, Phase 5 CI evidence (needs a push — user-only), reviewer backlog on b6794ce0.
+
+### Session 12 result — Phase 5 LOCALLY COMPLETE, awaiting the user's push
+
+- **scripts/phase5_verify.sh: 11/11 PASS** (golden drift, cargo test 72, maturin, parity pytest 80, criterion-9 grep, YAML, opt-out leg, native-absent red leg, _PyMC, ECC, PARITY.md set-equality). Full suite: 472 passed, 1 skipped.
+- **Final review APPROVED** (`plans/review-phase5-final-r3.md`). Only unproven criteria: 12 (clippy/machete/deny not installed on pinned 1.79.0) and 13 (CI green needs a push).
+- **Criterion 14:** PASS on all four `postfix-parity-v1` aggregates; exit-criteria text restated (no `aggregate` subcommand exists; per-backend `decode_errors_total`). Evidence `.cao-tasks/20261212-phase5/c14-report.md`.
+- **Deliverables:** H1a (`gen_parity_goldens.py` + 46-vector JSON + signals.bin sidecar + parity_goldens.rs), H1b locator, H2 `byte_parity.rs` (72 tests), H3a/H3b/H4a/H4b Python parity tests, H5a tolerance removal, H5b normalization + unconditional ECC, H6a `parity.yml`, H6b `PARITY.md`, H7 zlib backend, H8 shared polynomial (bit-identical signals). Phase report: `phase5-report.md`.
+- **No git commit/push/tag.** Working tree holds all Phase 5 work on top of `a4712d0`.
+- **User items:** commit + push (unblocks CI criterion 13), then merge/tag/release.
