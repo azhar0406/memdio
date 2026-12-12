@@ -35,13 +35,14 @@ preconditions and the toolchain-bootstrap wording. Process registration: none st
    then Mac Mini access is read-only inspection only, and Phase 3 remains planning-only. Agent37
    instance creation is **not authorized; it requires explicit user approval** (and is not needed
    for this runbook at all).
-2. **Source SHA — proposed, not yet approved.** This runbook pins `v0.2.0` → commit `b2467acacb42` (annotated tag
-   object `2e64101`). Local `HEAD` is `ceced5f` (`v0.2.0-3-gceced5f`); the three post-tag commits
-   do **not** touch `memdio-rs/` sources (only `memdio-rs/bench/test_run_bench.py`) or `memdio_rs/`,
-   so the native-wheel build inputs are identical at both — but `pyproject.toml` did change
-   (`mcp`/`openai` pins), which matters for the *pure-Python* wheel only. **If the user approves a
-   different SHA, recompute §4 Step 1's tarball SHA-256 and the §4 Step 4 MD5 table before running
-   anything.**
+2. **Source SHA — proposed, not yet approved.** This runbook pins `v0.2.0` → commit `b2467acacb42`
+   (annotated tag object `2e64101`). The operator's `HEAD` is deliberately not fixed: any later
+   commit is acceptable as long as `git diff --name-only v0.2.0..HEAD` touches **no** path listed
+   in the §4 Step 4 freeze table (`memdio-rs/` sources, `memdio_rs/_loader.py`,
+   `memdio_rs/__init__.py`). Changes elsewhere — `pyproject.toml` (relevant only to the
+   *pure-Python* wheel), `memdio/`, `tests/`, CI, `plans/` — are not native-wheel build inputs.
+   **If that diff shows a freeze-table path, stop; and if the user approves a different SHA,
+   recompute §4 Step 1's tarball SHA-256 and the §4 Step 4 MD5 table before running anything.**
 3. **ABI policy** from `phase3-wheel-matrix.md` (per-minor CPython, no `abi3`). This runbook builds
    exactly one cell: `cp312-cp312-macosx_11_0_arm64`.
 4. **No benchmark / no gate.** This is a packaging-and-link-check task only.
@@ -101,11 +102,15 @@ ENV_TOKEN=... python3 .cao-tasks/20261205-phase0-resume/mac_ssh.py '<remote shel
   `mac_ssh.py 'cd /tmp/macp3 && shasum -a 256 memdio-src-v0.2.0.tar.gz'`.
 - The helper appends `__EXIT__=<rc>` to its output — **treat a missing or non-zero `__EXIT__` as a
   failure**, not as success-by-default.
-- **Hard limit:** `mac_ssh.py` gives the whole call 600 s (`subprocess.run(..., timeout=600)`) and
-  its expect script uses `-o PubkeyAuthentication=no`. A cold maturin build can exceed that on a
-  loaded host. **Therefore the build leg uses key-based SSH (§2.1).** Password auth is the fallback
-  for preflight/verification/cleanup commands only; if the build must run under password auth, use
-  the detached pattern in §5.4 and register the process.
+- **Hard limits (two distinct caps).** `mac_ssh.py`'s expect script sets `set timeout 40`
+  (`mac_ssh.py:35`): if the remote command produces **no output for 40 s**, expect reports `TIMEOUT`
+  and exits 124 — long before any total cap. A quiet `pip install`, a first `cargo` compile with no
+  progress output, or a model download will hit that. Separately, `subprocess.run(..., timeout=600)`
+  (`mac_ssh.py:53`) caps the whole call at 600 s. The helper also forces
+  `-o PubkeyAuthentication=no`, i.e. password-only. **Therefore the build leg uses key-based SSH
+  (§2.1), which has neither cap.** Password auth is the fallback for short preflight/verification/
+  cleanup commands only; if the build must run under password auth, use the detached pattern in
+  §5.4 and register the process.
 
 ## 3. Toolchain bootstrap (idempotent; on the current host: verification only)
 
@@ -206,8 +211,9 @@ ENV_TOKEN=... python3 .cao-tasks/20261205-phase0-resume/mac_scp.py \
   /tmp/memdio-src-v0.2.0.tar.gz /tmp/memdio-src-v0.2.0.tar.gz
 ```
 
-`mac_scp.py` pushes `LOCAL` → `user@host:REMOTE` and prints `__EXIT__=`; it has a 320 s cap, ample
-for 333 KB.
+`mac_scp.py` pushes `LOCAL` → `user@host:REMOTE` and prints `__EXIT__=`; its expect script sets
+`set timeout 300` (`mac_scp.py:33`) and its `subprocess.run(..., timeout=320)` (`mac_scp.py:51`)
+caps the call, so the **effective per-response limit is 300 s** — ample for 333 KB.
 
 ### Step 3 — Mac Mini: verify the transferred bytes, then extract into a fresh workspace
 
@@ -309,6 +315,8 @@ ssh -o BatchMode=yes qoneqttesting@100.109.161.3 'bash -s' <<'EOS' 2>&1 | tee -a
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
 PY=/tmp/macp3venv/bin/python          # cp312
+# Build-only fallback: running an existing interpreter to *build* writes nothing into the
+# checkout. Never install a wheel into it — see §6, which must use a /tmp venv.
 [ -x "$PY" ] || PY="$HOME/memdio/.venv/bin/python"
 cd /tmp/macp3/memdio-rs
 time env PYO3_PYTHON="$PY" "$PY" -m maturin build --release --interpreter "$PY" --out /tmp/macp3out
@@ -354,7 +362,15 @@ ssh -o BatchMode=yes qoneqttesting@100.109.161.3 'bash -s' <<'EOS' 2>&1 | tee /t
 set -euo pipefail
 W=/tmp/macp3out/memdio_rs-0.1.0-cp312-cp312-macosx_11_0_arm64.whl
 [ -f "$W" ] || { echo "FAIL: wheel missing"; exit 1; }
-PY=/tmp/macp3venv/bin/python; [ -x "$PY" ] || PY="$HOME/memdio/.venv/bin/python"
+PY=/tmp/macp3venv/bin/python
+# The verification/install venv must live OUTSIDE the checkout: never install into
+# ~/memdio/.venv (forbidden by the note below and by stop condition 9). If §5 Step 2's
+# venv is gone, create a throwaway one in /tmp; fail if that is impossible.
+if [ ! -x "$PY" ]; then
+  "$HOME/memdio/.venv/bin/python" -m venv /tmp/macp3verify \
+    || { echo "FAIL: cannot create a throwaway verification venv in /tmp"; exit 1; }
+  PY=/tmp/macp3verify/bin/python
+fi
 
 # 1. wheel inventory: exactly one .so, one dist-info, WHEEL/METADATA/RECORD
 echo "=== 1. zip inventory ==="
@@ -426,7 +442,8 @@ Notes:
 - The round-trip length `21120` and the `encode_to_signal_py` / `decode_from_signal_py` names are the
   E4-verified API for `memdio_rs_native` 0.1.0. If the API has changed, adjust the smoke test — but
   then the change itself needs a new receipt.
-- Installing the wheel into `/tmp/macp3venv` only; `~/memdio/.venv` is untouched.
+- The wheel is installed only into a `/tmp` venv (`/tmp/macp3venv`, or the §6 fallback
+  `/tmp/macp3verify`); `~/memdio/.venv` is never written to.
 - **Do not** run `pip check` here: the native wheel declares no deps and the tool venv has none;
   a `pip check` failure would be a false alarm.
 
@@ -435,7 +452,8 @@ Notes:
 **Gap:** `.cao-tasks/20261205-phase0-resume/mac_scp.py` builds exactly one scp invocation,
 `scp $LOCAL user@host:$REMOTE` (L34). It cannot pull: there is no direction flag, and passing a
 remote `LOCAL` still makes the destination `user@host:…`. It is also password-only
-(`PubkeyAuthentication=no`) and capped at 320 s.
+(`PubkeyAuthentication=no`) with a 300 s expect timeout (`mac_scp.py:33`) and a 320 s
+subprocess cap (`mac_scp.py:51`).
 
 Use one of these instead; **A is recommended** because key auth is now installed:
 
@@ -465,8 +483,10 @@ shasum -a 256 /tmp/memdio_rs-0.1.0-cp312-cp312-macosx_11_0_arm64.whl
 
 `pull_mac_file.py` runs `base64 < <path>` through `mac_ssh.py` and decodes in Python. It is
 correct for ~291 KB (≈389 KB base64) but its extraction is heuristic (it keeps base64-looking lines
-≥ 16 chars) and `mac_ssh.py` caps at 600 s. **Always** verify the SHA-256; on mismatch fall back to
-A.
+≥ 16 chars), and the governing limit is **120 s**: `pull_mac_file.py:3` passes
+`timeout=120` to its `mac_ssh.py` subprocess (the expect script's 40 s no-output timeout at
+`mac_ssh.py:35` also applies while base64 streams). **Always** verify the SHA-256; on mismatch fall
+back to A.
 
 **C. Only if a single helper is mandated:** add a reverse mode to `mac_scp.py` (swapping source and
 destination, plus a `-r` flag) — that is a **source change and needs separate authorization**; it is
@@ -490,8 +510,10 @@ Expected: hash equals the on-host value, `None` from `testzip()` (no corrupt mem
 ```bash
 ssh -o BatchMode=yes qoneqttesting@100.109.161.3 'bash -s' <<'EOS'
 set -euo pipefail
-rm -rf /tmp/macp3 /tmp/macp3out /tmp/macp3venv /tmp/macp3ext /tmp/memdio-src-v0.2.0.tar.gz
-for d in /tmp/macp3 /tmp/macp3out /tmp/macp3venv /tmp/macp3ext /tmp/memdio-src-v0.2.0.tar.gz; do
+rm -rf /tmp/macp3 /tmp/macp3out /tmp/macp3venv /tmp/macp3verify /tmp/macp3ext \
+       /tmp/memdio-src-v0.2.0.tar.gz /tmp/p3-macp3-lipo.txt /tmp/p3-macp3-otool-l.txt
+for d in /tmp/macp3 /tmp/macp3out /tmp/macp3venv /tmp/macp3verify /tmp/macp3ext \
+         /tmp/memdio-src-v0.2.0.tar.gz /tmp/p3-macp3-lipo.txt /tmp/p3-macp3-otool-l.txt; do
   [ -e "$d" ] && { echo "FAIL: $d still exists"; exit 1; } || echo "removed: $d"
 done
 echo "--- processes"
@@ -503,9 +525,11 @@ git status --porcelain | head -5
 EOS
 ```
 
-Expected: all five paths `removed`, `ok: none`, checkout still `pref_v3_rebased` / `e6d7044` with
+Expected: every listed path `removed` (that includes the two §6 check outputs
+`/tmp/p3-macp3-lipo.txt` and `/tmp/p3-macp3-otool-l.txt`, and the §6 fallback venv
+`/tmp/macp3verify`), `ok: none`, checkout still `pref_v3_rebased` / `e6d7044` with
 only the three pre-existing untracked `run_*.sh`. Also delete the local tarball
-(`/tmp/memdio-src-v0.2.0.tar.gz`) and any local `/tmp/macp3*.log` copies once recorded.
+(`/tmp/memdio-src-v0.2.0.tar.gz`) and any local `/tmp/p3-mac*.log` copies once recorded.
 
 **Deliberately kept:**
 - `~/.cargo` (125 MB toolchain + registry cache): removing it would re-download Rust if another
