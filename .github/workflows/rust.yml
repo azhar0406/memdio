@@ -56,7 +56,7 @@ jobs:
         run: cargo test --features bench --benches
 
   rust-wheel:
-    name: build wheel (maturin, ${{ matrix.os }})
+    name: build wheel (maturin, ${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -72,6 +72,26 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Verify Python interpreter matches matrix
+        id: python-guard
+        shell: bash
+        run: |
+          # Guard: fail fast if setup-python did not deliver the interpreter
+          # requested by the matrix cell. Without this, setup-python can
+          # deliver a different minor on a given OS (e.g. its default), and
+          # maturin would happily build a wheel for the wrong Python while the
+          # job still looks green -- exactly the silent under-production that
+          # shrank 8 matrix cells to 2 distinct wheels.
+          expected="${{ matrix.python-version }}"
+          actual="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          if [ "$actual" != "$expected" ]; then
+            echo "FAIL: interpreter is Python $actual, matrix requested Python $expected"
+            exit 1
+          fi
+          interpreter="$(python -c 'import sys; print(sys.executable)')"
+          echo "interpreter=$interpreter" >> "$GITHUB_OUTPUT"
+          echo "Using verified interpreter: $interpreter (Python $actual)"
+
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -82,9 +102,12 @@ jobs:
 
       - name: Build wheel
         # maturin drives cargo; build.rs resolves Python from the setup-python
-        # interpreter on PATH. The artifact is checked for the extension-module
-        # convention by the step below — see it rather than this comment.
-        run: (cd memdio-rs && maturin build --release --interpreter python${{ matrix.python-version }})
+        # interpreter on PATH. The interpreter path comes from the verified
+        # `python-guard` output (not `python${{ matrix.python-version }}`), so
+        # maturin always builds against the interpreter the matrix requested.
+        # The artifact is checked for the extension-module convention by the
+        # step below — see it rather than this comment.
+        run: (cd memdio-rs && maturin build --release --interpreter "${{ steps.python-guard.outputs.interpreter }}")
 
       - name: Check wheel link invariants
         # Fail closed if readelf is unavailable, the wheel is missing, or the
