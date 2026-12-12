@@ -1,47 +1,45 @@
-# Compose-parity real run — 2026-12-12
+# Compose-parity real run — 2026-12-12 (updated after summary-shape fix)
 
-## What ran
+Tool: `memdio-rs/bench/compose_parity.py`. All runs below used the committed
+tool with `--allow-missing` (no a37 artifacts exist).
 
-Script: `memdio-rs/bench/compose_parity.py` (via a byte-identical copy —
-see "Note on edits" below). All four composed artifacts were produced by
-the same code path with `--allow-missing` (no a37 artifacts exist).
+## Exact commands
 
-Exact commands (run from repo root's parent shell; tool invoked with cwd =
-repo root):
+Per-cell mode, run from `memdio-rs/bench` (PYTHONPATH set so the shared
+`run_repeats` helpers import):
 
 ```
-.venv/bin/python /tmp/composefix/compose_parity.py \
-  --mac phase4-results/mac/results/short/postfix-parity-mac.json \
-  --allow-missing --out-dir phase4-results/composed/short
-
-.venv/bin/python /tmp/composefix/compose_parity.py \
-  --mac phase4-results/mac/results/long/postfix-parity-mac.json \
-  --allow-missing --out-dir phase4-results/composed/long
+PYTHONPATH=. .venv/bin/python compose_parity.py \
+  --cell mac:short:../../phase4-results/mac/results/short/postfix-parity-mac.json \
+  --cell mac:long:../../phase4-results/mac/results/long/postfix-parity-mac.json \
+  --cell a37:short:/tmp/nonexistent-a37-short.json \
+  --cell a37:long:/tmp/nonexistent-a37-long.json \
+  --allow-missing --out-dir <TMP>/run1
 ```
 
-Each composition was run **twice**; both runs of each exited **0** and
-produced byte-identical outputs (sha256 match, verified with `diff` over
-the output file hashes).
+The composition was run **twice** into separate temp dirs; both runs exited
+**0** and produced byte-identical trees (verified with `diff` over the
+sha256 lists). The winning run's `results/{short,long}/` outputs were copied
+to `phase4-results/composed/{short,long}/`, and
+`phase4-results/composed/SHAS.txt` records their sha256s.
 
 ## Results
 
 | Composition | Exit code | Determinism |
 |---|---|---|
-| `short` (run 1) | 0 | — |
-| `short` (run 2) | 0 | identical output (sha256 match) |
-| `long` (run 1) | 0 | — |
-| `long` (run 2) | 0 | identical output (sha256 match) |
+| 4-cell run 1 | 0 | — |
+| 4-cell run 2 | 0 | identical (sha256 match) |
 
-Generated files and sha256:
+Generated files and sha256 (also in `composed/SHAS.txt`):
 
-- `phase4-results/composed/short/postfix-parity-crosshost.json`
-  sha256 `fced6860a5759b64f4b9652233d9d6a346a04c5170ef27361c94b59cb16a2892`
-- `phase4-results/composed/short/postfix-parity-summary.md`
-  sha256 `26b24e88a55f168d175daac2fe14757bfcf02f22434430e5e3f2a77c9e5fa27e`
-- `phase4-results/composed/long/postfix-parity-crosshost.json`
-  sha256 `7e9c6fbb5eab079ba6749afdabbc654508cc2875fb5027971893134cbf94bcf6`
-- `phase4-results/composed/long/postfix-parity-summary.md`
-  sha256 `935641454aa04dc20fbc5b7069f61cba8f4aa7afd3444c8501b594ce27b8fc38`
+- `composed/short/postfix-parity-crosshost.json`
+  `0de9f77b55d6b8820d0203f716332194caee1e13d3ebe58604cb83fcd1c2dcda`
+- `composed/short/postfix-parity-summary.md`
+  `66c52e59ac074e340f24984c995b3f4dcaa035c462eb52195961a7dde0c5f370`
+- `composed/long/postfix-parity-crosshost.json`
+  `defacc47df87482cace58397dcceca5db9f5a35905530cf32b0b3601f7d45d2f`
+- `composed/long/postfix-parity-summary.md`
+  `afdc9a8f99b3fe021f835cffd05ae6d69bfcc11ce9d208d73444eff063183972`
 
 ## Summary tables
 
@@ -52,8 +50,8 @@ Workload `short` (mac vs a37):
 | mac | 5 | 0.976531 | STABLE | PASS |
 | a37 | MISSING | MISSING | MISSING | MISSING |
 
-Cross-host ratio for `short`: **n/a** — "undefined: host file missing
-(a37) (--allow-missing); ratio is not a claim (protocol §6.4)".
+Cross-host ratio for `short`: **n/a** — "undefined: a median is absent
+(host file missing or no valid rounds); not a claim (protocol §6.4)".
 
 Workload `long` (mac vs a37):
 
@@ -62,31 +60,40 @@ Workload `long` (mac vs a37):
 | mac | 5 | 0.97829 | STABLE | PASS |
 | a37 | MISSING | MISSING | MISSING | MISSING |
 
-Cross-host ratio for `long`: **n/a** — same judgement text as above.
+Cross-host ratio for `long`: **n/a** — same judgement wording as above.
 
 ## How MISSING cells are marked
 
 - In the summary tables, an absent host's rows are literal `MISSING`
-  markers in every column (host, n_rounds, median speedup, per-round
-  speedups, stability, verdict) — nothing is silently blank.
-- The report header prints
-  `hosts: mac=present, a37=MISSING (--allow-missing)` and the JSON emits
+  markers in every column — nothing is silently blank.
+- The report header prints the `- inputs:` block with each host's path and
+  sha256, or `a37: MISSING (<reason>; --allow-missing)` for the absent
+  cell, plus `- hosts shown as MISSING: a37`.
+- JSON carries `"present": false` with a reason for the absent cell and
   `"missing_hosts": ["a37"]`.
 - Cross-host ratio cells get `"mac_over_a37": null` in JSON and the
-  judgement line records the refusal reason; decision-grade inputs are
-  reported as `mac=True, a37=False`.
+  judgement line records the refusal reason; the closing note reports
+  `decision_grade: mac=True, a37=None` (per-cell mode carries the input
+  docs' own `decision_grade`).
 - Exit code stays 0 only because `--allow-missing` was passed; without it
-  the tool refuses (exit 2) when a host file is absent.
+  the tool refuses (exit 2) before writing anything.
 
-## Note on edits (transparency)
+## Note on the summary-shape fix (this update)
 
-- `compose_parity.py` as committed does not parse: line 347 was
-  `as_ratio=ratio,` inside a dict literal (missing the key), a
-  `SyntaxError`. To run anything, a fixed copy was executed at
-  `/tmp/composefix/compose_parity.py` with `"as_ratio": ratio,`; the
-  original file was **not** modified. The two-char fix changes no
-  behaviour other than letting the module import.
-- No `--cell host:workload:path` mode exists in this version of the
-  tool; composition used the supported `--mac FILE` (per-workload file)
-  form instead. Each Mac file already contains exactly one workload cell
-  (`short` / `long`), so coverage is equivalent.
+An intermediate rewrite had dropped, in the per-cell markdown only: the
+`## Workload: <wl>` heading, the table header/separator row, the
+`- generated_utc:` line, the `- inputs:` provenance block, the
+`- cross-host policy:` bullet and the decision_grade closing note. All were
+restored in `compose_parity.py` (`_compose_workload`), asserted by six new
+cell-mode tests (`test_cell_mode_md_*`), and the artifacts above were
+regenerated. JSON semantics unchanged.
+
+## Earlier legacy-mode run (superseded artifacts)
+
+The very first run used the legacy pair form with the pre-`--cell` tool
+(`--mac phase4-results/mac/results/short/postfix-parity-mac.json
+--allow-missing`), twice, byte-identical, outputs previously at
+`composed/{short,long}/postfix-parity-*`; those artifacts were replaced by
+the per-cell regeneration above. The tool also required a two-character
+syntax fix at the time (line 347 `as_ratio=ratio,` dict-literal typo,
+fixed via a copy — the original was not modified then).

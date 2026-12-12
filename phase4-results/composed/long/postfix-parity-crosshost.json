@@ -1,366 +1,50 @@
 {
   "allow_missing": true,
-  "cross_host": {
-    "decision_grade": {
-      "a37": null,
-      "mac": true
+  "cells": {
+    "a37": {
+      "present": false,
+      "reason": "host file missing (--allow-missing)"
     },
+    "mac": {
+      "claim_eligible": true,
+      "decision_grade": true,
+      "derived": {
+        "per_round_iqr": [
+          0.9718235072222295,
+          0.978290199633563
+        ],
+        "per_round_median": 0.9723262190615031,
+        "speedup_median_via_run_repeats": 0.978290199633563,
+        "stability_check": "STABLE"
+      },
+      "median_speedup": 0.978290199633563,
+      "parity_verdict": "PASS",
+      "per_round_speedups": [
+        0.957960039532846,
+        0.9723262190615031,
+        0.978290199633563,
+        0.9810183858297228,
+        0.9718235072222295
+      ],
+      "present": true,
+      "rounds_requested": 5,
+      "rounds_valid": 5,
+      "stability_status": "STABLE",
+      "status": "COMPLETE"
+    }
+  },
+  "cross_host": {
+    "judgement": "undefined: a median is absent (host file missing or no valid rounds); not a claim (protocol \u00a76.4)",
+    "mac_over_a37": null,
     "policy": {
       "imported_from": "run_repeats.cross_host_ratio",
       "is_claim": false,
-      "message": "cross-host ratios are out of scope (protocol \u00a76.4): refusing to divide host None by host None; speedup is within one (host, workload) cell only",
-      "protocol_ref": "plans/phase4-repeat-protocol.md \u00a76.4"
-    },
-    "ratio_refused": true,
-    "ratios": {
-      "long": {
-        "a37_median": null,
-        "judgement": "undefined: a median is absent (host file missing or no valid rounds); not a claim (protocol \u00a76.4)",
-        "mac_median": 0.978290199633563,
-        "mac_over_a37": null
-      }
-    }
-  },
-  "generated_utc": "2026-12-12T12:03:36Z",
-  "hosts": {
-    "a37": null,
-    "mac": {
-      "artifacts": [
-        {
-          "bytes": 4523,
-          "file": "results/postfix-timing-mac-long-r01.json",
-          "generated_utc": "2026-12-12T12:03:05Z",
-          "host_alias": "mac",
-          "role": "r01",
-          "sha256": "4089f544e8b7e5cc6dd22607b7c8994afa3d5e474e3a27fee31919f610012847",
-          "workload": "long"
-        },
-        {
-          "bytes": 4520,
-          "file": "results/postfix-timing-mac-long-r02.json",
-          "generated_utc": "2026-12-12T12:03:05Z",
-          "host_alias": "mac",
-          "role": "r02",
-          "sha256": "45da3ecec2f9a0cd53180c25e3be18aa0ecf6c0b1822731f8c5c4d7f4fc396f8",
-          "workload": "long"
-        },
-        {
-          "bytes": 4526,
-          "file": "results/postfix-timing-mac-long-r03.json",
-          "generated_utc": "2026-12-12T12:03:05Z",
-          "host_alias": "mac",
-          "role": "r03",
-          "sha256": "9e41900d187edcda9501c7e5443f634f2dea3d5aa45ec3300b906edcff9826b5",
-          "workload": "long"
-        },
-        {
-          "bytes": 4519,
-          "file": "results/postfix-timing-mac-long-r04.json",
-          "generated_utc": "2026-12-12T12:03:05Z",
-          "host_alias": "mac",
-          "role": "r04",
-          "sha256": "71a4558ce9cf7dc1868239b1be5550d74ed9cdbcb05e0337fa9b4eb9287cad01",
-          "workload": "long"
-        },
-        {
-          "bytes": 4525,
-          "file": "results/postfix-timing-mac-long-r05.json",
-          "generated_utc": "2026-12-12T12:03:05Z",
-          "host_alias": "mac",
-          "role": "r05",
-          "sha256": "dcfe8fb450261465e0e7c3cfcfc22547648e798bd4a234f30791b735db500877",
-          "workload": "long"
-        }
-      ],
-      "claims": [
-        {
-          "assertable": false,
-          "id": "codec_speedup",
-          "text": "descriptive only; median of round means with IQR; not a variance claim"
-        },
-        {
-          "assertable": false,
-          "id": "semantic_1_3x",
-          "text": "withdrawn under E3=B (D-007); no Rust semantic backend in frozen source"
-        }
-      ],
-      "decision_grade": true,
-      "decision_grade_basis": "mac: stable host, per rebuild-readiness-checklist \u00a75",
-      "environment": {
-        "accuracy_tolerance": 0.25,
-        "fresh_instance": null,
-        "instance_nonce": null,
-        "locale": "inherited",
-        "os": "macOS-26.5-arm64-arm-64bit",
-        "proxy_vars_unset": true,
-        "python": "3.12.13",
-        "source_rev": "ba45d23",
-        "use_rust_env": null,
-        "wheel_sha256": {
-          "memdio": "5d08acd3537d267e655ce1975485ff1fe264dd20d18856058554c4c7300abfa6",
-          "memdio_rs": "884b3881a9e85c762e1993fed95cde03f100b99045e00e87944dc541cd411bdd"
-        }
-      },
-      "gate_frozen": {
-        "all_match_provenance": true,
-        "artifacts": [
-          {
-            "bytes": 2491,
-            "exit_code": 1,
-            "file": "docs/releases/phase0/postfix-gate-mac-short.json",
-            "gate_passed": false,
-            "sha256": "bae307fe3434030b7f306762c8092d42c1697e3b8e3d6634a5bfebb629c9b7ba"
-          },
-          {
-            "bytes": 2491,
-            "exit_code": 1,
-            "file": "docs/releases/phase0/postfix-gate-mac-long.json",
-            "gate_passed": false,
-            "sha256": "616a8f9d8b86343ad36b2f067d0d1a353a08a703f47e6aade5e85c9c98fdc448"
-          },
-          {
-            "bytes": 2497,
-            "exit_code": 1,
-            "file": "docs/releases/phase0/postfix-gate-a37-short.json",
-            "gate_passed": false,
-            "sha256": "bf7375d31ac459b057c8d94ecf1c0087c2a8723c09012c0e70a631d86714c826"
-          },
-          {
-            "bytes": 2501,
-            "exit_code": 1,
-            "file": "docs/releases/phase0/postfix-gate-a37-long.json",
-            "gate_passed": false,
-            "sha256": "c7826e2f8f5c86d723c73d89aaf19a929939526bef8215904ea814d75c1acb54"
-          }
-        ],
-        "untouched_after_session": true
-      },
-      "gate_reference": {
-        "label": "descriptive_single_run",
-        "note": "Frozen E6 values, copied verbatim. Not a claim. Not pooled with repeats.",
-        "values": {
-          "long": {
-            "codec_speedup": 0.957960039532846,
-            "python_codec_mean_ms": 3.0578952612631833,
-            "python_semantic_mean_ms": 14.938333246391267,
-            "rust_codec_mean_ms": 3.1920906249433756,
-            "semantic_rust_available": false
-          }
-        }
-      },
-      "generated_utc": "2026-12-12T12:03:36Z",
-      "harness": {
-        "run_bench_md5": "bd648092b2ddb460c0c6d392df47c6e6",
-        "run_bench_md5_measured": "bd648092b2ddb460c0c6d392df47c6e6",
-        "run_bench_sha256": "4d1573b1557cffc49689f04b996996507476c74ed5d21e5587e487f110c29913",
-        "script": "memdio-rs/bench/run_repeats.py",
-        "script_commit": "ba45d23",
-        "script_sha256": "771cd858bfc664bb98e4582da323f9f9089b865c0918051bce325f7753d1a97b"
-      },
-      "host": "macOS-26.5-arm64-arm-64bit",
-      "host_alias": "mac",
-      "host_platform": "macOS-26.5-arm64-arm-64bit",
-      "limitations": [
-        "no per-op sample arrays in the gate schema (n_ops inherited from the gate)",
-        "median of round means, not of pooled samples",
-        "a37 timings are non-decision-grade by default",
-        "locale inherited from the host baseline; the harness adds no workaround",
-        "within-round codec alternation is planned, not executed: the frozen run_bench.py has no order control (fixed python-then-rust); order.realised is null and order.not_controlled is true in every round (\u00a74.2 deviation)"
-      ],
-      "schema": "postfix-parity-v1",
-      "scope": {
-        "e3_contract": "B",
-        "scope_decision_ref": "decisions.md \u00a7D-007 (USER-RATIFIED 2026-12-11)",
-        "semantic_claim_status": "WITHDRAWN_SCOPE_B"
-      },
-      "status": "COMPLETE",
-      "workloads": {
-        "long": {
-          "accuracy": {
-            "known_divergences": [],
-            "python": {
-              "decode_errors_total": 0,
-              "status": "PASS",
-              "wrong_fraction_max": 0.0
-            },
-            "rule": "wrong_fraction <= tolerance + 1e-9, every valid round, every available codec backend",
-            "rust": {
-              "decode_errors_total": 0,
-              "status": "PASS",
-              "wrong_fraction_max": 0.0
-            },
-            "tolerance": 0.25,
-            "worst_round": 1,
-            "wrong_fraction_max": 0.0
-          },
-          "claim_eligible": true,
-          "codec": {
-            "python": {
-              "descriptive_only": true,
-              "iqr": [
-                3.0889019274763996,
-                3.1533438012411352
-              ],
-              "iqr_clipped_ms": [
-                3.0578952612631833,
-                3.1696750512855947
-              ],
-              "max_ms": 3.1696750512855947,
-              "mean_ms": 3.120614291758102,
-              "mean_ms_role": "secondary",
-              "median_ms": 3.1332554175241967,
-              "min_ms": 3.0578952612631833,
-              "n": 5,
-              "quantile_method": "linear_type7",
-              "role": "secondary",
-              "statistic": "median_of_round_mean_ms",
-              "total_ops": 20
-            },
-            "rust": {
-              "available": true,
-              "descriptive_only": true,
-              "iqr": [
-                3.1920906249433756,
-                3.2143574950168845
-              ],
-              "iqr_clipped_ms": [
-                3.1768164499953855,
-                3.2477578001271477
-              ],
-              "max_ms": 3.2615747897943947,
-              "mean_ms": 3.209525329992175,
-              "mean_ms_role": "secondary",
-              "median_ms": 3.2027872902108356,
-              "min_ms": 3.1768164499953855,
-              "n": 5,
-              "quantile_method": "linear_type7",
-              "role": "secondary",
-              "statistic": "median_of_round_mean_ms",
-              "total_ops": 20
-            },
-            "speedup_median": 0.978290199633563,
-            "speedup_median_of_rounds": 0.9723262190615031,
-            "speedup_per_round": [
-              0.957960039532846,
-              0.9723262190615031,
-              0.978290199633563,
-              0.9810183858297228,
-              0.9718235072222295
-            ],
-            "stability": {
-              "rel_diff": 0.006096330694403211,
-              "status": "STABLE",
-              "threshold": 0.1
-            }
-          },
-          "gate_artifact": "docs/releases/phase0/postfix-gate-mac-long.json",
-          "gate_run_ref": "616a8f9d8b86343ad36b2f067d0d1a353a08a703f47e6aade5e85c9c98fdc448",
-          "round_files": [
-            "postfix-timing-mac-long-r01.json",
-            "postfix-timing-mac-long-r02.json",
-            "postfix-timing-mac-long-r03.json",
-            "postfix-timing-mac-long-r04.json",
-            "postfix-timing-mac-long-r05.json"
-          ],
-          "rounds_invalid": [],
-          "rounds_requested": 5,
-          "rounds_valid": 5,
-          "seed": 1634373533,
-          "seed_source": "sha256(gate_artifact)[:8]",
-          "semantic": {
-            "python": {
-              "available": true,
-              "descriptive_only": true,
-              "iqr": [
-                14.938333246391267,
-                15.300604245567229
-              ],
-              "iqr_clipped_ms": [
-                14.684645990200806,
-                15.844010744331172
-              ],
-              "max_ms": 16.210968991799746,
-              "mean_ms": 15.222214644018095,
-              "mean_ms_role": "secondary",
-              "median_ms": 14.976520746131428,
-              "min_ms": 14.684645990200806,
-              "n": 5,
-              "n_memories": 200,
-              "proxy": false,
-              "quantile_method": "linear_type7",
-              "role": "secondary",
-              "statistic": "median_of_round_mean_ms",
-              "top_k": 5,
-              "total_ops": 20
-            },
-            "rust": {
-              "measured": false,
-              "proxy": false,
-              "reason": "no Rust semantic backend in frozen source (62096dd)"
-            },
-            "status": "NOT_MEASURED_SCOPE_B"
-          },
-          "speedup": {
-            "median": 0.978290199633563,
-            "median_of_rounds": 0.9723262190615031,
-            "per_round": [
-              0.957960039532846,
-              0.9723262190615031,
-              0.978290199633563,
-              0.9810183858297228,
-              0.9718235072222295
-            ]
-          },
-          "stability": {
-            "rel_diff": 0.006096330694403211,
-            "status": "STABLE",
-            "threshold": 0.1
-          }
-        }
-      }
+      "refusal": "cross-host ratios are out of scope (protocol \u00a76.4): refusing to divide host None by host None; speedup is within one (host, workload) cell only"
     }
   },
   "missing_hosts": [
     "a37"
   ],
   "schema": "postfix-parity-crosshost-v1",
-  "source_schema": "postfix-parity-v1",
-  "sources": {
-    "a37": {
-      "missing_reason": "flag absent",
-      "path": null,
-      "sha256": null
-    },
-    "mac": {
-      "missing_reason": null,
-      "path": "/Users/azhar/Documents/E-Drive/Projects/memdio/phase4-results/mac/results/long/postfix-parity-mac.json",
-      "sha256": "110db8754f69b4e5110ea783d80755f1a0c02dff33aaaa09cff39688bd9cdf66"
-    }
-  },
-  "workloads": {
-    "long": {
-      "a37": {
-        "present": false,
-        "reason": "host file missing (--allow-missing)"
-      },
-      "mac": {
-        "claim_eligible": true,
-        "decision_grade": true,
-        "median_speedup": 0.978290199633563,
-        "parity_verdict": "PASS",
-        "per_round_speedups": [
-          0.957960039532846,
-          0.9723262190615031,
-          0.978290199633563,
-          0.9810183858297228,
-          0.9718235072222295
-        ],
-        "present": true,
-        "rounds_requested": 5,
-        "rounds_valid": 5,
-        "stability_status": "STABLE",
-        "status": "COMPLETE"
-      }
-    }
-  }
+  "workload": "long"
 }

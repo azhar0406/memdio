@@ -212,12 +212,24 @@ def workload_cell_json(rr, doc: dict | None, wl: str) -> dict:
     }
 
 
-def _compose_workload(rr, docs, wl, out_dir: Path, allow_missing: bool) -> int:
+def _display_path(path) -> str:
+    """Path as printed in the report: repo-relative when the file lives
+    inside the current working directory (the repo root), else as given."""
+    p = Path(path)
+    try:
+        return str(p.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(p)
+
+
+def _compose_workload(rr, docs, wl, out_dir: Path, allow_missing: bool,
+                      inputs=None) -> int:
     """Compose ONE workload table from per-host docs into ``out_dir``.
 
     Every host without a doc (or without this workload cell) renders as a
     full MISSING row; with ``allow_missing=False`` such a host is a refusal
-    (exit 2) before anything is written.
+    (exit 2) before anything is written. ``inputs`` optionally carries
+    ``{host: {"path", "sha256"}}`` provenance for the header.
     """
     absent = [h for h in HOSTS if docs.get(h) is None]
     if absent and not allow_missing:
@@ -228,33 +240,61 @@ def _compose_workload(rr, docs, wl, out_dir: Path, allow_missing: bool) -> int:
         )
         return EXIT_MISSING
 
+    # generated_utc: the newest input summary's own timestamp, or omitted
+    gens = [d.get("generated_utc") for d in docs.values()
+            if isinstance(d, dict) and isinstance(d.get("generated_utc"), str)]
     md = ["# Cross-host parity summary", ""]
     md.append(f"- schema: {MERGED_SCHEMA}")
-    md.append(f"- source schema: {rr.SCHEMA_PARITY} (per-host summary from run_repeats.py)")
+    if gens:
+        md.append(f"- generated_utc: {max(gens)}")
+    else:
+        md.append("- generated_utc: omitted (no input summary carries a "
+                  "generated_utc timestamp)")
     md.append(f"- allow_missing: {str(allow_missing).lower()}")
+    if inputs:
+        md.append("- inputs:")
+        for h in HOSTS:
+            info = inputs.get(h) or {}
+            if info.get("sha256"):
+                md.append(f"  - {h}: {_display_path(info['path'])} "
+                          f"sha256={info['sha256']}")
+            elif info.get("reason") == "flag absent":
+                md.append(f"  - {h}: {MISSING} (flag absent; --allow-missing)")
+            elif info:
+                md.append(f"  - {h}: {MISSING} ({info.get('reason')}; "
+                          "--allow-missing)")
     if absent:
         md.append(f"- hosts shown as {MISSING}: {', '.join(absent)}")
     md.append("")
-
+    md.append("## Workload: " + wl)
+    md.append("")
+    md.append("| host | n_rounds | median speedup | per-round speedups | stability | parity verdict |")
+    md.append("|---|---:|---:|---:|---|---|")
     for h in HOSTS:
         md.append(md_cell_row(rr, h, docs.get(h), wl))
-    md.append("")
 
     cells_json = {h: workload_cell_json(rr, docs.get(h), wl) for h in HOSTS}
     med_mac = cells_json["mac"].get("median_speedup")
     med_a37 = cells_json["a37"].get("median_speedup")
     ratio, reason = cross_host_median_ratio(rr, med_mac, med_a37)
     judgement = ratio_judgement(rr, ratio, reason, True, False)
+    md.append("")
     md.append("## Cross-host (mac vs a37)")
+    md.append("")
+    md.append("- cross-host policy: run_repeats.cross_host_ratio — refused: "
+              f"{refusal_message(rr)}")
     md.append("")
     md.append("| workload | mac median | a37 median | ratio (mac/a37) | judgement |")
     md.append("|---|---:|---:|---:|---|")
     md.append(f"| {wl} | {rr._fmt(med_mac)} | {rr._fmt(med_a37)} "
               f"| {rr._fmt(ratio)} | {judgement} |")
     md.append("")
-    md.append(f"- The ratio above is a descriptive statistic over copied median "
-              f"speedups; it is never a claim and never enters a verdict "
-              f"(protocol §6.4). refusal: {refusal_message(rr)}")
+    dg_note = ", ".join(
+        f"{h}={bool((docs.get(h) or {}).get('decision_grade'))}" for h in HOSTS)
+    md.append("- The ratio above is a descriptive statistic over copied median "
+              "speedups; it is never a claim and never enters a verdict "
+              "(protocol §6.4, `plans/phase4-bench-parity.md` §4 clause 2). "
+              f"decision_grade: {dg_note}.")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / OUT_MD).write_text("\n".join(md) + "\n", encoding="utf-8")
@@ -349,10 +389,18 @@ def main(argv=None) -> int:
             print("compose_parity: --cell is mutually exclusive with "
                   "--mac/--a37", file=sys.stderr)
             return EXIT_MISSING
-        # load each referenced per-cell file once
+        # load each referenced per-cell file once; record provenance for the
+        # per-workload 'inputs:' block (path + sha256, or the MISSING reason)
         cell_docs = {}
+        inputs_info = {}
         for host, wl, path in cells:
             doc, why = read_summary(rr, path)
+            if doc is None:
+                inputs_info[(host, wl)] = {"path": str(path),
+                                           "sha256": None, "reason": why}
+            else:
+                inputs_info[(host, wl)] = {
+                    "path": str(path), "sha256": sha256_of_file(path)}
             if doc is None and not args.allow_missing:
                 print(
                     f"compose_parity: refusing to run (exit {EXIT_MISSING}): "
@@ -368,9 +416,16 @@ def main(argv=None) -> int:
         workloads = sorted({wl for _h, wl, _p in cells})
         for wl in workloads:
             wl_docs = {h: cell_docs.get((h, wl)) for h in HOSTS}
+            wl_inputs = {}
+            for h in HOSTS:
+                info = inputs_info.get((h, wl))
+                if info is None:
+                    wl_inputs[h] = {"reason": "flag absent"}
+                else:
+                    wl_inputs[h] = info
             rc = _compose_workload(
                 rr, wl_docs, wl, Path(args.out_dir) / "results" / wl,
-                args.allow_missing)
+                args.allow_missing, inputs=wl_inputs)
             if rc != EXIT_OK:
                 return rc
         return EXIT_OK

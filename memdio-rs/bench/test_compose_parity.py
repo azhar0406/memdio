@@ -478,8 +478,9 @@ def four_cells(tmp_path, missing=()):
                 continue
             path = write_json(
                 tmp_path, f"{host}-{wl}.json",
-                doc(host, {wl: cell_block(5, 0.95, per=[0.91, 0.93, 0.95,
-                                                          0.97, 0.99])}))
+                doc(host, {wl: cell_block(5, 0.95,
+                                          per=[0.91, 0.93, 0.95, 0.97, 0.99])},
+                    dg=(host == "mac")))
             cells.append((host, wl, path))
     return cells
 
@@ -564,3 +565,95 @@ def test_cell_mode_calls_every_run_repeats_helper(tmp_path, monkeypatch):
     assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
     for name in ("median", "iqr_bounds", "stability", "speedup_median"):
         assert name in calls, f"helper {name} was never invoked"
+
+
+def test_cell_mode_md_has_workload_heading_and_table_header(tmp_path):
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    md = (tmp_path / "out" / "results" / "short" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    assert "## Workload: short" in md
+    header = ("| host | n_rounds | median speedup | per-round speedups "
+              "| stability | parity verdict |")
+    assert header in md
+    assert "|---|---:|---:|---:|---|---|" in md
+
+
+def test_cell_mode_md_generated_utc_from_inputs(tmp_path):
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    md = (tmp_path / "out" / "results" / "short" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    # the per-cell summary's own generated_utc is carried into the header
+    assert "- generated_utc: 2026-12-12T00:00:00Z" in md
+
+
+def test_cell_mode_md_inputs_block_with_sha256(tmp_path):
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    md = (tmp_path / "out" / "results" / "short" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    assert "- inputs:" in md
+    for host, wl, path in cells:
+        if wl != "short":
+            continue
+        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        assert f"- {host}: {path} sha256={digest}" in md
+
+
+def test_cell_mode_md_inputs_block_missing_marker(tmp_path):
+    cells = four_cells(tmp_path, missing={("a37", "long")})
+    assert run_cell_cli(tmp_path, cells, allow=True) == cp.EXIT_OK
+    md = (tmp_path / "out" / "results" / "long" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    assert "- inputs:" in md
+    assert "a37: MISSING" in md and "--allow-missing" in md
+    for host, wl, path in cells:
+        if wl != "long":
+            continue
+        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        assert f"- {host}: {path} sha256={digest}" in md
+
+
+def test_cell_mode_md_cross_host_policy_bullet(tmp_path):
+    cells = four_cells(tmp_path, missing={("a37", "long")})
+    assert run_cell_cli(tmp_path, cells, allow=True) == cp.EXIT_OK
+    md = (tmp_path / "out" / "results" / "long" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    assert "- cross-host policy: run_repeats.cross_host_ratio — refused:" in md
+    assert "protocol §6.4" in md
+
+
+def test_cell_mode_md_closing_decision_grade_note(tmp_path):
+    cells = four_cells(tmp_path)
+    assert run_cell_cli(tmp_path, cells) == cp.EXIT_OK
+    md = (tmp_path / "out" / "results" / "short" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    assert "decision_grade: mac=True, a37=False" in md
+
+
+def test_cell_mode_inputs_block_paths_relative_and_absent_flag(
+        tmp_path, monkeypatch):
+    """The inputs block must print repo-relative paths (cwd-relative here,
+    never absolute /Users/ or /tmp/ paths) and 'flag absent' for an absent
+    cell."""
+    workdir = tmp_path / "cwd"
+    workdir.mkdir()
+    cells = four_cells(tmp_path, missing={("a37", "long")})
+    import shutil
+    inside = []
+    for host, wl, path in cells:
+        dst = workdir / f"{host}-{wl}.json"
+        shutil.copy(path, dst)
+        inside.append((host, wl, dst))
+    monkeypatch.chdir(workdir)
+    assert run_cell_cli(tmp_path, inside, allow=True) == cp.EXIT_OK
+    long_md = (tmp_path / "out" / "results" / "long" / cp.OUT_MD).read_text(
+        encoding="utf-8")
+    assert "/Users/" not in long_md and "/tmp/" not in long_md
+    assert "/private/" not in long_md
+    assert "- a37: MISSING (flag absent; --allow-missing)" in long_md
+    # every supplied input path is rendered relative (no leading '/')
+    for ln in long_md.splitlines():
+        if ln.startswith("  - ") and "sha256=" in ln:
+            assert not ln.lstrip(" -").startswith("/"), ln

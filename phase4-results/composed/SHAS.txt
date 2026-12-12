@@ -1,7 +1,4 @@
-# sha256 (hex) of artifacts & inputs
-0686a61d84dc17b6fae7fec64ed920a35eeaf7c21dba3817081aa94f34ce21f2  phase4-results/composed/run1/postfix-parity-summary.md
-12e285552ee70bf75db024af6efdf404f8cb298b1d4861401c516ad1d8b1864b  phase4-results/composed/run1/postfix-parity-crosshost.json
-0686a61d84dc17b6fae7fec64ed920a35eeaf7c21dba3817081aa94f34ce21f2  phase4-results/composed/run2/postfix-parity-summary.md
-12e285552ee70bf75db024af6efdf404f8cb298b1d4861401c516ad1d8b1864b  phase4-results/composed/run2/postfix-parity-crosshost.json
-3cdbbfa5725666982cdfb4a05e926af7d4dfb3c7979281f70391f60e3cc4e757  phase4-results/mac/results/short/postfix-parity-mac.json
-110db8754f69b4e5110ea783d80755f1a0c02dff33aaaa09cff39688bd9cdf66  phase4-results/mac/results/long/postfix-parity-mac.json
+0de9f77b55d6b8820d0203f716332194caee1e13d3ebe58604cb83fcd1c2dcda  short/postfix-parity-crosshost.json
+66c52e59ac074e340f24984c995b3f4dcaa035c462eb52195961a7dde0c5f370  short/postfix-parity-summary.md
+defacc47df87482cace58397dcceca5db9f5a35905530cf32b0b3601f7d45d2f  long/postfix-parity-crosshost.json
+afdc9a8f99b3fe021f835cffd05ae6d69bfcc11ce9d208d73444eff063183972  long/postfix-parity-summary.md
