@@ -83,12 +83,39 @@ STAGED=0   # becomes 1 after the first remote write; gates remote cleanup
 PIN=""          # full commit SHA, resolved locally in real mode
 SRC_LABEL=""    # human-readable rev label for logs
 HARNESS_MD5="bd648092b2ddb460c0c6d392df47c6e6"
+readonly WHEEL_SHA256="1b9f8aba6a356b9d1f405ba7231ad4988200852c7f247d17a7edeecf38543fe3"
+readonly PURE_WHEEL_SHA256="48e58543ccf3ed0e60dc128ac70e7c2fbad0756069034d1d8f15d8fd1de83df5"
 
 MAC_SCP="${HELPER_DIR}/mac_scp.py"
 
 log()  { printf '[mac_repeat_runner] %s\n' "$*" >&2; }
 die()  { printf '[mac_repeat_runner] ERROR: %s\n' "$*" >&2; exit 1; }
 usage() { sed -n '2,66p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0; }
+
+validate_repo_url() {
+    case "$REPO_URL" in
+        https://github.com/*) ;;
+        *) die "invalid REPO_URL: must match https://github.com/<owner>/<repo>.git" ;;
+    esac
+    case "$REPO_URL" in
+        *\'*) die "invalid REPO_URL: contains single quote" ;;
+        *\"*) die "invalid REPO_URL: contains double quote" ;;
+        *\`*) die "invalid REPO_URL: contains backtick" ;;
+        *\$*) die "invalid REPO_URL: contains dollar sign" ;;
+        *\\*) die "invalid REPO_URL: contains backslash" ;;
+        *\;*) die "invalid REPO_URL: contains semicolon" ;;
+        *[[:space:]]*) die "invalid REPO_URL: contains whitespace" ;;
+        *@*) die "invalid REPO_URL: contains @ (embedded credentials are forbidden)" ;;
+        *) ;;
+    esac
+    case "$REPO_URL" in
+        https://github.com/[A-Za-z0-9._-]*/[A-Za-z0-9._-]*.git) ;;
+        *) die "invalid REPO_URL: must match https://github.com/<owner>/<repo>.git" ;;
+    esac
+    local re='^https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.git$'
+    [[ "$REPO_URL" =~ $re ]] \
+        || die "invalid REPO_URL: must match https://github.com/<owner>/<repo>.git"
+}
 
 # Print (dry-run) or execute a local command.
 run() {
@@ -139,18 +166,23 @@ push() {
 }
 
 cleanup() {
-    local rc=$?
+    local rc=$? out=""
     # Remote scratch (best effort; never mask the original failure). Only if this invocation
     # actually wrote to the host: an unauthorized/failed-at-gate run must not touch the host.
     if [ "$DRY_RUN" -eq 0 ] && [ "$STAGED" -eq 1 ]; then
-        ssh -o BatchMode=yes -o ConnectTimeout=15 "$HOST" 'bash -s' >&2 <<'EOS' || true
+        out=$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$HOST" 'bash -s' 2>&1 <<'EOS' || true
 set -u
 rm -rf /tmp/p4r-inbox /tmp/p4r-work /tmp/p4r-venv /tmp/p4r-logs /tmp/p4r-bundle.tar.gz
 for d in /tmp/p4r-inbox /tmp/p4r-work /tmp/p4r-venv /tmp/p4r-logs /tmp/p4r-bundle.tar.gz; do
   [ -e "$d" ] && echo "CLEANUP_FAIL: $d" || echo "removed: $d"
 done
-pgrep -fl 'run_bench|run_repeats' || echo "ok: no repeat process"
+pgrep -fl 'run_bench|run_repeats' && echo "CLEANUP_FAIL: repeat process still running" || echo "ok: no repeat process"
 EOS
+)
+        printf '%s\n' "$out" >&2
+        if printf '%s\n' "$out" | grep -q 'CLEANUP_FAIL'; then
+            [ "$rc" -ne 0 ] || rc=1
+        fi
     fi
     rm -rf "$L_TMP"
     exit "$rc"
@@ -170,6 +202,8 @@ while [ $# -gt 0 ]; do
         *)           die "unknown argument: $1 (use --help)" ;;
     esac
 done
+
+validate_repo_url
 
 case "$WORKLOAD" in both|short|long) ;; *) die "--workload must be both|short|long" ;; esac
 case "$ROUNDS" in ''|*[!0-9]*) die "--rounds must be an integer" ;; esac
@@ -212,10 +246,32 @@ fi
 rrun "mkdir -p '$R_INBOX'"
 STAGED=1
 if [ -n "$WHEEL_DIR" ]; then
+    LOCAL_NATIVE=""
+    LOCAL_PURE=""
     for w in "$WHEEL_DIR"/*.whl; do
         [ -e "$w" ] || die "no wheels in PHASE4_WHEEL_DIR=$WHEEL_DIR"
-        push "$w" "$R_INBOX/$(basename "$w")"
+        h=$(shasum -a 256 "$w" | awk '{print $1}')
+        case "$(basename "$w")" in
+            *-macosx_11_0_arm64.whl)
+                [ -z "$LOCAL_NATIVE" ] || die "more than one macOS arm64 wheel in PHASE4_WHEEL_DIR=$WHEEL_DIR"
+                [ "$h" = "$WHEEL_SHA256" ] \
+                    || die "native wheel $(basename "$w") sha256 $h != pinned $WHEEL_SHA256"
+                LOCAL_NATIVE="$w"
+                ;;
+            *-py3-none-any.whl)
+                [ -z "$LOCAL_PURE" ] || die "more than one pure py3-none-any wheel in PHASE4_WHEEL_DIR=$WHEEL_DIR"
+                [ "$h" = "$PURE_WHEEL_SHA256" ] \
+                    || die "pure wheel $(basename "$w") sha256 $h != pinned $PURE_WHEEL_SHA256"
+                LOCAL_PURE="$w"
+                ;;
+            *) die "unexpected wheel in PHASE4_WHEEL_DIR: $(basename "$w") (only the pinned native + pure wheels are allowed)" ;;
+        esac
     done
+    [ -n "$LOCAL_NATIVE" ] || die "no macOS arm64 wheel (memdio_rs-*-macosx_11_0_arm64.whl) in PHASE4_WHEEL_DIR=$WHEEL_DIR"
+    [ -n "$LOCAL_PURE" ] || die "no pure py3-none-any wheel in PHASE4_WHEEL_DIR=$WHEEL_DIR"
+    log "wheel pins verified locally: native=$WHEEL_SHA256 pure=$PURE_WHEEL_SHA256"
+    push "$LOCAL_NATIVE" "$R_INBOX/$(basename "$LOCAL_NATIVE")"
+    push "$LOCAL_PURE" "$R_INBOX/$(basename "$LOCAL_PURE")"
 fi
 
 rscript <<EOS
@@ -257,9 +313,15 @@ PY='$R_VENV/bin/python'
 if [ -d '$R_INBOX' ] && ls '$R_INBOX'/*.whl >/dev/null 2>&1; then
   mkdir -p '$R_WORK/ext' '$R_WORK/wheels'
   cp '$R_INBOX'/*.whl '$R_WORK/wheels/'
-  shasum -a 256 '$R_WORK'/wheels/*.whl
   NATIVE=\$(ls '$R_WORK'/wheels/memdio_rs-*-macosx_11_0_arm64.whl 2>/dev/null | sed -n '1p')
+  PURE=\$(ls '$R_WORK'/wheels/*-py3-none-any.whl 2>/dev/null | sed -n '1p')
   [ -n "\$NATIVE" ] || { echo "FAIL: no cp312 macOS wheel"; exit 2; }
+  [ -n "\$PURE" ] || { echo "FAIL: no pure py3-none-any wheel"; exit 2; }
+  NATIVE_H=\$(shasum -a 256 "\$NATIVE" | awk '{print \$1}')
+  PURE_H=\$(shasum -a 256 "\$PURE" | awk '{print \$1}')
+  echo "wheel native sha256=\$NATIVE_H pure sha256=\$PURE_H"
+  [ "\$NATIVE_H" = '$WHEEL_SHA256' ] || { echo "FAIL: native wheel sha256 \$NATIVE_H != pinned $WHEEL_SHA256"; exit 2; }
+  [ "\$PURE_H" = '$PURE_WHEEL_SHA256' ] || { echo "FAIL: pure wheel sha256 \$PURE_H != pinned $PURE_WHEEL_SHA256"; exit 2; }
   "\$PY" -m zipfile -e "\$NATIVE" '$R_WORK/ext'
   ls '$R_WORK'/ext/memdio_rs_native/*.so >/dev/null || { echo "FAIL: native .so missing"; exit 2; }
 fi
