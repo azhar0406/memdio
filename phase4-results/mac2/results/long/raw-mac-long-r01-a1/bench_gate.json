@@ -1,0 +1,92 @@
+{
+  "generated_utc": "2026-12-12T16:36:19+00:00",
+  "host": "macOS-26.5-arm64-arm-64bit",
+  "python": "3.12.13",
+  "required_speedup": 1.3,
+  "backend": {
+    "active": "rust",
+    "python": "python-fallback",
+    "rust_active": true,
+    "rust_reason": null
+  },
+  "tolerance": {
+    "explicit": true,
+    "value": 0.25,
+    "reason": null
+  },
+  "codec": {
+    "python": {
+      "n_ops": 4,
+      "total_s": 0.012314631665067282,
+      "mean_ms": 3.0786579162668204,
+      "ops_per_sec": 324.8168608523417,
+      "p50": 3.199914374999935,
+      "p95": 3.8877729150408413,
+      "accuracy": 1.0,
+      "decode_errors": 0,
+      "samples": 4,
+      "wrong_fraction": 0.0
+    },
+    "rust": {
+      "n_ops": 4,
+      "total_s": 0.012714156660367735,
+      "mean_ms": 3.1785391650919337,
+      "ops_per_sec": 314.6099349608224,
+      "p50": 3.2504825002979487,
+      "p95": 4.042219999828376,
+      "available": true,
+      "accuracy": 1.0,
+      "decode_errors": 0,
+      "samples": 4,
+      "wrong_fraction": 0.0,
+      "codec": "MC3M (encode_to_signal/decode_from_signal)"
+    },
+    "standalone_rust_info": {
+      "n_ops": 2,
+      "total_s": 0.006429018335038563,
+      "mean_ms": 3.214509167519281,
+      "ops_per_sec": 311.0894845484997,
+      "p50": 2.5829489600437228,
+      "p95": 3.8460693749948405,
+      "available": true
+    },
+    "speedup": 0.9685763668033254
+  },
+  "semantic": {
+    "python": {
+      "n_ops": 4,
+      "total_s": 0.060557333985343575,
+      "mean_ms": 15.139333496335894,
+      "ops_per_sec": 66.05310598660274,
+      "p50": 15.159250004217029,
+      "p95": 15.274667006451637,
+      "available": true,
+      "proxy": false,
+      "n_memories": 200,
+      "top_k": 5
+    },
+    "rust": {
+      "available": false,
+      "proxy": false,
+      "reason": "no Rust semantic scan exposed yet (crate implements codec only; a cosine_scan_top_k entry would be measured here)"
+    },
+    "speedup": null
+  },
+  "gate": {
+    "passed": false,
+    "failures": [
+      "semantic: real Rust measurement missing (no Rust semantic scan exposed yet (crate implements codec only; a cosine_scan_top_k entry would be measured here))",
+      "semantic speedup >= 1.3x: data missing"
+    ],
+    "checks": {
+      "active_rust": true,
+      "tolerance_explicit": true,
+      "codec_measured": true,
+      "accuracy_python": true,
+      "accuracy_rust": true,
+      "semantic_python_measured": true,
+      "semantic_rust_measured": false,
+      "semantic_speedup": false
+    }
+  }
+}

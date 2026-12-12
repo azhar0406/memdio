@@ -1,0 +1,295 @@
+{
+  "schema": "postfix-parity-v1",
+  "generated_utc": "2026-12-12T16:44:54Z",
+  "host_alias": "a37",
+  "host_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+  "host": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+  "decision_grade": false,
+  "decision_grade_basis": "a37: functional/parity by default; decision-grade only under a user-authorized matched-condition session \u00a74.1",
+  "status": "COMPLETE",
+  "scope": {
+    "e3_contract": "B",
+    "scope_decision_ref": "decisions.md \u00a7D-007 (USER-RATIFIED 2026-12-11)",
+    "semantic_claim_status": "WITHDRAWN_SCOPE_B"
+  },
+  "harness": {
+    "script": "memdio-rs/bench/run_repeats.py",
+    "script_sha256": "771cd858bfc664bb98e4582da323f9f9089b865c0918051bce325f7753d1a97b",
+    "script_commit": "8c9b885",
+    "run_bench_md5": "bd648092b2ddb460c0c6d392df47c6e6",
+    "run_bench_md5_measured": "bd648092b2ddb460c0c6d392df47c6e6",
+    "run_bench_sha256": "4d1573b1557cffc49689f04b996996507476c74ed5d21e5587e487f110c29913"
+  },
+  "gate_frozen": {
+    "all_match_provenance": true,
+    "untouched_after_session": true,
+    "artifacts": [
+      {
+        "file": "docs/releases/phase0/postfix-gate-mac-short.json",
+        "bytes": 2491,
+        "sha256": "bae307fe3434030b7f306762c8092d42c1697e3b8e3d6634a5bfebb629c9b7ba",
+        "gate_passed": false,
+        "exit_code": 1
+      },
+      {
+        "file": "docs/releases/phase0/postfix-gate-mac-long.json",
+        "bytes": 2491,
+        "sha256": "616a8f9d8b86343ad36b2f067d0d1a353a08a703f47e6aade5e85c9c98fdc448",
+        "gate_passed": false,
+        "exit_code": 1
+      },
+      {
+        "file": "docs/releases/phase0/postfix-gate-a37-short.json",
+        "bytes": 2497,
+        "sha256": "bf7375d31ac459b057c8d94ecf1c0087c2a8723c09012c0e70a631d86714c826",
+        "gate_passed": false,
+        "exit_code": 1
+      },
+      {
+        "file": "docs/releases/phase0/postfix-gate-a37-long.json",
+        "bytes": 2501,
+        "sha256": "c7826e2f8f5c86d723c73d89aaf19a929939526bef8215904ea814d75c1acb54",
+        "gate_passed": false,
+        "exit_code": 1
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.11.2",
+    "os": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+    "accuracy_tolerance": 0.25,
+    "use_rust_env": null,
+    "proxy_vars_unset": true,
+    "wheel_sha256": {
+      "memdio_rs": "1becd96cc11da290286448a489f2774e388669696ab932bb74e7f886e67b18d2",
+      "memdio": "48e58543ccf3ed0e60dc128ac70e7c2fbad0756069034d1d8f15d8fd1de83df5"
+    },
+    "source_rev": "8c9b885",
+    "locale": "inherited",
+    "fresh_instance": null,
+    "instance_nonce": null
+  },
+  "workloads": {
+    "long": {
+      "rounds_requested": 5,
+      "rounds_valid": 5,
+      "rounds_invalid": [],
+      "seed": 3347213871,
+      "seed_source": "sha256(gate_artifact)[:8]",
+      "gate_run_ref": "c7826e2f8f5c86d723c73d89aaf19a929939526bef8215904ea814d75c1acb54",
+      "gate_artifact": "docs/releases/phase0/postfix-gate-a37-long.json",
+      "round_files": [
+        "postfix-timing-a37-long-r01.json",
+        "postfix-timing-a37-long-r02.json",
+        "postfix-timing-a37-long-r03.json",
+        "postfix-timing-a37-long-r04.json",
+        "postfix-timing-a37-long-r05.json"
+      ],
+      "codec": {
+        "python": {
+          "n": 5,
+          "total_ops": 20,
+          "median_ms": 12.326056698749996,
+          "iqr": [
+            12.025117212500012,
+            13.964503618750008
+          ],
+          "min_ms": 10.987424455000045,
+          "max_ms": 21.101049222500023,
+          "iqr_clipped_ms": [
+            10.987424455000045,
+            16.873583228125003
+          ],
+          "mean_ms": 14.080830241500019,
+          "statistic": "median_of_round_mean_ms",
+          "quantile_method": "linear_type7",
+          "role": "secondary",
+          "mean_ms_role": "secondary",
+          "descriptive_only": true
+        },
+        "rust": {
+          "n": 5,
+          "total_ops": 20,
+          "median_ms": 15.69627930500019,
+          "iqr": [
+            13.132975920000261,
+            15.947910890000115
+          ],
+          "min_ms": 9.335273279999965,
+          "max_ms": 20.54288234500007,
+          "iqr_clipped_ms": [
+            9.335273279999965,
+            20.170313344999897
+          ],
+          "mean_ms": 14.93106434800012,
+          "statistic": "median_of_round_mean_ms",
+          "quantile_method": "linear_type7",
+          "role": "secondary",
+          "mean_ms_role": "secondary",
+          "descriptive_only": true,
+          "available": true
+        },
+        "speedup_median": 0.7852852551383576,
+        "speedup_per_round": [
+          0.6797733338597847,
+          1.1769794118978472,
+          0.7540246051939111,
+          1.3443344637590704,
+          0.9385577780568831
+        ],
+        "speedup_median_of_rounds": 0.9385577780568831,
+        "stability": {
+          "status": "UNSTABLE",
+          "rel_diff": 0.19518069633374285,
+          "threshold": 0.1
+        }
+      },
+      "semantic": {
+        "python": {
+          "n": 5,
+          "total_ops": 20,
+          "median_ms": 67.7275089999938,
+          "iqr": [
+            56.7252912499967,
+            72.02286325001239
+          ],
+          "min_ms": 47.83677400000386,
+          "max_ms": 73.50930775000108,
+          "iqr_clipped_ms": [
+            47.83677400000386,
+            73.50930775000108
+          ],
+          "mean_ms": 63.56434905000157,
+          "statistic": "median_of_round_mean_ms",
+          "quantile_method": "linear_type7",
+          "role": "secondary",
+          "mean_ms_role": "secondary",
+          "descriptive_only": true,
+          "available": true,
+          "proxy": false,
+          "n_memories": 200,
+          "top_k": 5
+        },
+        "rust": {
+          "measured": false,
+          "proxy": false,
+          "reason": "no Rust semantic backend in frozen source (62096dd)"
+        },
+        "status": "NOT_MEASURED_SCOPE_B"
+      },
+      "accuracy": {
+        "tolerance": 0.25,
+        "rule": "wrong_fraction <= tolerance + 1e-9, every valid round, every available codec backend",
+        "python": {
+          "status": "PASS",
+          "wrong_fraction_max": 0.0,
+          "decode_errors_total": 0
+        },
+        "rust": {
+          "status": "PASS",
+          "wrong_fraction_max": 0.0,
+          "decode_errors_total": 0
+        },
+        "known_divergences": [],
+        "wrong_fraction_max": 0.0,
+        "worst_round": 1
+      },
+      "claim_eligible": true,
+      "speedup": {
+        "median": 0.7852852551383576,
+        "per_round": [
+          0.6797733338597847,
+          1.1769794118978472,
+          0.7540246051939111,
+          1.3443344637590704,
+          0.9385577780568831
+        ],
+        "median_of_rounds": 0.9385577780568831
+      },
+      "stability": {
+        "status": "UNSTABLE",
+        "rel_diff": 0.19518069633374285,
+        "threshold": 0.1
+      }
+    }
+  },
+  "gate_reference": {
+    "label": "descriptive_single_run",
+    "note": "Frozen E6 values, copied verbatim. Not a claim. Not pooled with repeats.",
+    "values": {
+      "long": {
+        "codec_speedup": 0.6797733338597847,
+        "python_codec_mean_ms": 13.964503618750008,
+        "rust_codec_mean_ms": 20.54288234500007,
+        "python_semantic_mean_ms": 56.7252912499967,
+        "semantic_rust_available": false
+      }
+    }
+  },
+  "claims": [
+    {
+      "id": "codec_speedup",
+      "text": "descriptive only; median of round means with IQR; not a variance claim",
+      "assertable": false
+    },
+    {
+      "id": "semantic_1_3x",
+      "text": "withdrawn under E3=B (D-007); no Rust semantic backend in frozen source",
+      "assertable": false
+    }
+  ],
+  "limitations": [
+    "no per-op sample arrays in the gate schema (n_ops inherited from the gate)",
+    "median of round means, not of pooled samples",
+    "a37 timings are non-decision-grade by default",
+    "locale inherited from the host baseline; the harness adds no workaround",
+    "within-round codec alternation is planned, not executed: the frozen run_bench.py has no order control (fixed python-then-rust); order.realised is null and order.not_controlled is true in every round (\u00a74.2 deviation)"
+  ],
+  "artifacts": [
+    {
+      "file": "results/long/postfix-timing-a37-long-r01.json",
+      "bytes": 4561,
+      "sha256": "a3ebf22133a42d84847d8d4dbc7899a68dd6864b143495d71e23e7d0b39c2a3f",
+      "host_alias": "a37",
+      "workload": "long",
+      "role": "r01",
+      "generated_utc": "2026-12-12T16:42:41Z"
+    },
+    {
+      "file": "results/long/postfix-timing-a37-long-r02.json",
+      "bytes": 4562,
+      "sha256": "2bf46149ff22835d8acc362599703b71a6d8479cf29b233b7bf2af2fc0b9332b",
+      "host_alias": "a37",
+      "workload": "long",
+      "role": "r02",
+      "generated_utc": "2026-12-12T16:42:41Z"
+    },
+    {
+      "file": "results/long/postfix-timing-a37-long-r03.json",
+      "bytes": 4567,
+      "sha256": "aca3cfd3a6fddd39bbc6ece063f85b283f0c1370192ba0e57d5ecbf2fa115ea7",
+      "host_alias": "a37",
+      "workload": "long",
+      "role": "r03",
+      "generated_utc": "2026-12-12T16:42:41Z"
+    },
+    {
+      "file": "results/long/postfix-timing-a37-long-r04.json",
+      "bytes": 4564,
+      "sha256": "1d01b92853ad6685efd16044456fb74025e2b660fd976d718812c51ada549690",
+      "host_alias": "a37",
+      "workload": "long",
+      "role": "r04",
+      "generated_utc": "2026-12-12T16:42:41Z"
+    },
+    {
+      "file": "results/long/postfix-timing-a37-long-r05.json",
+      "bytes": 4563,
+      "sha256": "2df8c4a60866e654e4e52882eee5beb8dae1e7774a59a5de5e7a93b9f613a48e",
+      "host_alias": "a37",
+      "workload": "long",
+      "role": "r05",
+      "generated_utc": "2026-12-12T16:42:41Z"
+    }
+  ]
+}

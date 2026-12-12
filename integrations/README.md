@@ -73,11 +73,11 @@ What the bridge stores:
 
 ## Phase 5: Validate and Register the Tool
 
-Target latencies:
+**Target latencies (design goals - not yet measured):**
 
-- Sound tagging: under 60 ms per event
-- Memdio store request: under 800 ms end-to-end
-- Memdio retrieval: under 100 ms for direct lookups
+- Sound tagging: under 60 ms per event (target)
+- Memdio store request: under 800 ms end-to-end (target)
+- Memdio retrieval: under 100 ms for direct lookups (target)
 
 Basic verification:
 

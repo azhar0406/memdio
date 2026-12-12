@@ -1,0 +1,7 @@
+51a0c39382a64eb2a70550ffacb2f304f62e1f6713a016accdd1df67fb3f2be8  4519  results/short/postfix-timing-mac-short-r01.json  mac  short  r01  2026-12-12T12:21:08Z
+8ea666af38ab3a05b4e81b7acf5b877635660c694350d215907a84d4e4923113  4521  results/short/postfix-timing-mac-short-r02.json  mac  short  r02  2026-12-12T12:21:08Z
+5899cab8bf9e337abaeb5e6765e62c74004254ad714d1dc2c74d5744a5fb5b2d  4523  results/short/postfix-timing-mac-short-r03.json  mac  short  r03  2026-12-12T12:21:08Z
+5e825e85db2a476eff7bbcb3e3845c1cdedd51ec21fab9eee48d8a690a3e8bf0  4520  results/short/postfix-timing-mac-short-r04.json  mac  short  r04  2026-12-12T12:21:08Z
+e8c52693150d6918564b5b006b3c6804425229a80a1fe7f5a049289eb3f7f12e  4522  results/short/postfix-timing-mac-short-r05.json  mac  short  r05  2026-12-12T12:21:08Z
+3cdbbfa5725666982cdfb4a05e926af7d4dfb3c7979281f70391f60e3cc4e757  9630  results/short/postfix-parity-mac.json  mac  short  summary  2026-12-12T12:21:08Z
+833e9c31624bf565e45dc5f1f96ccb3c085d77d62d3d99f350dcc54d7281be22  4460  results/short/postfix-parity-summary.md  mac  short  summary  2026-12-12T12:21:08Z

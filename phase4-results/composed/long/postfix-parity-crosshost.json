@@ -1,0 +1,50 @@
+{
+  "allow_missing": true,
+  "cells": {
+    "a37": {
+      "present": false,
+      "reason": "host file missing (--allow-missing)"
+    },
+    "mac": {
+      "claim_eligible": true,
+      "decision_grade": true,
+      "derived": {
+        "per_round_iqr": [
+          0.9718235072222295,
+          0.978290199633563
+        ],
+        "per_round_median": 0.9723262190615031,
+        "speedup_median_via_run_repeats": 0.978290199633563,
+        "stability_check": "STABLE"
+      },
+      "median_speedup": 0.978290199633563,
+      "parity_verdict": "PASS",
+      "per_round_speedups": [
+        0.957960039532846,
+        0.9723262190615031,
+        0.978290199633563,
+        0.9810183858297228,
+        0.9718235072222295
+      ],
+      "present": true,
+      "rounds_requested": 5,
+      "rounds_valid": 5,
+      "stability_status": "STABLE",
+      "status": "COMPLETE"
+    }
+  },
+  "cross_host": {
+    "judgement": "undefined: a median is absent (host file missing or no valid rounds); not a claim (protocol \u00a76.4)",
+    "mac_over_a37": null,
+    "policy": {
+      "imported_from": "run_repeats.cross_host_ratio",
+      "is_claim": false,
+      "refusal": "cross-host ratios are out of scope (protocol \u00a76.4): refusing to divide host None by host None; speedup is within one (host, workload) cell only"
+    }
+  },
+  "missing_hosts": [
+    "a37"
+  ],
+  "schema": "postfix-parity-crosshost-v1",
+  "workload": "long"
+}
