@@ -219,6 +219,8 @@ TARGET_WHEELS = [
 
 PURE_WHEEL = "memdio-0.2.0-py3-none-any.whl"
 
+PURE_WHEEL = "memdio-0.2.0-py3-none-any.whl"
+
 def _create_fresh_venv(python_exe, venv_dir):
     """Create a clean virtual environment for testing."""
     subprocess.run([python_exe, "-m", "venv", str(venv_dir)], check=True)

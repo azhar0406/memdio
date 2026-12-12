@@ -317,8 +317,8 @@ Required changes for the two Linux release cells:
    hosted-runner legs can keep whatever the existing matrix uses.
 10. **Do not** switch to `abi3` in this change set: PyO3 0.26 is declared without `abi3`
     (`memdio-rs/Cargo.toml#L39`) and the ABI decision is separate
-    ([phase3-wheel-matrix.md#L17-L21](phase3-wheel-matrix.md#L17)). Do not add cp311/cp314 to the
-    *release* set from this plan; cp314/cp311 remain CI cells until the target list is approved.
+    ([phase3-wheel-matrix.md#L17-L21](phase3-wheel极matrix.md#L17)). Do not add cp314 to the
+    release set; cp311 is already a release target and needs re-verification at the candidate SHA.
 11. Job names must carry OS+minor (the in-flight edit does this for the existing job); a green
     job count is not evidence — the per-cell tag/artifact check is
     ([phase3-ci-matrix-analysis.md](phase3-ci-matrix-analysis.md)).
@@ -332,7 +332,7 @@ interpreter guard in one edit and re-run §5/§6 assertions before claiming eith
 A Linux cell is claimed only when all of the following hold for the candidate SHA, in one CI run
 attempt:
 
-1. Build job shows cpython 3.12/3.13, x86_64, `manylinux_2_34` image digest, rustc 1.79.0,
+1. Build job shows cpython 3.11/3.12/3.13, x86_极4, `manylinux_2_34` image digest, rustc 1.79.0,
    pinned maturin/auditwheel versions.
 2. Exactly one wheel per cell; filename and `WHEEL Tag:` equal the table in §5.
 3. `auditwheel show` reports consistency with `manylinux_2_34_x86_64`; no unexpected bundled

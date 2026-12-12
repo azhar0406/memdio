@@ -67,28 +67,30 @@ Separate the two quantities the build-matrix table can be read as, and pin down 
 
 | Option | Linux x86_64 | macOS arm64 | Pure-Python | Total |
 |---|---|---|---|---|
-| Per-minor (current, proposed) | `cp311-cp311-manylinux_2_34_x86_64`, `cp312-cp312-manylinux_2_34_x86_64`, `cp313-cp313-manylinux_2_34_x86_64` (3) | `cp311-cp311-macosx_11_0_arm64`, `cp312-cp312-macosx_11_0_arm64`, `cp313-cp313-macosx_11_0_arm64` (3) | `memdio-py3-none-any` (1) | **7** |
-| Single abi3-py311 (trial only) | `cp311-abi3-manylinux_2_34_x86_64` (1) | `cp311-abi3-macosx_11_0_arm64` (1) | `memdio-py3-none-any` (1) | **3** |
+| Per-minor (**confirmed decision**) | `cp311-cp311-manylinux_2_34_x86_64`, `cp312-cp312-manylinux_2_34_x86_64`, `cp313-cp313-manylinux_2_34_x86_64` (3) | `cp311-cp311-macosx_11_0_arm64`, `cp312-cp312-macosx_11_0_arm64`, `cp313-cp313-macosx_11_0_arm64` (3) | `memdio-py3-none-any` (1) | **7** |
+| Single abi3-py311 (trial only, rejected) | `cp311-abi3-manylinux_2_34_x86_64` (1) | `cp311-abi3-macosx_11_0_arm64` (1) | `memdio-py3-none-any` (1) | **3** |
 
-Note the existing project file [phase3-wheel-matrix.md](phase3-wheel-matrix.md) only enumerates Linux × cp311/cp312/cp313 and macOS × cp312 (one mac row). The per-minor expansion above to 3 + 3 native wheels is the full matrix this decision assumes the Phase 3 policy covers. If the macOS row for cp311/cp313 is not actually built in production (only `cp312` is in the existing evidence), that is a scope decision for a separate task — it does not change the abi3 vs. per-minor arithmetic in either direction.
+Authoritative bytes: the cp311-Linux cell resolves to SHA256 `1becd96cc11da290286448a489f2774e388669696ab932bb74e7f886e67b18d2` (329,668 B, rebuilt + link-audited, recorded in [postfix-SOURCE_HASHES.txt](../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt)); the earlier `11fbf171e966d46e57094a50d82a8fce8faad344ad3c1a95c5360cc7e244df05` cp311-manylinux wheel (330,336 B, built before the `build.rs` fix) is superseded by it.
 
-**Tested runtime cells (platform × minor combinations the CI / validation suite exercises).**
+Note: [phase3-wheel-matrix.md](phase3-wheel-matrix.md)'s existing-evidence column already records Linux × cp311–cp313 and one macOS row (`cp312`). The confirmed decision extends the macOS release set to cp311/cp312/cp313; wheel/link/install receipts for the new `cp311` and `cp313` macOS cells are still to be gathered in the Phase 3 candidate run — that is an evidence-collection task, not a matrix question.
 
-| Option | Cells covered natively | Cells covered by pure-Python fallback | Total cells |
-|---|---|---|---|
-| Per-minor (current, proposed) | cp311, cp312, cp313 on Linux; cp311, cp312, cp313 on macOS = **6 cells** (one per native artifact) | cp314 on Linux; cp314 on macOS = **2 cells** | **8** |
-| Single abi3-py311 (trial only) | cp311, cp312, cp313, cp314 on Linux; cp311, cp312, cp313, cp314 on macOS = **8 cells** (one native artifact reused) | — | **8** |
+**Runtime cells (the Phase 3 CI matrix: 4 CPython minors × 2 OS = 8 cells, per the supervisor decision).**
 
-The ".github/workflows/rust.yml" `rust-wheel` and `rust-test` matrices enumerate 4 CPython minors (3.11–3.14) per OS as *build-and-test* cells, not as release cells. They give us a native `cp314-cp314` wheel as a build artifact, but it is **not** in the per-minor release set (see "Existing evidence" column of phase3-wheel-matrix.md: the only mac row published is `cp312`, the only Linux rows are cp311–313). The workflow's 4-minor matrix exists to prove the *build mechanism* works at each supported minor — it does not add a cp314 release wheel.
+| Option | Cells covered by a released native wheel | Cells covered by a CI-only native build (never published) | Cells covered by the pure-Python `py3-none-any` fallback | Total cells |
+|---|---|---|---|---|
+| Per-minor (**confirmed**) | cp311, cp312, cp313 on Linux; cp311, cp312, cp313 on macOS = **6 cells** | cp314 on Linux; cp314 on macOS (the `rust-wheel` matrix builds `cp314-cp314-<platform>` for CI validation; the file is consumed by the 3.14 CI cells, not published) = **2 cells** | — (the 6 cp311–313 cells share co-install with `py3-none-any`) | **8** |
+| Single abi3-py311 (trial only, rejected) | cp311, cp312, cp313, cp314 on Linux; same on macOS = **8 cells** (one file reused per platform) | — | — | **8** |
+
+The `.github/workflows/rust.yml` `rust-wheel` / `rust-test` matrices enumerate 4 CPython minors (3.11–3.14) per OS as *build-and-test* cells, not as release cells. They give us a native `cp314-cp314-<platform>` wheel as a *CI-only* artifact; it is **not** in the release set. [phase3-wheel-matrix.md](phase3-wheel-matrix.md) rows are consistent with this: the "Existing evidence" column records the per-minor build cells, and the 3.14 row is absent from the per-minor release list by design.
 
 **Explicit status of cp314 (Python 3.14, `cp314`):**
 
-- **cp314 is fallback-only**, i.e. installed from the `py3-none-any` pure-Python companion. No `cp314-cp314-<platform>` wheel is published under the per-minor policy, and no `cp311-abi3-<platform>` wheel is published under the abi3 policy.
-- The `requires-python = ">=3.11"` floor remains honored; pip simply picks the `py3-none-any` file for 3.14.
-- This is consistent with the `abi3-py314` feature (which exists on pyo3 0.26.0) being a *build-side* enabler, not a *release-side* artifact. We do not use it in either option above because:
-  - Under per-minor, cp314 is out of scope by Phase 3 design (3.11–3.13 native, 3.14 Python-only).
-  - Under the abi3 trial, adding `abi3-py314` to the feature chain (i.e. going from `abi3-py311` only to enabling the whole 311→314 chain) would change the PyO3-blt-level contract, but doesn't change the number of *published* files (still one `cp311-abi3-<platform>` per platform). It only changes the *runtime* minors the single file claims to support — and Phase 3 does not require that, because cp314 is already covered by the pure-Python file.
-- If a future Phase promotes cp314 to a native release target, this is the transition point for an abi3 revisit (see the Contingency section).
+- **cp314 is CI-buildability only**, i.e. a native cp314 wheel is produced and link-audited in `rust.yml` so the release build chain is *proven to work on* CPython 3.14, but it is **not published**. 3.14 users pip-install from the `py3-none-any` pure-Python companion.
+- The `requires-python = ">=3.11"` floor remains honored; pip picks the `py3-none-any` file on a 3.14 install.
+- This is consistent with `pyo3-abi3-py314` (which exists in pyo3 0.26.0) being a *build-side* enabler, not a *release-side* artifact. We do not need it:
+  - Under per-minor (the confirmed decision), cp314 is outside the release set by design.
+  - Under the abi3 trial (rejected), adding `abi3-py314` to the feature chain would not change the *number* of files published per platform (still 1 `cp311-abi3-<platform>` + 1 `py3-none-any` = 3 total); it would only widen the runtime-minor range the single file claims.
+- If a future Phase promotes cp314 to a native release target, this is the transition point for an abi3 revisit (see Contingency).
 
 ## Build matrix size — per-minor vs. single abi3-py311
 
@@ -97,10 +99,10 @@ The ".github/workflows/rust.yml" `rust-wheel` and `rust-test` matrices enumerate
 | Per-minor (current and proposed) | `cp311-cp311-...`, `cp312-cp312-...`, `cp313-cp313-...` | **3 native wheels per platform** | 3 distinct CPython minor tags |
 | Single abi3-py311 trial | `cp311-abi3-<platform>` (same one file imported by 3.11–3.14) | **1 native wheel per platform** | 1 Python minor tag (cp311) |
 
-At the approved platform set (Linux x86_64, macOS arm64) and the Phase 3 target of 3.11–3.13 native + 3.14 pure-Python fallback:
+At the approved platform set (Linux x86_64, macOS arm64) — 3.11–3.13 native release + 3.14 CI-only / pure-Python publish:
 
-- **Per-minor (proposed)**: 3 (Linux) + 3 (macOS) = **6 native release wheels** + 1 `py3-none-any` = **7 release artifacts**. Native interpreter-tag set: {`cp311`, `cp312`, `cp313`}. The 2 `cp314` cells are exercised through the pure-Python fallback.
-- **Single abi3-py311 (trial only)**: 1 (Linux) + 1 (macOS) = **2 native release wheels** + 1 `py3-none-any` = **3 release artifacts**. Native interpreter-tag set: {`cp311`}. All 8 (platform × minor) runtime cells import this single `cp311-abi3-<platform>` file (cross-version compatibility, see §"Release artifacts vs. tested runtime cells").
+- **Per-minor (confirmed decision)**: 3 (Linux) + 3 (macOS) = **6 native release wheels** + 1 `py3-none-any` = **7 release artifacts**. Native release interpreter-tag set: `{cp311, cp312, cp313}`. 2 additional runtime cells (cp314 × 2 OS) are covered by CI-only wheels + `py3-none-any` publish.
+- **Single abi3-py311 (trial only, rejected)**: 1 (Linux) + 1 (macOS) = **2 native release wheels** + 1 `py3-none-any` = **3 release artifacts**. Native release interpreter-tag set: `{cp311}`. All 8 runtime cells import the same `cp311-abi3-<platform>` file per platform (cross-version compatibility detail in §"Release artifacts vs. tested runtime cells").
 
 The arithmetic favors abi3 *only if* (a) the tag actually lands as `cp311-abi3-...` at the floor you advertise, and (b) each supported 3.11–3.14 runtime can be shown to import the same file cleanly. Both (a) and (b) hinge on the PyO3 feature chain and interpreter-at-build-time configuration, which today are not in place for us and require validation work *beyond* flipping a feature.
 
