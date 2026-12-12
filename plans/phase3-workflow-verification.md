@@ -50,12 +50,19 @@ require(r"uses: actions/setup-python@v5", "setup-python")
 require(r"python-version: \$\{\{ matrix\.python-version \}\}",
         "setup-python matrix input")
 require(r"expected=\"\$\{\{ matrix\.python-version \}\}\"", "expected minor guard")
-require(r"actual=\"\$\(python -c 'import sys; print\(f\"\{sys\.version_info\.major\}\\\.\{sys\.version_info\.minor\}\"\)'\)\"",
+require(r"actual=\"\$\(python -c .*sys\.version_info\.major.*sys\.version_info\.minor.*\)\"",
         "observed minor guard")
 require(r'if \[ "\$actual" != "\$expected" \]; then', "mismatch failure")
 require(r"interpreter=\$interpreter.*GITHUB_OUTPUT", "captured executable output")
-require(r"--interpreter \$\{\{ steps\.python-guard\.outputs\.interpreter \}\}",
+require(r"--interpreter \"?\$\{\{ steps\.python-guard\.outputs\.interpreter \}\}\"?",
         "maturin exact python-guard executable")
+job_name_pattern = re.compile(
+    r"^build wheel \(maturin, (ubuntu-latest|macos-latest), "
+    r"Python (3\.11|3\.12|3\.13|3\.14)\)$"
+)
+require(r"^\s+name: build wheel \(maturin, \$\{\{ matrix\.os \}\}, "
+        r"Python \$\{\{ matrix\.python-version \}\}\)$",
+        "exact rendered wheel job-name pattern")
 
 os_match = re.search(r"^\s+os:\s+\[(.*?)\]$", wheel, re.MULTILINE)
 minor_match = re.search(r'^\s+python-version:\s+\[(.*?)\]$', wheel, re.MULTILINE)
@@ -68,6 +75,12 @@ expected_cells = {(os_name, minor) for os_name in matrix_os
 assert len(matrix_os) == 2
 assert len(matrix_minors) == 4
 assert len(expected_cells) == 8
+expected_job_names = {
+    f"build wheel (maturin, {os_name}, Python {minor})"
+    for os_name, minor in expected_cells
+}
+assert len(expected_job_names) == 8
+assert {job_name_pattern.match(name).groups() for name in expected_job_names} == expected_cells
 
 def guard(expected, actual):
     """Model the shell guard: a wrong setup-python selection must fail."""
@@ -92,13 +105,30 @@ The script independently checks the literal matrix and the live
 acceptance and failure behavior without claiming to prove that setup-python
 actually selected those interpreters. A regression that removes the `actual`
 comparison, changes the expected value, or stops passing the captured
-executable will fail locally. Only a real CI run can prove that all eight jobs
-selected the intended interpreters and emitted eight distinct wheel tags.
+executable will fail locally. The rendered-name simulation covers exactly the
+eight expected `build wheel (maturin, <os>, Python <minor>)` names. Only a real
+CI run can prove that all eight jobs selected the intended interpreters and
+emitted eight distinct wheel tags.
 If YAML formatting changes, update the anchored patterns together with the
 workflow review; do not weaken them to a substring that could match the
 `rust-test` job.
 
 ## Deterministic wheel-tag check
+
+### First real matrix proof
+
+CI run `48961154296` is the first real matrix proof: it produced eight
+successful jobs named `build wheel (maturin, <os>, Python <minor>)`, covering
+each combination of `ubuntu-latest` and `macos-latest` with Python 3.11, 3.12,
+3.13, and 3.14. This confirms the expected eight rendered job names and the
+complete OS/minor job matrix in an actual run.
+
+The run does not complete distinct-wheel-tag proof. The workflow has no
+`actions/upload-artifact` step, so the eight wheel files, internal `WHEEL`
+tags, and SHA-256 values were not retained as per-cell evidence for
+post-run comparison. Treat run `48961154296` as matrix/job evidence only; a
+future run with retained wheel evidence is still required to prove eight
+distinct wheel tag tuples.
 
 For a real CI run, select one commit SHA and one run ID. From each successful
 `rust-wheel` job, collect:

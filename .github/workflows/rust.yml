@@ -109,6 +109,22 @@ jobs:
         # step below — see it rather than this comment.
         run: (cd memdio-rs && maturin build --release --interpreter "${{ steps.python-guard.outputs.interpreter }}")
 
+      - name: Assert wheel tag matches matrix Python
+        # Fail closed if the produced wheel does not carry the cp<major><minor>
+        # tag derived from matrix.python-version. Derive the tag by stripping
+        # dots from the matrix value (e.g. "3.13" -> cp313) and require a
+        # matching wheel file to exist; without this a wrong-Python build could
+        # still produce a wheel that passes the link-invariant check below.
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="cp${{ matrix.python-version }}"; tag="${tag//./}"
+          shopt -s nullglob
+          wheels=(memdio-rs/target/wheels/memdio_rs-*-${tag}-*.whl)
+          shopt -u nullglob
+          [ ${#wheels[@]} -gt 0 ] || { echo "FAIL: no wheel with tag ${tag} under memdio-rs/target/wheels/"; exit 1; }
+          echo "PASS: wheel carries matrix tag ${tag}: ${wheels[0]}"
+
       - name: Check wheel link invariants
         # Fail closed if readelf is unavailable, the wheel is missing, or the
         # wheel has no extension .so. `readelf` reads the dynamic symbol/dependency

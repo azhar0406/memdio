@@ -17,17 +17,25 @@ This document defines the post-build verification matrix for each release target
 
 ## Proposed Release Targets
 
-From `phase3-wheel-matrix.md`, the confirmed target set requiring install-matrix verification:
+**Supervisor Decision (Phase 3 release matrix): Release artifacts = 6 native wheels + 1 pure Python wheel = 7 total artifacts. CI testing cells = 8 (4 minors × 2 OS); cp314 wheels are for CI buildability only and are NOT release wheels. CPython 3.14 ships the pure-Python fallback only.**
 
-| Platform | Architecture | CPython | Expected wheel tag | Status |
-|----------|--------------|---------|-------------------|--------|
-| Linux | x86_64 | 3.11 | `cp311-cp311-manylinux_2_34_x86_64` | E4 wheel recorded; re-verify candidate |
-| Linux | x86_64 | 3.12 | `cp312-cp312-manylinux_2_34_x86_64` | Pending candidate wheel |
-| Linux | x86_64 | 3.13 | `cp313-cp313-manylinux_2_34_x86_64` | Pending candidate wheel |
-| macOS | arm64 | 3.12 | `cp312-cp312-macosx_11_0_arm64` | E4 wheel recorded; re-verify candidate |
-| All platforms | - | 3.11–3.14 | `py3-none-any` (pure Python companion) | E4 wheel recorded; verify with candidates |
+| Platform | Architecture | CPython | Expected wheel tag | Role | Status |
+|----------|--------------|---------|-------------------|------|--------|
+| Linux | x86_64 | 3.11 | `cp311-cp311-manylinux_2_34_x86_64` | **RELEASE** | E4 wheel recorded; authoritative SHA256 `1becd96c...` (manifest); 11fbf171... superseded. Re-verify Phase 3 candidate. |
+| Linux | x86_64 | 3.12 | `cp312-cp312-manylinux_2_34_x86_64` | **RELEASE** | E4 wheel recorded; re-verify candidate |
+| Linux | x86_64 | 3.13 | `cp313-cp313-manylinux_2_34_x86_64` | **RELEASE** | E4 wheel recorded; re-verify candidate |
+| Linux | x86_64 | 3.14 | `cp314-cp314-manylinux_2_34_x86_64` | CI buildability only | CI builds successfully; NOT a release wheel. Pure-Python fallback ships for 3.14. |
+| macOS | arm64 | 3.11 | `cp311-cp311-macosx_11_0_arm64` | **RELEASE** | CI builds successfully; verify candidate |
+| macOS | arm64 | 3.12 | `cp312-cp312-macosx_11_0_arm64` | **RELEASE** | E4 wheel recorded; re-verify candidate |
+| macOS | arm64 | 3.13 | `cp313-cp313-macosx_11_0_arm64` | **RELEASE** | CI builds successfully; verify candidate |
+| macOS | arm64 | 3.14 | `cp314-cp314-macosx_11_0_arm64` | CI buildability only | CI builds successfully; NOT a release wheel. Pure-Python fallback ships for 3.14. |
+| All platforms | - | 3.11–3.14 | `py3-none-any` (pure Python companion) | **RELEASE** | E4 wheel recorded; verify with candidates |
 
-**Testing requirement:** Minimum 8 fresh environments (2 scenarios × 4 native targets). Each environment tests both install orders (pure → native, native → pure), plus uninstall verification.
+**Release artifacts (7 total):** 6 native wheels (Linux 3.11/3.12/3.13, macOS 3.11/3.12/3.13) + 1 pure Python wheel. All release wheels require install-matrix verification.
+
+**CI testing cells (8 total):** 4 CPython minors (3.11, 3.12, 3.13, 3.14) × 2 OS (Linux, macOS). The two cp314 cells verify CI buildability but do not produce release wheels; CPython 3.14 users receive only the pure-Python fallback.
+
+**Testing requirement:** Minimum 12 fresh environments (2 scenarios × 6 native release targets). Each environment tests both install orders (pure → native, native → pure), plus uninstall verification. The two cp314 CI cells require runtime verification of pure-Python fallback behavior only (no native wheel to install).
 
 ## Installation Scenarios Per Target
 
@@ -204,7 +212,9 @@ TARGET_WHEELS = [
     ("memdio_rs-0.1.0-cp311-cp311-manylinux_2_34_x86_64.whl", "3.11", "linux-x86_64"),
     ("memdio_rs-0.1.0-cp312-cp312-manylinux_2_34_x86_64.whl", "3.12", "linux-x86_64"),
     ("memdio_rs-0.1.0-cp313-cp313-manylinux_2_34_x86_64.whl", "3.13", "linux-x86_64"),
+    ("memdio_rs-0.1.0-cp311-cp311-macosx_11_0_arm64.whl", "3.11", "macos-arm64"),
     ("memdio_rs-0.1.0-cp312-cp312-macosx_11_0_arm64.whl", "3.12", "macos-arm64"),
+    ("memdio_rs-0.1.0-cp313-cp313-macosx_11_0_arm64.whl", "3.13", "macos-arm64"),
 ]
 
 PURE_WHEEL = "memdio-0.2.0-py3-none-any.whl"
@@ -687,15 +697,19 @@ If reproduced during install-matrix verification, document this as a **separate 
 
 The existing wheels use the package name `memdio-rs` (with hyphen) for the native extension distribution, but the import is `memdio_rs_native` (with underscore, no hyphen). This is correct: pip package names can differ from import names. The distribution name is `memdio-rs`; the Python package installed into site-packages is `memdio_rs_native`. Verify this in install receipts: `pip show memdio-rs` should show the distribution, and `import memdio_rs_native` should succeed when installed.
 
-### Python Version Floor
+### Release vs. CI Buildability Policy
 
-The pure wheel declares `requires-python = ">=3.11"` in `pyproject.toml`. Native wheels must be built and tested for each supported minor version. Phase 3 targets: 3.11, 3.12, 3.13 (Linux) and 3.12 (macOS). CPython 3.14 wheels may exist but are not in the Phase 3 release target set; include them only if explicitly approved.
+**Release artifacts (7 total):** 6 native wheels + 1 pure Python wheel. Native wheels ship for CPython 3.11, 3.12, and 3.13 on both Linux x86_64 and macOS arm64. CPython 3.14 users receive only the pure-Python fallback; no cp314 native wheel is released.
+
+**CI testing cells (8 total):** 4 CPython minors (3.11, 3.12, 3.13, 3.14) × 2 OS (Linux, macOS). The two cp314 cells verify CI buildability and runtime behavior of the pure-Python fallback on 3.14, but do not produce release artifacts.
+
+**Python Version Floor:** The pure wheel declares `requires-python = ">=3.11"` in `pyproject.toml`. Phase 3 release targets: Linux x86_64 (3.11, 3.12, 3.13) and macOS arm64 (3.11, 3.12, 3.13). All 6 native release wheels now build successfully in CI and require install-matrix verification.
 
 ## Exit Criteria
 
 Phase 3 install-matrix testing is complete when:
 
-1. **All four native targets** have receipts for both installation orders (pure→native and native→pure)
+1. **All six native release targets** have receipts for both installation orders (pure→native and native→pure)
 2. **Each receipt** demonstrates:
    - Python fallback works with only the pure wheel
    - Native extension activates with `MEMDIO_USE_RUST=1` and passes self-check

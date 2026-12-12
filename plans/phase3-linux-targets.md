@@ -30,6 +30,22 @@ Verified baseline for this plan (read-only inspection of this checkout):
 | Historical Linux wheel (reference) | `memdio_rs-0.1.0-cp311-cp311-manylinux_2_34_x86_64.whl`, 329668 B, sha256 `1becd96c…b18d2`, maturin 1.16.0, DT_NEEDED = libgcc_s.so.1, libm.so.6, libc.so.6, ld-linux-x86-64.so.2; 78 undefined `Py` symbols; max ELF symbol version GLIBC_2.34 | `.cao-tasks/20261205-phase0-resume/e4-execution-result.md#L14`, `#L113`; wheel `memdio_rs-0.1.0.dist-info/WHEEL` in `postfix-linux-wheel-artifact/` |
 | Wheel internal layout | `memdio_rs_native/__init__.py` (maturin shim: `from .memdio_rs_native import *`) + `memdio_rs_native/memdio_rs_native.cpython-<minor>-x86_64-linux-gnu.so` + `memdio_rs-0.1.0.dist-info/{METADATA,WHEEL,sboms/,RECORD}` | `unzip -l` of the E4 wheel |
 
+**Update 2026-12-12:** CI run `48961154296` (branch `phase3-wheel-matrix`) built 8 distinct wheels:
+ubuntu+macos × CPython 3.11–3.14. The interpreter guard works — each cell built a wheel with the
+correct minor tag. The four Linux wheels are:
+- `cp311-cp311-manylinux_2_34_x86_64`
+- `cp312-cp312-manylinux_2_34_x86_64`
+- `cp313-cp313-manylinux_2_34_x86_64`
+- `cp314-cp314-manylinux_2_34_x86_64`
+
+**Supervisor decision:** Release artifacts = 6 native wheels (Linux x86_64 cp311/cp312/cp313 manylinux_2_34_x86_64;
+macOS arm64 cp311/cp312/cp313) + 1 pure Python py3-none-any = 7 artifacts. cp314 wheels are
+CI-buildability only and are NOT release wheels (3.14 ships the pure-Python fallback). Authoritative
+cp311-Linux release bytes = `1becd96cc11da290286448a489f2774e388669696ab932bb74e7f886e67b18d2` (manifest);
+`11fbf171...` is superseded.
+
+This plan's scope is the three Linux release wheels: cp311, cp312, and cp313 manylinux_2_34_x86_64.
+
 The E4 cp311 wheel is a structural template only. It is **not** evidence for cp312/cp313; those
 two cells have no wheel, link, or install receipt yet ([phase3-wheel-matrix.md#L10-L11](phase3-wheel-matrix.md#L10)).
 
@@ -139,6 +155,7 @@ If repair runs, re-run `show` on the repaired wheel until condition 1 holds, the
 
 | Target | Wheel filename | `WHEEL` `Tag:` | Extension inside |
 |---|---|---|---|
+| Linux x86_64, CPython 3.11 | `memdio_rs-0.1.0-cp311-cp311-manylinux_2_34_x86_64.whl` | `cp311-cp311-manylinux_2_34_x86_64` | `memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so` |
 | Linux x86_64, CPython 3.12 | `memdio_rs-0.1.0-cp312-cp312-manylinux_2_34_x86_64.whl` | `cp312-cp312-manylinux_2_34_x86_64` | `memdio_rs_native/memdio_rs_native.cpython-312-x86_64-linux-gnu.so` |
 | Linux x86_64, CPython 3.13 | `memdio_rs-0.1.0-cp313-cp313-manylinux_2_34_x86_64.whl` | `cp313-cp313-manylinux_2_34_x86_64` | `memdio_rs_native/memdio_rs_native.cpython-313-x86_64-linux-gnu.so` |
 
@@ -150,8 +167,7 @@ Fixed, must be asserted (not assumed) per cell:
   `memdio_rs-0.1.0.dist-info/{METADATA,WHEEL,RECORD}`, plus the `sboms/memdio-rs.cyclonedx.json`
   SBOM. Entry order/count may legitimately change with maturin version — assert the *required*
   members and the absence of unexpected ones, and record the full listing.
-- The `.so` filename must contain `cpython-312` / `cpython-313` respectively; a `cpython-311`
-  artifact in the cp312 cell is a hard failure.
+- The `.so` filename must contain `cpython-311` / `cpython-312` / `cpython-313` respectively; a `cpython-314` artifact in the cp311/cp312/cp313 cell is a hard failure.
 - `sha256sum` and byte size recorded for the final bytes, plus maturin/auditwheel/rustc versions
   and the container image digest (`docker inspect --format '{{.RepoDigests}}'` or the pulled tag
   digest). Hash manifest = `SHA256SUMS` next to the wheels.
@@ -260,6 +276,7 @@ Required changes for the two Linux release cells:
        fail-fast: false
        matrix:
          include:
+           - { cp: cp311-cp311, minor: "3.11", tag: cp311-cp311-manylinux_2_34_x86_64 }
            - { cp: cp312-cp312, minor: "3.12", tag: cp312-cp312-manylinux_2_34_x86_64 }
            - { cp: cp313-cp313, minor: "3.13", tag: cp313-cp313-manylinux_2_34_x86_64 }
    ```
