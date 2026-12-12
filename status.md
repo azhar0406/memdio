@@ -804,3 +804,12 @@ User-only items still open: tag, GitHub release, PyPI publish.
 - **Deliverables:** H1a (`gen_parity_goldens.py` + 46-vector JSON + signals.bin sidecar + parity_goldens.rs), H1b locator, H2 `byte_parity.rs` (72 tests), H3a/H3b/H4a/H4b Python parity tests, H5a tolerance removal, H5b normalization + unconditional ECC, H6a `parity.yml`, H6b `PARITY.md`, H7 zlib backend, H8 shared polynomial (bit-identical signals). Phase report: `phase5-report.md`.
 - **No git commit/push/tag.** Working tree holds all Phase 5 work on top of `a4712d0`.
 - **User items:** commit + push (unblocks CI criterion 13), then merge/tag/release.
+
+### Session 12 close — pushed branch `phase5-parity`, CI pending
+
+- **USER instruction:** push to a NEW branch `phase5-parity` (no force, not main); no merge, tag, release or publish. Wait for CI and report the parity matrix + criterion 13 result tomorrow.
+- **Branch:** `phase5-parity` created from `main` @ `a4712d0` with six local commits (codec parity, rust fmt, goldens/Rust suite, Python suite, CI + PARITY.md + verify script, docs/plans/status). Pushed with `git push -u origin phase5-parity` (no force).
+- **Not done by instruction:** no merge to main, no tag, no GitHub release, no PyPI publish.
+- **Tomorrow's task:** watch the `parity.yml` run on `phase5-parity` (16 jobs: ubuntu/macos x py3.11-3.14 x MEMDIO_USE_RUST 0/1), report per-cell results and the criterion-13 verdict from `gh run list --workflow=parity.yml --branch=phase5-parity`. Also check `rust.yml` and `ci.yml` on the branch for regressions.
+- **Local pre-push evidence:** scripts/phase5_verify.sh 11/11 PASS; parity pytest 80 passed; cargo test 72 (byte_parity) + 30 lib; full suite 472 passed / 1 skipped.
+- **Fleet:** all workers closed (crowllm banned per USER ruling; last 7 terminals closed at session end). `cao-ctl cleanup` CLEAN.
