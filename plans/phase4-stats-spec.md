@@ -1,5 +1,7 @@
 # Phase 4 Statistics Specification
 
+**Change log:** 2026-12-12 — fixed stale stability-example values (`1.4366`, `1.4297`, `0.0048` → recomputed `1.436950`, `1.430353`, `0.004591`) per review `plans/review-phase4-stats-spec-r2-20261212.md`, finding 1; values recomputed with `.venv/bin/python` using `run_repeats.median`/`quantile_type7`/`iqr_bounds`/`speedup_median`/`stability` and cross-checked against `memdio-rs/bench/stats_reference.py`.
+
 **Status:** Planning only. Read-only specification. No execution, no benchmark runs. This document defines and justifies the statistics implementation for Phase 4 repeat benchmarks, aligning with `plans/phase4-repeat-protocol.md` §5 (Statistics — exact definitions) **and** the live implementation in `memdio-rs/bench/run_repeats.py` / `memdio-rs/bench/test_run_repeats.py`.
 
 **Authoritative function names (must match `run_repeats.py`):**
@@ -503,12 +505,12 @@ The reference implementation returns `"UNSTABLE"` (never `"INSUFFICIENT_DATA"`) 
 
 **Worked example:**
 
-**STABLE case (previous example):**
+**STABLE case (previous example, values recomputed 2026-12-12 by `run_repeats.stability` / `speedup_median` and cross-checked against `stats_reference.py`):**
 
 ```
-speedup_median          = 1.4366
-median(speedup_per_round) = 1.4297
-rel_diff                = 0.0048 (0.48%)
+speedup_median          = 1.436950
+median(speedup_per_round) = 1.430353
+rel_diff                = 0.004591 (0.4591%)
 
 stability.status = "STABLE"
 ```
@@ -539,11 +541,11 @@ Emitter record (STABLE case):
 ```json
 {
   "codec": {
-    "speedup_median": 1.4366,
-    "speedup_median_of_rounds": 1.4297,
+    "speedup_median": 1.436950,
+    "speedup_median_of_rounds": 1.430353,
     "stability": {
       "status": "STABLE",
-      "rel_diff": 0.0048,
+      "rel_diff": 0.004591,
       "threshold": 0.10
     }
   }

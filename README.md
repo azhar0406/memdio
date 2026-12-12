@@ -19,11 +19,13 @@ Everything lives in one SQLite database per user. No external services, no separ
 
 | Operation | Time |
 |-----------|------|
-| Store memory | 67ms |
-| Retrieve memory | 15ms |
-| Word search (FTS5) | <1ms |
-| Semantic search | 150ms |
-| MCP server cold start | 127ms |
+| Store memory | 67ms¹ |
+| Retrieve memory | 15ms¹ |
+| Word search (FTS5) | <1ms¹ |
+| Semantic search | 150ms¹ |
+| MCP server cold start | 127ms¹ |
+
+¹ These are single-run measurements from development. Provenance (host, n, date) not found in the repo. For verified timing results with median+n statistics, see Phase 4 results (`phase4-results/mac/results/`).
 
 ## Installation
 

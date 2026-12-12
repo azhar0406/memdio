@@ -300,7 +300,7 @@ nohup bash -c '
     --gate-dir docs/releases/phase0 \
     --workdir "\$PWD" \
     --attestation "\$PWD/.bench-host-ok.json" \
-    --out "\$PWD/results"
+    --out "\$PWD/results/$wl"
   echo \$? > '$R_LOGS/repeats-mac-$wl.rc'
 ' > '$R_LOGS/repeats-mac-$wl.log' 2>&1 &
 echo \$! > '$R_LOGS/repeats-mac-$wl.pid'

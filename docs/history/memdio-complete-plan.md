@@ -18,10 +18,10 @@
 
 AudioMemory is a revolutionary AI memory storage system that encodes text data into FLAC audio files, achieving unprecedented compression and retrieval speeds compared to traditional databases.
 
-### Key Benefits
-- **10-15x compression** over traditional databases
-- **Sub-100ms retrieval** for millions of chunks
-- **99.99% reliability** with advanced error correction
+### Key Benefits (Design Goals)
+- **10-15x compression** over traditional databases (planned target)
+- **Sub-100ms retrieval** for millions of chunks (design goal, not measured)
+- **99.99% reliability** with advanced error correction (design goal, not measured)
 - **Fully portable** - single FLAC file contains entire knowledge base
 - **Hardware adaptive** - works on everything from embedded devices to servers
 - **Streaming-ready** for cloud deployment
@@ -1048,25 +1048,26 @@ jobs:
 
 ### 9.1 Performance Targets
 ```yaml
+# Performance Targets (Design Goals - Not Yet Measured)
 Encoding Performance:
-  single_chunk: < 1ms
-  batch_1000: < 100ms
-  throughput: > 10,000 chunks/second
+  single_chunk: < 1ms (target)
+  batch_1000: < 100ms (target)
+  throughput: > 10,000 chunks/second (target)
 
 Retrieval Performance:
-  cache_hit: < 1ms
-  index_lookup: < 10ms
-  full_decode: < 50ms
-  p99_latency: < 100ms
+  cache_hit: < 1ms (target)
+  index_lookup: < 10ms (target)
+  full_decode: < 50ms (target)
+  p99_latency: < 100ms (target)
 
 Compression Metrics:
-  text_to_flac: 10-15x
-  with_index: 8-12x
-  with_ecc: 7-10x
+  text_to_flac: 10-15x (target)
+  with_index: 8-12x (target)
+  with_ecc: 7-10x (target)
 
-Reliability:
-  availability: 99.99%
-  data_durability: 99.999999%
+Reliability Targets:
+  availability: 99.99% (target)
+  data_durability: 99.999999% (target)
   error_recovery: 99.99% with 15% corruption
 ```
 

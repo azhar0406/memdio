@@ -1,0 +1,121 @@
+# Decisions — memdio
+
+Rulings and their reasons. Supervisor decisions are recorded with vote tallies where a
+technical vote was held. User rulings are marked USER.
+
+## D-001 — Mac BOX 3.1(c) locale deviation in E5 preflight (CLOSED by USER — ACCEPTED; see USER RULINGS)
+
+**Question.** Mac E5 preflight run 1 failed BOX 3.1(c) "unexpected ext/ entries" because the
+macOS host-locale `sort` collation ordered `memdio_rs_native` before `memdio_rs-0.1.0.dist-info`.
+The ext/ content set was correct; only the byte-exact string comparison was locale-skewed.
+Run 2 used `LC_ALL=C sort` in that one pipeline and returned rc 0; it is the authoritative capture.
+
+**Options.**
+- (a) Accept run 2 (`LC_ALL=C sort`) as a valid GREEN, then E may start once the user says go.
+- (b) Re-verify BOX 3.1(c) without the locale change (compare sorted sets, not raw strings),
+  then E may start.
+
+**Status.** Awaiting USER ruling. E is held until decided. Supervisor does not infer this.
+
+## D-002 — Fleet deployment (DONE, user-authorized)
+
+User released the fleet on 2026-12-11. `cao-ctl deploy` with the full `~/.cao-profiles/models.conf`
+started 16 workers (12 developers, 4 reviewers), all HTTP 201, zero FAILED. Supervisor verified
+via `cao-ctl workers`.
+
+## D-003 — Working mode while E is held (supervisor decision)
+
+Per the supervisor backlog rules, while E is blocked on the user, workers plan later phases
+(Phases 1–6) and review those plans. No source-code changes, no remote access, no benchmarks,
+no commits. Each plan task writes exactly one new file under `plans/`.
+
+## Pending (not yet decided)
+- Delete Agent37 instance `qolohnofwe` (C-capture) — destructive remote resource, needs USER approval.
+- Approval of `plans/phase-plan.md` Phases 1–6 and its 4 open questions.
+- Whether the Python CI red build is pulled forward ahead of the release cut.
+
+## D-004 — Duplicate review assignment (process error, recorded)
+
+R-now1 and R-now2 were each assigned to two terminals (original + a reassignment after the first stalled). Two reviewers wrote `review-verification-d-c.md` and two wrote `review-phase-plan-r2.md`; the last write won (R2 file = 8,864 B). No data of record lost; one review per topic is enough. Lesson: verify a terminal is dead (via `/terminals/{id}/output`) before reassigning its file.
+
+## D-005 — Worker recycling (OPEN, user approval needed)
+
+Several terminals stalled after one turn (16c13f1c, 81058eb6, 08fbd4ad, 105afadc, ae7ac07e, 2b8724f8), and 061ce5b2/6ebad247 are dead (model unavailable / bad API key). Closing/recycling them needs user approval per the standing rule.
+## D-006 — Session 4: pending-item round, root .md cleanup, fleet deploy (supervisor + user)
+USER released the fleet and asked to clear pending items, then remove unwanted `.md` files from the project parent directory, then deploy.
+- Parent directory `/Users/azhar/Documents/E-Drive/Projects` has zero `.md` files; nothing deleted there.
+- 9 superseded root artifacts moved (not deleted) to `docs/history/artifacts-2026-12-11/` with INDEX.md; binding/config md files kept in the root.
+- 16/16 fleet deploy HTTP 201, zero FAILED.
+- E6 remains held on D-001 and on the new E3=B gate-contract choice (both USER decisions).
+## D-007 — E6 gate contract: E3=B rescope vs frozen harness (CLOSED by USER — RATIFIED; see USER RULINGS)
+E3 was recorded as option B (the `semantic speedup >= 1.3x` check deferred out of Phase 0), but `memdio-rs/bench/run_bench.py` still enforces `REQUIRED_SPEEDUP=1.3` and the E6 runbook requires `exit 0 AND gate.passed==true`. As written, all four E6 runs deterministically exit 1 without the Rust semantic backend. The runbook now documents the recorded E3=B two-level acceptance rule (CR-1) but this must be confirmed by the USER before E6 runs. Evidence: `plans/e6-gate-contract-decision.md` (when landed), `plans/action-items.md` CR-1, `plans/open-items-register.md` U3.
+## D-008 — Session 4 worker recycling (supervisor decision)
+Eight terminals stalled at the prompt (no work after ~5 min, message pasted but not submitted). Four were recycled (`cao-ctl recycle`): d13d37cc, be91be36 (dev), b4155e47, 3c14f1eb (reviewers) — strike 1/3 each, old terminals deleted, replacements started. Three replacement terminals (4447c2fc, 26e2b099, 9372159c) also stalled and their work was reassigned to already-proven terminals. No model was banned this session. Lesson (repeats D-004): after `cao-ctl recycle`, verify the new terminal picks up work before relying on it; prefer proven terminals for rework.
+## D-005 status update
+All terminals named in D-005 were closed in session 3; D-005 is historical and no longer open.
+
+---
+## USER RULINGS — 2026-12-11 (session 4, explicit)
+- **D-001 — CLOSED by USER: ACCEPTED.** Mac E5 preflight run 2 (`LC_ALL=C sort` in BOX 3.1(c), rc 0, content set correct) is an acceptable GREEN. E5 stands as GREEN 18/18 both hosts.
+- **D-007 — CLOSED by USER: RATIFIED.** E3 = B is the E6 gate contract: the `semantic speedup >= 1.3x` check stays deferred out of Phase 0; E6 is judged by the two-level rule (raw harness contract preserved; acceptance only on exit 1 with a written report, all correctness checks true, `semantic.python.proxy == false`, and failures limited to the two deferred Rust-semantic items).
+- **Delete Agent37 `qolohnofwe` — APPROVED by USER.** Executed check: `a37.py list` -> `{"data":[]}`, `a37.py get qolohnofwe` -> 404 `Instance not found`. The instance no longer exists; nothing was deleted by us. No other Agent37 instances running. No credentials printed or persisted.
+- **Push / tag / release — NOT AUTHORIZED.** Do not push, tag, publish or release.
+- **Phases 1-6 — APPROVED by USER** as written in `plans/phase-plan-r4.md` (Phases 1-6 remain INFERRED where marked). Next: E6 runbook final re-review, then **HOLD for explicit user go before Phase 1 execution**.
+## D-010 — Claude docs removed (USER request, 2026-12-12)
+User instructed: "clean up the claude contributions notice and remove all claude related .md file".
+Action taken by supervisor: deleted `CLAUDE.md`, `WARP.md` (claude-mem), `CLAUDE_INTEGRATION.md`, `.claude/`;
+removed the `WARP.md`/`CLAUDE.md` ignore lines; local docs-only commit `3a98779` on `phase0-ci-verify` (not pushed).
+Kept: README feature docs for the Claude Desktop MCP integration (product capability, not an attribution notice).
+No standalone "contributions notice" file exists. The only remaining Claude attribution is the 24
+`Co-Authored-By: Claude …` trailers on already-published commits; removing those needs a published-history
+rewrite + force-push, which is a user-only git action (not executed).
+
+## D-009 — E6 execution AUTHORIZED by USER (2026-12-11)
+User: "ok go and complete the E6 use all the developers and reviewers wisely chunk it". Authorized: the four E6 gate runs on the remote benchmark hosts (Mac Mini + a fresh Agent37 instance) under the approved runbook. Still NOT authorized: push, tag, release. No benchmarks on the operator laptop.
+Chunking: two host executors in parallel (Mac, Agent37), one independent staging-integrity verifier, one acceptance-criteria/QA analyst, reviewers verify artifacts post-run. Per-host result files are written separately; the supervisor composes the single completion record `.cao-tasks/20261205-phase0-resume/e6-execution-result.md`.
+
+---
+## USER APPROVAL — RELEASE CUT (2026-12-11, "go")
+Authorized exactly as recommended: evidence commit, both phase0 branch pushes, annotated unsigned tag `v0.2.0`, no `main` promotion, GitHub Release with 3 wheels + 8 evidence reports + provenance, no PyPI publish, Python CI red disclosed.
+Executed and verified:
+- Candidate commits on `phase0-commit`: `336714b` (E6 evidence + provenance), `b2467ac` (approved plans). `phase0-ci-verify` fast-forwarded to `b2467ac`.
+- Pushed: `origin/phase0-commit` and `origin/phase0-ci-verify` `6f7ba48 -> b2467ac` (verified by `git ls-remote`).
+- Tag: annotated `v0.2.0` at `b2467ac` (tag object `2e64101f…`), pushed; verified on remote.
+- Release: https://github.com/azhar0406/memdio/releases/tag/v0.2.0 — published (not draft/prerelease), 12 assets: 3 wheels + 4 JSON + 4 MD gate reports + `provenance.md`.
+- `main` untouched at `c1c4848`. No PyPI publish. No secrets in the archive.
+
+## D-011 — Push + openai ceiling (USER, 2026-12-12)
+- User authorized pushing `phase2-python-ci`. Pushed `753805d..ceced5f`; GitHub Actions GREEN (CI 3.11-3.13 + Rust).
+- User chose: add the openai ceiling pin to the **benchmark extra only** (ceiling = next major above the tested version 2.44.0 → `<3`); `llm` extra unchanged. Dev extra also carries `<3` because the CI install line must provide openai without a workflow edit (token lacks `workflow` scope).
+- User declined the history rewrite: the 24 `Co-Authored-By: Claude` trailers stay on published commits; removing the local Claude .md files is sufficient.
+
+## D-012 — Merge to main (USER, 2026-12-12)
+User: "merge phase2-python-ci to main". Executed fast-forward `c1c4848..ceced5f`, pushed `origin/main` = `ceced5f`. CI + Rust green on main. Mac Mini SSH verified working through the env-server password helper (0 leftover benchmark processes); `cao-ctl cleanup check` still exits 2 only because it uses key-only BatchMode ssh.
+
+## D-013 — Remote access + Phase 3 start (USER, 2026-12-12)
+User: "start the phase 3 ... use all developers and reviewers ... mac mini ssh works only with password ... fix that". Executed: installed the laptop SSH public key on the Mac Mini (`qoneqttesting`), set `MAC_SSH_USER`, wired Agent37 list/kill commands; `cao-ctl cleanup check` = CLEAN. Phase 3 (wheel/target matrix) started with 12 workers; no benchmarks authorized.
+
+## D-014 — Phase 3 merged to main (USER "go", 2026-12-12)
+Fast-forwarded `main` `ceced5f..a10e43e` and pushed via SSH. CI + Rust green on main. Phase 3 deliverables (wheel-matrix fix, release matrix 6+1, docs/reviews) are on main.
+
+## D-015 — Phase 4 remote repeats + public-repo staging (USER, 2026-12-12)
+User authorized using Agent37 and the Mac Mini to complete Phase 4 and split the work; noted the repo is public. Action: runners clone the public repo at a pinned commit; Agent37 instances may be created for the authorized repeat runs (track + delete each). Benchmarks remain remote-only. Execution starts only after the harness review gate is green.
+
+## D-016 — Phase 4 first real run on Mac (USER, 2026-12-12)
+User authorized using Mac Mini + Agent37 for Phase 4. Mac run (short, 5 rounds) completed at pinned ba45d23: COMPLETE, speedup_median 0.9936 STABLE, parity PASS. Session then paused by user for restart; workers to be closed and remote scratch cleaned.
+
+## v1797077669 2026-12-12: Phase 4 artifact collision: run_repeats.py writes postfix-parity-<host>.json and postfix-parity-summary.md per run, so the Mac long cell overwrote the short cell's aggregate in phase4-results/mac/results (per-round timing JSONs survived). How should the aggregates be stored so both workloads survive and the cross-host composer can consume them? A) runner writes each cell into its own out dir results/<workload>/ then compose_parity merges the 4 files; harness and schema unchanged. B) harness renames aggregates to postfix-parity-<host>-<workload>.json {.md} in one directory (schema/reference change, consumers updated). C) harness merges both workloads into one postfix-parity-<host>.json (new merge step, one file per host).
+Options: A|B|C
+Votes:
+- 17086684: A (Maintains existing schema and tools while separating workloads into clean per-directory structure)
+- 1cb8c64d: A (Per-cell out dirs fix the collision with zero changes to the APPROVED r4 harness, its sha256 pin, or the parity schema; composer merges the 4 surviving aggregates.)
+- 20a6df59: A (Per-workload out dirs fix the collision in the runner alone; harness and frozen schema stay untouched and compose_parity can merge the 4 aggregates.)
+- 259ecdfe: A (Runner-level fix; keeps harness/schema byte-stable and matches the same-path compose_parity CLI --mac/--a37)
+- 8462f2bb: A (Per-cell out dirs keep harness/schema frozen (already r4-approved) and give the composer 4 unambiguous inputs; runner-only fix, no overwrite possible)
+- 987b6a64: A (Per-cell output directories preserve both workload aggregates without changing the established harness schema or downstream file names.)
+- b787f748: C (One file per host matches the schema's per-host summary shape (workloads.short + workloads.long keys already defined in §7.2), avoids a filename/schema change, and gives the cross-host composer a single consumable aggregate per host.)
+- d9adef00: A (Least churn: no schema, harness or review-text changes; the per-cell out dir is a runner concern, and compose_parity already takes explicit file paths. B changes a documented filename every consumer cites; C needs a merge step that re-derives aggregates and risks silent recomputation.)
+- f245a618: A (Per-cell out dirs (results/<workload>/) keep MANIFEST paths consistent with the existing run_repeats.py bundle writer and the one-session-directory rule; no schema/reference churn, composer just merges files, and verifier semantics stay unchanged.)
+- f7fbf556: A (Per-workload output directories avoid aggregate filename collisions while preserving the existing harness and schema; compose_parity can consume one file from each of the four cell directories.)
+Decision: A
+Reason: 9-1 for A: per-cell output dir results/<workload>/ in the runners, harness and postfix-parity-v1 schema untouched (harness is r4-APPROVED and pinned), compose_parity merges the four explicit file paths. B would rename files every doc cites; C needs a merge step that re-derives aggregates and risks silent recomputation.

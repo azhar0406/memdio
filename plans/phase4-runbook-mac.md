@@ -314,7 +314,7 @@ nohup bash -c '
     --gate-dir docs/releases/phase0 \
     --workdir "$PWD" \
     --attestation "$PWD/.bench-host-ok.json" \
-    --out "$PWD/results"
+    --out "$PWD/results/short"
   echo $? > "$PWD/../p4logs/repeats-mac-short.rc"
 ' > "$L/repeats-mac-short.log" 2>&1 &
 echo $! > "$L/repeats-mac-short.pid"
@@ -327,9 +327,11 @@ Notes:
 - **Contract check before running:** §6.1 of the protocol takes one `--workload` per invocation; if
   the reviewed implementation exposes a single-session form, use that form and record the realised
   cell order instead. Do not invent flags the script does not have.
-- The `long` cell is launched the same way (`--workload long`) **after** `short` completes, or
+- The `long` cell is launched the same way (`--workload long --out "$PWD/results/long"`)
+  **after** `short` completes, or
   interleaved with a second host's cells if the session spans hosts (protocol §4.2: never batch by
-  host). On this host alone the two cells run sequentially.
+  host). On this host alone the two cells run sequentially. Each workload writes only into its
+  own `results/<workload>/` directory (protocol §7.0, Decision A).
 - If a detached process is started, register it per the standing rule
   (`cao-ctl track add mac-mini <pid> "<phase4 repeat session>"`) and delete the entry in §8.
 
@@ -384,30 +386,32 @@ untrustworthy). **Fallback** if only password auth is available: `pull_mac_file.
 bounded at **120 s** (`pull_mac_file.py:3`) — adequate for a small bundle, but always verify the
 SHA-256.
 
-Do **not** pull before the run has finished: an incomplete `postfix-parity-mac.json` is not a
-partial result, it is an invalid one.
+Do **not** pull before the run has finished: an incomplete `postfix-parity-mac.json` in
+either `results/short/` or `results/long/` is not a partial result, it is an invalid one.
 
 ### Step 2 — verify the pulled artefacts (VC-1 … VC-12)
 
 ```bash
 cd /tmp && rm -rf /tmp/p4check && mkdir /tmp/p4check && tar -xzf /tmp/p4-parity-mac.tar.gz -C /tmp/p4check
 cd /tmp/p4check
-ls results
-shasum -a 256 results/postfix-parity-mac.json results/postfix-MANIFEST.txt
+ls results results/short results/long
+shasum -a 256 results/short/postfix-parity-mac.json results/short/postfix-MANIFEST.txt \
+              results/long/postfix-parity-mac.json  results/long/postfix-MANIFEST.txt
 python3 - <<'PY'
 import json, hashlib, pathlib, sys
 root = pathlib.Path("/tmp/p4check/results")
-parity = json.loads((root / "postfix-parity-mac.json").read_text())
-print("schema", parity["schema"], "status", parity["status"], "decision_grade", parity["decision_grade"])
-assert parity["schema"] == "postfix-parity-v1"
-assert parity["decision_grade"] is True, "mac must be decision-grade (protocol 4.1)"
-assert parity["gate_frozen"]["all_match_provenance"] is True
-assert parity["gate_frozen"]["untouched_after_session"] is True
 for wl in ("short", "long"):
+    cell = root / wl                      # per-workload dir (protocol 7.0, Decision A)
+    parity = json.loads((cell / "postfix-parity-mac.json").read_text())
+    print(wl, "schema", parity["schema"], "status", parity["status"], "decision_grade", parity["decision_grade"])
+    assert parity["schema"] == "postfix-parity-v1"
+    assert parity["decision_grade"] is True, "mac must be decision-grade (protocol 4.1)"
+    assert parity["gate_frozen"]["all_match_provenance"] is True
+    assert parity["gate_frozen"]["untouched_after_session"] is True
     blk = parity["workloads"][wl]
     print(wl, "valid", blk["rounds_valid"], "seed", blk["seed"], "claim_eligible", blk["claim_eligible"])
     assert blk["rounds_valid"] >= 5, "INSUFFICIENT_N"
-    files = {f: json.loads((root / f).read_text()) for f in blk["round_files"]}
+    files = {f: json.loads((cell / f).read_text()) for f in blk["round_files"]}
     for name, r in files.items():
         assert r["gate_run_ref"] == blk["gate_run_ref"], (name, "gate_run_ref")
         assert r["host_platform"] == "macOS-26.5-arm64-arm-64bit", (name, "platform")
@@ -428,7 +432,8 @@ PY
 Then confirm:
 
 - every manifest line matches `sha256(file)` and `bytes` for its artifact (VC-11);
-- `postfix-MANIFEST.txt` is append-only and has one line per artifact in the §7.4 format;
+- `results/<workload>/postfix-MANIFEST.txt` (one per cell) is append-only and has one line
+  per artifact in the §7.4 format;
 - no `gate.passed` key exists anywhere in the repeat artifacts (CC-5/VC-9) — a grep for
   `"gate"` should only find `gate_frozen`, `gate_run_ref`, `gate_artifact`, `gate_snapshot`;
 - the `semantic` block is `NOT_MEASURED_SCOPE_B` and `semantic.python.proxy == false`;
@@ -472,10 +477,16 @@ registered, delete the tracking entry (`cao-ctl track rm <id>`).
 
 ```
 docs/releases/phase4/                     # or the supervisor-designated archive path
-  postfix-parity-mac.json
-  postfix-parity-summary.md
-  postfix-MANIFEST.txt
-  postfix-timing-mac-{short,long}-rNN.json
+  mac/short/
+    postfix-parity-mac.json
+    postfix-parity-summary.md
+    postfix-timing-mac-short-rNN.json
+    postfix-MANIFEST.txt
+  mac/long/
+    postfix-parity-mac.json
+    postfix-parity-summary.md
+    postfix-timing-mac-long-rNN.json
+    postfix-MANIFEST.txt
   session-receipt.md
   SHA256SUMS
 ```

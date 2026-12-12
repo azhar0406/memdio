@@ -239,6 +239,7 @@ Follow `phase3-remote-runbook-agent37.md` §5–§6 verbatim for this repeat run
 
 ## 6. Artifact pull (repeat)
 
+
 ```bash
 cd .cao-tasks/20261205-phase0-resume
 python3 pull_a37_file.py "$IID" \
@@ -255,6 +256,34 @@ shasum -a 256 phase3-linux-wheel-artifact/*.whl
 - Optional activation self-check (per phase-3 runbook §6.4): in a fresh isolated venv,
   confirm the wheel loads and the full-codec bindings round-trip (`MEMDIO_USE_RUST=1`;
   expect `backend rust`, `roundtrip True`).
+
+### 6.1 Phase 4 repeat artifacts — per-workload layout
+
+When an approved run stages the repeat harness (out of scope for the build steps above,
+in scope for the protocol), each workload is launched into its **own** output directory:
+
+```bash
+python memdio-rs/bench/run_repeats.py --host a37 --workload {short|long} \
+  --rounds 7 --seed auto --gate-dir docs/releases/phase0 \
+  --workdir "$WORK" --attestation "$WORK/.bench-host-ok.json" \
+  --out "$WORK/results/{short|long}"
+```
+
+Expected artifacts for the cell, and what is pulled back:
+
+```
+$WORK/results/<workload>/postfix-parity-a37.json
+$WORK/results/<workload>/postfix-parity-summary.md
+$WORK/results/<workload>/postfix-timing-a37-<workload>-r<NN>.json
+$WORK/results/<workload>/postfix-MANIFEST.txt
+```
+
+So the pull destinations mirror the host layout: `results/short/` and `results/long/`,
+never a single shared `results/` root. The harness and `postfix-parity-v1` schema are
+unchanged; only the runner's `--out` differs per workload (protocol §7.0, Decision A).
+Cross-host aggregation consumes the four explicit `postfix-parity-<host>.json` paths via
+`compose_parity.py`, with `verify_manifest.py` per cell and `results_to_claims.py` on the
+composed set.
 
 ---
 

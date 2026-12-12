@@ -140,7 +140,7 @@ The driver invokes exactly this interface; it does not pass undocumented flags:
 python memdio-rs/bench/run_repeats.py \
   --host {mac|a37} --workload {short|long} --rounds 7 --seed auto \
   --gate-dir docs/releases/phase0 \
-  --workdir "$WORK" --attestation "$WORK/.bench-host-ok.json" --out "$WORK/results"
+  --workdir "$WORK" --attestation "$WORK/.bench-host-ok.json" --out "$WORK/results/{short|long}"
 ```
 
 | Flag | Required for a real run | Rule |
@@ -150,9 +150,9 @@ python memdio-rs/bench/run_repeats.py \
 | `--rounds` | no (default 7) | `< 5` fails with exit 5 before any run |
 | `--seed` | no (default `auto`) | `auto` = `int(sha256(gate JSON)[:8],16)`; numeric only for a reproduced re-run |
 | `--gate-dir` | no (default `docs/releases/phase0`) | gate JSONs are hash-checked against the pinned values |
-| `--workdir` | no | `$WORK` on the remote host; output defaults to `$WORK/results` |
+| `--workdir` | no | `$WORK` on the remote host; the harness default output is `$WORK/results`, which the driver never relies on |
 | `--attestation` | **yes** | real runs with no `--host`/`--workload`/`--attestation` exit 5 |
-| `--out` | no | output directory |
+| `--out` | no | output directory; the driver passes the cell's own `$WORK/results/<workload>` (protocol §7.0) |
 | `--dry-run` | — | synthetic provider; writes envelopes+summary, runs no benchmark; defaults to `mac`/`short` and needs no attestation |
 | `--selftest` | — | pure-function assertions only, exit 0 |
 
@@ -257,7 +257,7 @@ nohup /tmp/p4venv/bin/python memdio-rs/bench/run_repeats.py \
   --host mac --workload short --rounds 7 --seed auto \
   --gate-dir docs/releases/phase0 \
   --workdir "$W" --attestation "$W/.bench-host-ok.json" \
-  --out "$W/results" > "$L/repeats-mac-short.log" 2>&1 &
+  --out "$W/results/short" > "$L/repeats-mac-short.log" 2>&1 &
 echo $! > "$L/repeats-mac-short.pid"
 EOS
 
@@ -294,7 +294,7 @@ python3 a37.py exec-bg "$IID" -- 'cd /home/node/p4rep && PYTHONPATH=$PWD:$PWD/ex
   MEMDIO_ACCURACY_TOLERANCE=0.25 nohup /home/node/p4venv/bin/python \
   memdio-rs/bench/run_repeats.py --host a37 --workload short --rounds 7 --seed auto \
   --gate-dir docs/releases/phase0 --workdir "$PWD" --attestation "$PWD/.bench-host-ok.json" \
-  --out "$PWD/results" > /home/node/p4logs/repeats-a37-short.log 2>&1; \
+  --out "$PWD/results/short" > /home/node/p4logs/repeats-a37-short.log 2>&1; \
   echo $? > /home/node/p4logs/repeats-a37-short.rc'
 # poll by reading the marker/log over exec; never busy-loop
 python3 a37.py exec "$IID" -- 'cat /home/node/p4logs/repeats-a37-short.rc 2>/dev/null || echo MISSING'
@@ -380,15 +380,22 @@ Local layout (repo-relative, never absolute host paths):
 results/phase4/<session-id>/
   driver-receipt.json
   session.json
-  mac/{.bench-host-ok.json.readonly, postfix-parity-mac.json, postfix-parity-summary-mac.md,
-       postfix-timing-mac-*-r*.json, postfix-MANIFEST.txt}
-  a37/{...same shape...}
+  mac/short/{.bench-host-ok.json.readonly, postfix-parity-mac.json, postfix-parity-summary.md,
+             postfix-timing-mac-short-r*.json, postfix-MANIFEST.txt}
+  mac/long/{...same shape, timing files mac-long...}
+  a37/short/{...same shape...}
+  a37/long/{...same shape...}
 ```
+
+Each pull destination mirrors the host's per-cell directory `results/<workload>/`
+([protocol §7.0](phase4-repeat-protocol.md), Decision A): the four
+aggregate files are `mac/short`, `mac/long`, `a37/short`, `a37/long`, and no workload can
+overwrite another's `postfix-parity-<host>.json`.
 
 Note: the attestation copy is archived **outside** the committed tree or under a git-ignored
 path; it is never committed, and only its hash appears in committed notes. Every pulled file
 is re-hashed against the manifest line before `VERIFY` accepts it
-([protocol §7.4](phase4-repeat-protocol.md#L584), §10).
+([protocol §7.4](phase4-repeat-protocol.md), §10).
 
 ## 9. Retry policy and failure taxonomy
 
@@ -461,9 +468,18 @@ The mapping is:
 | staged wheel hashes | `environment.wheel_sha256.{memdio_rs,memdio}` in every round; summary `environment.wheel_sha256` | all rounds in a cell must agree (VC-8) |
 | source commit + harness hash | `harness.script_sha256`, `harness.script_commit`, `harness.run_bench_md5` | commit is the reviewed `PHASE4_REV`; `run_bench_md5` is the pinned value |
 | cell config (rounds, seed auto) | `rounds_total`, `seed`, `seed_source` | driver never overrides the harness |
-| pulled round files | `postfix-timing-{host}-{workload}-r{NN}.json` | byte-identical to the host's file; hash verified after pull |
-| pulled summary | `postfix-parity-{host}.json` + `postfix-parity-summary-{host}.md` | byte-identical; driver does not regenerate |
+| pulled round files | `postfix-timing-{host}-{workload}-r{NN}.json` | byte-identical to the host's file; hash verified after pull; read from `results/<workload>/` |
+| pulled summary | `postfix-parity-{host}.json` + `postfix-parity-summary.md` | byte-identical; driver does not regenerate; one summary per `results/<workload>/` cell |
 | driver receipt | **nothing** — not a v1 artifact | must avoid the forbidden keys of protocol §7.2 |
+
+Aggregation and verification are deliberately outside the driver, on the pulled tree:
+`compose_parity.py` merges the four explicit per-cell `postfix-parity-<host>.json` files
+(`mac/short`, `mac/long`, `a37/short`, `a37/long`) into the cross-host view;
+`verify_manifest.py` checks each cell's `postfix-MANIFEST.txt` and artifact hashes; and
+`results_to_claims.py` emits release-note claims from the composed set (refusing when
+`n < 5`, unstable speedup, proxy semantic samples, or a missing context triple). The
+driver never re-derives aggregates, so the `postfix-parity-v1` schema and the reviewed
+harness bytes remain authoritative.
 
 Driver-side verification before handing off (mirrors VC-1…VC-8): every round's
 `gate_run_ref` equals its gate hash; `host_platform` equals the gate `host`;

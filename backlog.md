@@ -1,0 +1,71 @@
+# Backlog — memdio
+
+Updated: 2026-12-12 (Phase 2 DONE; Phase 3 in progress)
+
+Source of truth for ready work. `status.md` holds session state, `decisions.md` holds rulings.
+Plan of record: `plans/phase-plan-r5.md` (supersedes r1–r4; Phase 0 HIGH confidence, Phases 1–6 INFERRED but user-approved).
+
+## Current state
+
+- **Phase 0** — released. E1–E6 complete; E5 GREEN 18/18 both hosts; E6 4/4 accepted under the ratified E3=B contract.
+- **Phase 1** — complete. Release cut: annotated tag `v0.2.0` at `b2467ac`, both phase0 branches pushed, GitHub Release published (12 assets). `main` untouched at `c1c4848`. No PyPI publish.
+- **Phase 2 (Python CI green-up)** — IN PROGRESS this session. Root causes found and fixed in the working tree (not committed):
+  - `.github/workflows/ci.yml:24` installs `.[search,dev,benchmark]` (Option A) so `openai` is present.
+  - `pyproject.toml` pins `mcp>=1.0.0,<2` (mcp 2.x removed the v1 `Server.list_tools` decorator API).
+  - `benchmarks/longmemeval/*` import `openai`/`dotenv` lazily; `tests/test_llm.py` uses `pytest.importorskip("openai")` (Option B2 hardening).
+  - Local suite: 408 collected, 407 passed, 1 skipped; openai-blocked simulation collects cleanly.
+- **Claude docs removed** 2026-12-12 (D-010): `CLAUDE.md`, `WARP.md`, `CLAUDE_INTEGRATION.md`, `.claude/`.
+
+## Ready tasks — session 5 (IN PROGRESS)
+
+| ID | Task | Owner | Output | State |
+|---|---|---|---|---|
+| V | Final Phase 2 verification | d7c96077 | `.cao-tasks/20261212-phase2/final-verify-report.md` | DONE — all checks pass |
+| FIX-R2 | Fix `phase1-gate-execution.md` stale status + encode E3=B pass criteria | 39ec0cd2 | edits that file | DONE |
+| FIX-R3 | Repoint `phase3-wheel-matrix.md` citations to phase-plan-r5 | 4f401110 | edits that file | DONE |
+| FIX-D10a | Remove deleted-Claude refs from `phase6-ops-docs.md` | 027e2a31 | edits that file | DONE |
+| FIX-D10b | Supersession banners on `phase-plan.md`, `phase-plan-r4.md` | b0dd3b63 | edits those files | DONE |
+| P2-REV-C | Review Phase 2 CI fix diff | 21c40abb | same | DONE — APPROVED |
+| P2-REV-D | Review D-13 lazy-import diff | 756eb74f | same | DONE — APPROVED |
+
+## Delivered this session
+
+- `plans/phase1-exit-audit-20261212.md` — PASS 7/7 (3 caveats).
+- `.cao-tasks/20261212-phase2/d2-list-tools-report.md` — mcp 2.x root cause + pin.
+- `.cao-tasks/20261212-phase2/d4-ci-extras-vs-guard.md` — decision analysis (Option A vs B2).
+- `.cao-tasks/20261212-phase2/d13-lazy-import-report.md` — B2 hardening.
+- `.cao-tasks/20261212-phase2/d1-ci-extras-report.md` — Option A report.
+- `plans/phase2-failure-inventory.md`, `plans/phase3-ci-matrix-analysis.md` (reviewed APPROVED),
+- `plans/phase4-repeat-protocol.md`, `plans/phase5-harness-verify.md`,
+- `plans/phase6-stale-claims-20261212.md`, `plans/phase6-docs-consolidation-plan.md`, `plans/readme-link-check-20261212.md`, `plans/phase-plan-r5.md`.
+- Reviews: R-1 (phase2 plan, CHANGES_REQUESTED), R-2b (phase1 gate execution, CHANGES_REQUESTED), R-3 (phase3 wheel matrix, CHANGES_REQUESTED — 1 blocking), R-3c (phase3 matrix analysis, APPROVED), R-4 (phase-plan-r4 staleness, CHANGES_REQUESTED).
+
+## Phase 2 result
+
+Pushed to `origin/phase2-python-ci` (`ceced5f`), user-authorized. GitHub Actions **GREEN**: CI 3.11/3.12/3.13 success + Rust success — Phase 2 exit criterion met. `openai` ceiling `<3` added to benchmark and dev extras (llm extra unchanged).
+
+## Phase 3 — wheel/target matrix (MERGED to main a10e43e; reviews closed)
+
+Delivered and green: rust.yml interpreter guard + wheel-tag assertion (8 distinct wheels), release matrix 6 native + 1 pure, all docs/reviews. Remaining review items being closed.
+
+## Phase 4 — repeat/parity program (IN PROGRESS; harness APPROVED; Mac short run COMPLETE)
+
+Implement `run_repeats.py` + tests, orchestration spec, stats spec, Mac/Agent37 repeat runbooks, requirements map; review the harness. Execution on remote hosts awaits explicit user allow.
+
+## Next after this round
+
+1. Fix the four open Phase 4 review items and the 3 red tests in `memdio-rs/bench` (see `status.md` §Session 7 plan).
+2. Run the Agent37 repeat cell on ONE approved instance (track -> run -> delete -> track done -> cleanup check CLEAN).
+3. Then Phase 4 exit audit re-run, results commit, and the (user-gated) push/merge.
+
+## Blocked on the user
+
+1. Whether to merge `phase2-python-ci` into a release line / `main`.
+3. `main` promotion, new tags/releases, PyPI publish.
+4. Agent37/Mac remote sessions (none needed for Phase 2).
+
+## Explicitly forbidden right now
+
+- Benchmarks on the local machine.
+- Remote host access or credentials without authorization.
+- Push/tag/release.

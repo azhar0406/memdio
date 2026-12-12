@@ -263,11 +263,16 @@ python run_repeats.py \
   --gate-dir docs/releases/phase0 \
   --workdir "$WORK" \
   --attestation "$WORK/.bench-host-ok.json" \
-  --out "$WORK/results"
+  --out "$WORK/results/{short|long}"
 ```
 
 `--seed auto` means §4.3. A numeric seed is accepted only for a deliberately reproduced
 re-run, and is recorded identically.
+
+`--out` is the **cell's own** directory, `results/<workload>/` — never the shared
+`results/` root. The harness is unchanged and still writes `postfix-parity-<host>.json`
+into whatever directory it is given; per-cell directories are the runner's layout fix
+(§7.0, Decision A).
 
 ### 6.2 Behaviour
 
@@ -275,10 +280,11 @@ re-run, and is recorded identically.
    interpreter, tolerance, backend, proxy-unset, wheel hashes.
 2. For each cell in seeded order, for `r = 1..rounds`: run `run_bench.py` once with the
    gate's workload arguments, capture exit code and parse its JSON, wrap it (§7.1), write
-   `postfix-timing-{host}-{workload}-r{NN}.json`.
-3. Aggregate per §5, write `postfix-parity-{host}.json`, render
-   `postfix-parity-summary.md`.
-4. Re-hash the four gate JSONs; assert unchanged. Write `postfix-MANIFEST.txt` lines (§7.4).
+   `results/<workload>/postfix-timing-{host}-{workload}-r{NN}.json`.
+3. Aggregate per §5, write `results/<workload>/postfix-parity-{host}.json`, render
+   `results/<workload>/postfix-parity-summary.md`.
+4. Re-hash the four gate JSONs; assert unchanged. Write
+   `results/<workload>/postfix-MANIFEST.txt` lines (§7.4).
 
 **Exit codes of the repeat harness:** `0` = all requested rounds valid and artifacts
 written; `3` = one or more invalid rounds but ≥5 valid; `4` = `INSUFFICIENT_N`; `5` =
@@ -320,6 +326,34 @@ different claim and is out of scope (`plans/phase4-bench-parity.md` §4 clause 2
 
 Three artifacts plus a manifest. Field names, types and required-ness below are normative.
 `null` is a legal value only where stated; an omitted required key is a schema violation.
+
+### 7.0 Output layout — one directory per workload (Decision A)
+
+Each `(host, workload)` cell writes into its own directory; the three artifacts and the
+manifest keep their existing names:
+
+```
+results/<workload>/postfix-parity-<host>.json
+results/<workload>/postfix-parity-summary.md
+results/<workload>/postfix-timing-<host>-<workload>-r<NN>.json
+results/<workload>/postfix-MANIFEST.txt
+```
+
+That is four directories across the programme — `results/short/` and `results/long/`
+on each host — and `compose_parity.py` merges the four explicit
+`postfix-parity-<host>.json` paths into the cross-host view. `verify_manifest.py`
+checks each cell's manifest independently, and `results_to_claims.py` reads the composed
+result set; none of the three tools changes the `postfix-parity-v1` schema.
+
+**Aggregate collision (fixed).** The original single-directory layout let the second
+workload overwrite the first workload's `postfix-parity-<host>.json` (and its rendered
+`postfix-parity-summary.md`): on the Mac cell, the `long` run replaced the `short`
+aggregate in `phase4-results/mac/results`. The per-round `postfix-timing-*.json` files
+survived because their filenames carry the workload. Decision A (vote `v1797077669`,
+recorded in `decisions.md`) resolves this at the runner level — one output directory per
+workload — with the harness and the `postfix-parity-v1` schema untouched. A summary now
+contains only the workload that was run in its directory (its `workloads` object has one
+key), so consumers must read the file from the matching `results/<workload>/` path.
 
 ### 7.1 `postfix-timing-{host}-{workload}-r{NN}.json` — per round
 
@@ -647,7 +681,7 @@ calls:
 |---|---|
 | Script first | `run_repeats.py` + this schema are committed **as source** and reviewed before any remote run, so "reports reproducible from committed scripts" is literally true (`plans/phase4-bench-parity.md` §6 item 1) |
 | Results second | results committed in a **separate** commit/branch, message containing command line, host, date, wheel SHA256 (`plans/phase4-bench-parity.md` §6 item 2) |
-| Manifest | every artifact's SHA256 appended to `results/postfix-MANIFEST.txt` |
+| Manifest | every artifact's SHA256 appended to `results/<workload>/postfix-MANIFEST.txt` |
 | Never committed | credentials, tokens, instance IDs tied to credentials, `$WORK` bundles, `/tmp` scratch, absolute host paths, the attestation file |
 | Cleanup | Mac: remove `$WORK`, inboxes, staging dirs; verify absence. A37: delete instance, verify `DELETE -> deleted:true`, `GET -> 404`, empty list; no benchmark process left |
 | Authorization | no push/tag/publish/release; local commit only on explicit instruction (`decisions.md` 2026-12-11 rulings) |
