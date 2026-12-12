@@ -772,20 +772,63 @@ class StorageManager:
             return not fact_only or (r.get("tags") or "") == "fact"
 
         results, fts_ids, sem_ids = {}, [], []
-        try:
+        fts_raised = sem_raised = False
+
+        def _retrieve(fn, label):
+            """Run one retrieval leg: log every failure, retry once on lock."""
+            nonlocal fts_raised, sem_raised
+            try:
+                fn()
+            except sqlite3.OperationalError as exc:
+                if "database is locked" in str(exc):
+                    logger.warning(
+                        "%s retrieval: database is locked, retrying once", label
+                    )
+                    try:
+                        fn()
+                    except Exception:
+                        logger.exception("%s retrieval failed on retry", label)
+                        if label == "fts":
+                            fts_raised = True
+                        else:
+                            sem_raised = True
+                        return
+                else:
+                    logger.exception("%s retrieval failed", label)
+                    if label == "fts":
+                        fts_raised = True
+                    else:
+                        sem_raised = True
+                    return
+            except Exception:
+                logger.exception("%s retrieval failed", label)
+                if label == "fts":
+                    fts_raised = True
+                else:
+                    sem_raised = True
+                return
+
+        def _fts():
             for r in [x for x in self.search(query) if keep(x)][:fetch]:
                 results[r["id"]] = r
                 fts_ids.append(r["id"])
-        except Exception:
-            pass
-        try:
+
+        def _sem():
             for r in self.semantic_search(query, top_k=fetch):
                 if not keep(r):
                     continue
                 sem_ids.append(r["id"])
                 results.setdefault(r["id"], r)
-        except Exception:
-            pass
+
+        _retrieve(_fts, "fts")
+        _retrieve(_sem, "semantic")
+
+        # Never turn a total retrieval failure into a silent empty 200: if both
+        # legs raised and nothing was recovered, surface a 500 instead.
+        if fts_raised and sem_raised and not results:
+            raise RuntimeError(
+                "recall(): both FTS and semantic retrieval failed and returned no results"
+            )
 
         # Memories stored without extraction have no fact-tagged records. If
         # the routed search finds no facts, retain useful raw evidence instead
