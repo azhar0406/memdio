@@ -108,3 +108,11 @@ Implement `run_repeats.py` + tests, orchestration spec, stats spec, Mac/Agent37 
 - Benchmarks on the local machine.
 - Remote host access or credentials without authorization.
 - Push/tag/release.
+## Ready tasks — start of Phase 5 (after the user says go)
+Phase 4 is complete and pushed at `27976d7`; evidence of record is `phase4-results/mac2`, `phase4-results/a37`, `phase4-results/composed2`, and the R6 audit in `plans/phase4-exit-audit.md`.
+1. H1 harness chunk per `plans/phase5-harness-chunks.md` + `.cao-tasks/20261212-phase5/h1-h6-checklist.md` (one developer per chunk, no shared files).
+2. H2–H6 the same way, chunk by chunk; each chunk gets its own test file.
+3. Parity test matrix: implement the 21 tests in `plans/phase5-parity-test-matrix.md` against the current postfix parity schema.
+4. Reviewer pass over each chunk as it lands; Phase 5 exit per `plans/phase5-exit-criteria.md` (`.cao-tasks/20261212-phase5/exit-criteria-checklist.md`).
+5. Phase 6 items first: deferred residuals F3a/b/c, N1–N3 (`.cao-tasks/20261212-phase4/residual-disposition.md`), must-not-automate checklist already APPROVED.
+User-only: merge `phase4-repeats` → `main`, tag, release, PyPI publish.

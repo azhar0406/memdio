@@ -740,3 +740,15 @@ User: "git push origin phase4-repeats and Mac re-run with the truly frozen wheel
 - **Mac2 SHA256SUMS** extended to include `COMMAND.txt` (38 entries, all OK).
 - **Assets under review:** final exit-audit R6 (`45f533b9`), a37 bundle audit, a37 stats recompute, composed2 review, README `mac → mac2` path update, plus the R2-C1 promotion-report fix.
 - Note: a worker note claiming a `compose_parity.py:347` SyntaxError in the working tree is stale — the file compiles and its 37 tests pass; R6 must say so.
+### Session 10 — PHASE 4 GATE PASSED (final)
+- **Commit `27976d7` pushed to `origin/phase4-repeats`** (this is the user-authorized branch; further commits landed under that authorization). Tip: `27976d7`.
+- **Evidence of record:** `phase4-results/mac2/` (Mac Mini, frozen wheels, 5×2 rounds, 39 files, manifests 7/7), `phase4-results/a37/` (one instance, deleted, CLEAN, 39 files, manifests 7/7), `phase4-results/composed2/` (four cells, zero MISSING, all cell parity PASS, a37 non-decision-grade). `phase4-results/final-evidence-20261212.md` refreshed (counts corrected after review: mac2/a37 = 39 files, mac = 57).
+- **R6 exit audit:** all gate items (a–g, §7 1–5) PASS with reproduced commands; review `plans/review-phase4-exit-audit-r6-20261212.md` **APPROVED** (file hash 7bfd988e…).
+- **Reviews:** a37 results **APPROVED**; composed2 **APPROVED**; final-evidence re-review **APPROVED**. Open non-gate residuals dispositioned in `.cao-tasks/20261212-phase4/residual-disposition.md` (O4/O8 accepted; F3a/b/c, N1–N3 deferred to Phase 6).
+- **Runner state:** `2fe943b` (NO_PROXY/no_proxy unset + exit-code header) is in the pushed history; refusal tests `scripts/test_mac_runner_refusals.sh` 7/7 PASS with a no-network sentinel; runner re-reviews APPROVED.
+- **Known limitation carried forward:** Agent37 timing JSONs carry no nonce field; the attestation in `phase4-results/a37/.bench-host-ok.json` is the provenance anchor and `COMMAND.txt` says so explicitly. The provenance-check working note had one finding about a stale draft; the artifact itself is accurate.
+- **Remote cleanup:** Agent37 instance deleted and tracked-closed by the runner, `cleanup check` CLEAN at 22:17; supervisor cleanup repeated at session end (see final report).
+### Next phase (awaiting the user's go)
+- **Phase 5** — harness + parity test implementation. Ready inputs: `plans/phase5-harness-chunks.md` (H1–H6, review r2 APPROVED), `plans/phase5-parity-test-matrix.md`, `plans/phase5-exit-criteria.md`, `.cao-tasks/20261212-phase5/h1-h6-checklist.md`. No source changes were made this session.
+- **Phase 6** — docs consolidation: `plans/phase6-execution-plan.md`, `.cao-tasks/20261212-phase6/must-not-automate-checklist.md`; the deferred residuals above are its first items.
+- User-only items still open: merge `phase4-repeats` to `main`, tag, release, PyPI publish.
