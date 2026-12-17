@@ -276,7 +276,7 @@ grep -n 'Stale / deprecated' -A 8 phase5-results/INDEX.md
 
 ## 8. Live facts at capture (recheck; do not copy forward)
 
-- HEAD `e2e7ea6` at 10:07Z (moved during the session); branch `phase5-parity`;
+- HEAD `e2e7ea6` at 10:07Z, then `df57c10` at the last check; branch `phase5-parity`;
   `phase5-results` tracked and clean.
 - Requirement text: `plans/phase5-ci-evidence-plan.md:73–75`; exit-criteria only sets proof
   commands and the CI-recorded-results rule (`:3`).
