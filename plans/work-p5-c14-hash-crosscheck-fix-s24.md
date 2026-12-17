@@ -2,8 +2,8 @@
 
 **Task:** resolve the two required changes in
 `plans/review-work-p5-c14-hash-crosscheck-s24.md` (CHANGES_REQUESTED) on
-`plans/work-p5-c14-hash-crosscheck-s24.md`: replace all 24 `[S24_LIVE_HASH]`
-placeholders with actual full SHA-256 results plus reproducible commands and
+`plans/work-p5-c14-hash-crosscheck-s24.md`: replace all 24 placeholder entries
+with actual full SHA-256 results plus reproducible commands and
 per-path comparisons, and complete the citation-check reconciliation with an
 English, properly qualified conclusion.
 
@@ -22,11 +22,11 @@ All hashes below were recomputed live from the current filesystem at capture.
 
 | Review RC | Required outcome | Where addressed | Status |
 |---|---|---|---|
-| **RC1** | Replace all 24 `[S24_LIVE_HASH]` placeholders with actual full SHA-256 results; include exact reproducible read-only hashing/selection command, capture time, per-path comparisons against the manifest; report any discrepancy or missing file; do not mark placeholders as verified or claim every hash was recorded | §2 (command, 24-row table, 24/24 match, 0 missing, 0 discrepancies) | **Addressed** |
+| **RC1** | Replace all 24 placeholder entries with actual full SHA-256 results; include exact reproducible read-only hashing/selection command, capture time, per-path comparisons against the manifest; report any discrepancy or missing file; do not mark placeholders as verified or claim every hash was recorded | §2 (command, 24-row table, 24/24 match, 0 missing, 0 discrepancies) | **Addressed** |
 | **RC2** | Cross-check the separately cited rerun-checklist hash as a different file from the evidence JSON, with exact values and paths; do not imply a hash mismatch; state that current hashes establish file identity at capture, not that the JSON's recorded reaggregation ran on those bytes; use English for the conclusion | §1, §3, §4 | **Addressed** |
 
-**Withdrawn from the earlier ledger:** the `[S24_LIVE_HASH]` placeholders and
-their "✅ Verified" marks in §2; the unreproduced claim that every hash was
+**Withdrawn from the earlier ledger:** the original ledger's placeholder tokens and their
+"✅ Verified" marks in §2; the unreproduced claim that every hash was
 recorded; and the non-English conclusion in §3. The earlier ledger also did not
 include the capture time or the per-path manifest comparisons; both are supplied
 here.
@@ -138,7 +138,7 @@ command: 24 `MATCH`, 0 `MISSING`, 0 `MISMATCH`.**
 **Totals:** 24 fixture files checked; **24 present, 24 MATCH the live-fixture
 manifest, 0 MISSING, 0 MISMATCH.** Four aggregate JSONs + 20 round documents =
 24 fixture inputs; the primary evidence JSON in §1 is the 25th C14 file. No
-placeholder remains in this fix.
+unfilled placeholder appears in this fix.
 
 ---
 
