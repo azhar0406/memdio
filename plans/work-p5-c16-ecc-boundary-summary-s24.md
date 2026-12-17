@@ -35,3 +35,25 @@
 (`hello` → 37 bytes, fallback returns 37, native `b"hello"`.) Rule: the fallback is correct only when every block is full (length a multiple of 223); otherwise it appends the final block's parity. The encoding side is identical (`enc_eq=True` everywhere).
 
 Corruption cases (`:100-108`, 255-byte block): a flipped data byte is corrected by native (`eq=True`) but not by the fallback (`eq=False`); flipped parity bytes are `eq=True` on both because the fallback ignores parity. Full-frame `encode`/`decode` round-trips are byte-identical and hide this, because zlib tolerates trailing data (`:110-120`).
+
+## 3. Test expectations (`:121-129` "Required follow-up", no exception)
+
+1. Add the regression matrix as exact tests: clean lengths 0/1/32/33/222/223/224/254/255/446/447 (and 500 as run), data-byte, one-parity-byte and multi-parity-byte corruption, and the full-frame CRC path.
+2. Fix the fallback strip (or obtain an explicit user ruling), and decide whether the fallback must also *correct* (that changes the documented contract).
+3. Rebuild the native extension from the frozen source (`maturin build` at `dfdef82e`), re-run the probe, and record the new `.so` hash and source commit before attributing results to frozen source.
+4. No exception is approved: N2 covers malformed-blob accept/reject only.
+
+Test-design consequences from source: for a partial final block the fallback currently returns `data+32`, so a test asserting `len(decode(encode(x))) == len(x)` for non-multiples of 223 must fail today; for multiples of 223 it passes. A corruption test must assert the *corrected* content, not just length, to separate native correction from fallback strip-only.
+
+## 4. Facts that remain runtime-only
+
+The static check (`plans/work-p5-c16-ecc-static-check-s24.md` §3.2-§3.3) confirms every cited line, constant, hash, size and export claim, but the numeric probe outputs (37 bytes, `eq` flags, 55,680/67,200/63,360 samples) are measured values it did not re-execute; its scratch script `/tmp/opencode/c16fix/probe_ecc.py` is not archived as evidence. Re-proving them needs a separate read-only probe run.
+
+## 5. Files
+
+| Path | Status |
+|---|---|
+| `plans/work-p5-c16-ecc-boundary-summary-s24.md` | This summary (new) |
+| `plans/work-p5-c16-deviation-disposition-fix-s24.md`, `plans/work-p5-c16-ecc-static-check-s24.md`, `phase5-results/c16-divergence-review.md` | Read only |
+
+Read-only. No source edit, no probe, no Git mutation.
