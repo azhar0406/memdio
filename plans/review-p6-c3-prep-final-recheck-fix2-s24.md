@@ -1,0 +1,11 @@
+# Review — P6 C3 prep final recheck fix2 (s24)
+
+**Verdict: CHANGES_REQUESTED.** The hidden-entry discussion and two-part control-file protection are improved, but the three governing RCs are not closed.
+
+## Required changes
+
+1. **Provide the actual comparable reproduction (RC1).** §1.3 contains only imports and `# ... [Script logic from /tmp/c3_census_v2.py] ...`; it cannot reproduce any reported count. Supply a complete self-contained command/script including the literal 12-file `LIVE_SET`, tracked/untracked/ignored enumeration, exact core-normalization/pairing rules, and collision checks. Include the approved baseline and a like-for-like **old-filter** census as well as the live-exclusion census, with tracked/untracked/orphan/collision figures in both scopes. Compare saved path sets or retain a clearly labelled net-drift-only statement; the current per-file inventory still needs reclassification. Stamp actual capture UTC/HEAD and concurrent-write limits.
+2. **Use regular-file and directory definitions consistently (RC2).** `plans/*.md` / “any item matching `*.md`” is not a regular-file test and can include a matching directory. Enumerate top-level entries, hidden entries, regular files, directories and Markdown regular files explicitly; apply the same predicates in every scope and in the executable reproduction. Do not claim “total reproducibility” from the placeholder or arithmetic alone.
+3. **Remove the remaining execution-approval implication and restore all retained protections (RC1/RC3).** §4's “safe-move candidates” and “approved move sequence” contradict the required census-only/no-move-approval framing; no such approval is established here. State that this task performed no C3 operation, all unsafe original execution recommendations remain superseded, and the D-003/content-edit holds still apply. Retain not only the strict zero-FAIL/WARN post-move gate but also the required **independent occurrence-aware baseline/diff**. The two stated control-file prerequisites (reviewed replacement plus approved reference-update plan) should remain.
+
+Read-only review; no census output was accepted as reproduced from the non-runnable placeholder, and no files or Git state were modified.
