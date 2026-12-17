@@ -164,6 +164,7 @@ before any classification.
 
 The stale headings are corrected here (D1 retracted, D4 rescinded); D1′ is not dropped; the D3-ECC
 row carries both the demonstrated installed-pair status and the source-attribution limit.
+
 ## §C — D3 / D3-ECC independent re-analysis (no invented outcome)
 
 ### C.1 Installed-pair ECC evidence — carried forward from the reviewed disposition probe
@@ -233,12 +234,12 @@ frozen-source full-frame `Ok`/`None` result.
 ### C.2 Static code analysis (re-anchored to the completion HEAD)
 
 - **Rust, full blocks** (`memdio-rs/src/lib.rs:160–198`): each block of `data_size + nsym` (255)
-  bytes goes through `gf.decode_block` (`:167–176`); a failure propagates as
-  `InvalidData` (`:172–174`).
+  bytes goes through `gf.decode_block` (`:167–176`); a decode failure is mapped to
+  `InvalidData` and propagated with `?` (`:169–172`).
 - **Rust, trailing partial block** (`:177–194`): a remainder in `[nsym+1, 254]` also calls
   `decode_block` (`:181`); on `Ok` it keeps `corrected[..block.len()-nsym]` (`:182–185`), on `Err`
-  it keeps `block[..block.len()-nsym]` **verbatim** and breaks (`:186–193`). That silent fallback is
-  the D3 risk: corruption in the final partial block is not surfaced by the ECC layer.
+  it keeps `block[..block.len()-nsym]` **verbatim** (`:187–192`) and breaks (`:194`). That silent
+  fallback is the D3 risk: corruption in the final partial block is not surfaced by the ECC layer.
 - **Rust caller** `decode_bytes_with_header` (`:541–557`): header parse (`:542–545`) → length check
   (`:546–548`) → **CRC check** (`:550–552`) → `ReedSolomonECC::decode` (`:553`) → on ECC error
   fall back to the raw payload (`:554`) → conditional `zlib_decompress` (`:555`) → UTF-8 (`:556`).
@@ -248,7 +249,7 @@ frozen-source full-frame `Ok`/`None` result.
 - **Python caller** `decode` (`:353–371`): header (`:359–362`) → length check (`:363–364`) →
   **CRC check** (`:366–367`) → `ecc_decode` (`:368`) → conditional `zlib.decompress` (`:369–370`)
   → UTF-8 (same `try` block).
-- `memdio_rs/_loader.py:56–70` and `:92–95` expose `ecc_encode`/`ecc_decode` for both backends,
+- `memdio_rs/_loader.py:56–70` and `:94–95` expose `ecc_encode`/`ecc_decode` for both backends,
   which is why C.1 is a **public-surface** divergence and not an internal helper detail.
 
 ### C.3 Test coverage — from the quoted searches, not executed coverage
@@ -401,6 +402,7 @@ global shipped-caller searches with dirty state, the quoted test-coverage search
 independently checked same-input example with its provenance limit (or an explicit "unproven") can
 support a D3/D3-ECC/D5 classification.*
 ````
+
 ---
 
 ## 3. Verification log for the drafted claims (read-only, draft session)
@@ -427,7 +429,7 @@ GNU sed 4.9 · Python 3.11.2 · branch `phase5-parity` @ `97c5c8c` · capture 10
 | D4 evidence | `grep -n 'except ImportError' memdio_rs/__init__.py` | no matches (exit 1); only `_loader.py:75,80` raise it for opt-in/self-check |
 | H8 live | `grep -n 'sincos_poly'` | `dsp.rs:109` (+ uses 130/135/400); `__init__.py:220` (+ 285/293) |
 | D2 anchors | `sed -n '204,224p' memdio-rs/src/dsp.rs`; `grep -n rfftfreq` | pad comment 204–205, `target = n*4` 209, pow2 loop 210–212, freqs 221–224; `__init__.py:323` |
-| D3 Rust | `sed -n '160,198p'`; `sed -n '541,557p'` | decode 160–198 (partial 177–194, Err keep-prefix 186–190); caller 541–557 (CRC 550, ECC 553, raw fallback 554, zlib 555) |
+| D3 Rust | `sed -n '160,198p'`; `sed -n '541,557p'` | decode 160–198 (partial 177–194, Err keep-prefix 187–192 + break 194); caller 541–557 (CRC 550, ECC 553, raw fallback 554, zlib 555) |
 | D3 Python | `sed -n '163,178p'`; `sed -n '353,371p'` | `ecc_decode` 163–178 (loop 172–175, remainder 176–177, no error path); `decode` 353–371 (CRC 366, ecc 368, zlib 370) |
 | ECC coverage grep | `grep -rn -E 'ecc_decode\|ecc_encode' tests memdio-rs/tests memdio_rs` | `__init__.py` 7, `_loader.py` 4, test_rust_extension 9, native_python_byte_parity 9, codec_determinism 7, codec_parity_matrix 5, loader_pipeline_parity 3, _parity_native 2 |
 | corruption grep | `grep -rn -E 'RS_CORRUPTED\|…\|corrupt\|CRC\|crc\|zlib\|malformed' tests memdio-rs/tests` | hits in 19 files incl. reedsolo 81, parity_goldens 42, byte_parity 37, codec_parity_matrix 37 |

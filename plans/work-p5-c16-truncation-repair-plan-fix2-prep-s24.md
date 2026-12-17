@@ -119,7 +119,7 @@ Observed at 10:26Z:
 
 - ECC tests: `tests/_parity_native.py`, `test_codec_parity_matrix.py`, `test_native_python_byte_parity.py`, `test_rust_extension.py`, `test_codec_determinism.py`, `test_loader_pipeline_parity.py`; Rust `memdio-rs/tests/dsp_parity_and_ecc.rs`.
 - Corruption: `test_codec_parity_matrix.py:349` `test_p_c06_c4_corruption` exercises the **native** `rust.ecc_decode` (1/8/16 correctable, 17 rejected) against golden `RS_CORRUPTED` vectors; the Python side uses `_rs_decode` (reedsolo at `:169`), not the fallback `memdio_rs.ecc_decode`.
-- Fallback `memdio_rs.ecc_decode` is tested only in `test_rust_extension.py:77,80,87,95,114`, always as `[:len(data)]` prefix or full-block equality; `test_short_final_chunk_not_padded:95` is a short-final-block case but asserts only the prefix, which the parity bytes satisfy. No test asserts a short-final-block fallback decode **equals** the input, so the demonstrated divergence is not covered.
+- Fallback `memdio_rs.ecc_decode` is tested only in `test_rust_extension.py:77,80,87,95,114`, always as `[:len(data)]` prefix or full-block equality; `test_short_final_chunk_not_padded` (def `:89`, assertion `:95`) is a short-final-block case but asserts only the prefix, which the parity bytes satisfy. No test asserts a short-final-block fallback decode **equals** the input, so the demonstrated divergence is not covered.
 - Rust CRC-vs-ECC: `dsp_parity_and_ecc.rs` §`crc_vs_ecc` (`:208+`) covers `mc3m_decode` vs `mc3m_decode_ecc` correction.
 - zlib: `test_codec_parity_matrix.py`, `test_native_python_byte_parity.py`, `test_loader_pipeline_parity.py`, `test_rust_dsp_cross_language.py`, `test_rust_extension.py`, `test_reedsolo_dependency.py`.
 
