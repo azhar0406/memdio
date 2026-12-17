@@ -64,7 +64,7 @@ Before any later reviewer treats an inbound result as comprehensive, specify and
    and fragment separation, URL decoding, normalization, case rules, symlinks, aliases, and
    extension/index conventions explicitly. Save each occurrence with source path/line, kind,
    raw destination, normalized target, resolved path and status.
-4. Positive and negative edge controls in each syntax category above, including paths with
+4. Both positive and negative edge controls in each syntax category above, including paths with
    `?query`, `%XX` encodings, leading `/`, Markdown image destinations and wiki path/alias forms.
    Test more than the single ordinary inline link in `decisions.md`.
 5. Report exact command/version, root, time, path-set identity and output. Label the result as
