@@ -93,8 +93,8 @@ git rev-list --count 0bd1886..HEAD                          # 14 at capture
 git cat-file -e 247412e:plans/phase6-c7-deferred-plan-fix4-s24.md; echo $?
 ```
 
-Expected: `1`, with `fatal: path 'plans/phase6-c7-deferred-plan-fix4-s24.md' exists on disk, but not
-in '247412e'`. (The file was authored 09:35–09:38Z per fix4:16 and first committed in `a10cb34`.)
+Expected: `128` (fatal: path … exists on disk, but not in '247412e'). (The file was authored
+09:35–09:38Z per fix4:16 and first committed in `a10cb34`.)
 
 **F1.4 — the 432-line identity in `a10cb34`.**
 
@@ -118,7 +118,7 @@ git diff 0bd1886..HEAD -- plans/phase6-c7-deferred-plan-fix4-s24.md      # empty
 **F1.6 — the only difference between the two versions is the 4-line concurrent-session note.**
 
 ```bash
-git diff --numstat a10cb34 0bd1886 -- plans/phase6-c7-deferred-plan-fix4-s24.md   # 4	0
+git diff --numstat a10cb34 0bd1886 -- plans/phase6-c7-deferred-plan-fix4-s24.md | cut -f1,2 | tr '\t' ' '   # 4 0
 git diff a10cb34 0bd1886 -- plans/phase6-c7-deferred-plan-fix4-s24.md \
   | grep '^+[^+]' | wc -l                                                        # 4
 ```
@@ -273,12 +273,143 @@ the record** and is a user/authorized-actor question, not something the prep not
 | **T2.1** | `decisions.md:63` is quoted with its exact words: `Phases 1-6` (ASCII), `APPROVED by USER`, `as written in \`plans/phase-plan-r4.md\``, the `remain INFERRED where marked` parenthetical, and the `HOLD for explicit user go before Phase 1 execution` clause. | `grep -n 'Phases 1-6' "$NOTE"`; the hit(s) must contain `decisions.md:63`/`L63`, `phase-plan-r4.md`, `APPROVED`, `HOLD`. | ASCII hyphen silently replaced by en dash in the quoted ruling; HOLD clause omitted. |
 | **T2.2** | The approval's provenance is stated: USER RULINGS block, 2026-12-11, session 4 (`decisions.md:58`). | Same paragraph as T2.1. | Approval presented as undated or as a later act. |
 | **T2.3** | R5's self-label is quoted from `r5:15` (and `r4:12` noted as identical), keeping the en dash in `Phases 1–6` and the words `unapproved` / `INFERRED`. | `grep -n 'r5:15\|r5 L15' "$NOTE"`; hit contains `1–6` and `INFERRED`. | Quote attributed to `decisions.md`; r5:15/r4:12 identity dropped. |
-| **T2.4** | The two are presented as a revision/authority question for authorized reconciliation — not as a settled "R5 is unapproved" fact and not as "R5 is approved". | Locate the r5 row (`:61` today) and its neighbours; at least one unit contains `revision` or `authority` **and** `reconcil`. | Either unqualified conclusion appears as current fact. |
+| **T2.4** | The two are presented as a revision/authority question for authorized reconciliation — not as a settled "R5 is unapproved" fact and not as "R5 is approved". | Within 400 characters of `decisions.md:63` **and** of `r5:15`, the text contains `reconcil`/`authority`/`revision`. | Either unqualified conclusion appears as the current fact. |
 | **T2.5** | R5's status-only nature is stated with its basis: `r5:4` ("copies R4 verbatim except for the stale status claims") and `r5:12` (supersedes R4; "corrects only its stale status claims"). | `grep -n 'r5:4\|r5:12' "$NOTE"`; hits contain `verbatim`/`status claims` and `supersedes`. | R5 described as substantive plan change or as a fresh unapproved plan. |
-| **T2.6** | The absence of any `decisions.md` entry naming `plans/phase-plan-r5.md` is stated as the evidence that the R4→R5 question is open. | `grep -n 'phase-plan-r5' "$NOTE"`; hit contains `no`/`none`/`not` or quotes F2.3. | Note claims a recorded R5 approval, or claims a recorded rejection. |
+| **T2.6** | The absence of any `decisions.md` entry naming `plans/phase-plan-r5.md` is stated as the evidence that the R4→R5 question is open. | Within 400 characters of `phase-plan-r5`/`R5`: `(no|not|never) … (entry|approval|record|named|mentioned)`. | Note claims a recorded R5 approval, or a recorded rejection. |
 | **T2.7** | The four approval/authorization objects stay distinct (F2.6): plan revision `:63`; push/tag/release `:62`; E6 execution D-009 `:73–75`; release cut `:78–86` (and D-011 `:87–89` for the `phase2-python-ci` push only). | Read the approval section; all four refs present, none merged into "the plan is approved to execute". | "Approved" used to imply execution authorization or release authorization. |
 | **T2.8** | The Phase 1 execution HOLD is retained, not lifted or declared satisfied. | `grep -n 'HOLD' "$NOTE"`; hit ties to `decisions.md:63`. | HOLD described as historical/lifted. |
 | **T2.9** | The `:102` row (release-cut approval limited to the 2026-12-11 acts) is not rewritten into a general future authorization. | Read the row; compare with F2.6 row 4. | "release-cut approval" generalised. |
 | **T2.10** | No new approval is inferred and no `decisions.md`/plan edit is proposed as done by this prep. | Read the closing mode note; `git status --porcelain decisions.md` empty (F2.1 whole-file hash unchanged). | The note claims the reconciliation is settled by itself. |
 
-<!--P6-->
+---
+
+## 6. Copy-paste check block (read-only; exits non-zero on failure)
+
+```bash
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 2
+NOTE="${NOTE:-plans/work-p6-c7-fix4-prep-note-s24.md}"
+fail=0
+ok(){ printf 'PASS %s\n' "$1"; }
+no(){ printf 'FAIL %s :: %s\n' "$1" "${2:-}"; fail=$((fail+1)); }
+eq(){ [ "$2" = "$3" ] && ok "$1" || no "$1" "expected[$2] actual[$3]"; }
+match(){ grep -qE -- "$2" "$NOTE" && ok "$1" || no "$1" "missing: $2"; }
+nomatch(){ grep -qE -- "$2" "$NOTE" && no "$1" "forbidden: $2" || ok "$1"; }
+near(){ python3 - "$NOTE" "$2" "$3" <<'PY'
+import sys,re
+p,a,b=sys.argv[1],re.compile(sys.argv[2]),re.compile(sys.argv[3])
+t=open(p,encoding='utf-8').read()
+for m in a.finditer(t):
+    if b.search(t[max(0,m.start()-400):m.end()+400]): raise SystemExit(0)
+raise SystemExit(1)
+PY
+[ $? -eq 0 ] && ok "$1" || no "$1" "not within 400 chars: $2 / $3"; }
+
+# ---- pins (stop if the inputs moved) ----
+eq P1 "$(sha256sum decisions.md | cut -d' ' -f1)" e0b8fdf79d1261bdeb9d9c657deb47fca20d70d06b3de097296f2e7b2c86da42
+eq P2 "$(sha256sum plans/phase-plan-r4.md | cut -d' ' -f1)" 4e6f42b1c87904b62aecc7749585f8ea34b3fb7e55340de8d91820c321143fb2
+eq P3 "$(sha256sum plans/phase-plan-r5.md | cut -d' ' -f1)" 5c61b795851d1ae87541dceb0a363c5bcf3aa3463e162771fa4fbc7d146f1b16
+eq P4 "$(sha256sum plans/phase6-c7-deferred-plan-fix4-s24.md | cut -d' ' -f1)" 5caa3143c9e417ccef79c394c9458d463148a0e44f5d551994ab1ef8388e1ad8
+eq P5 "$(sha256sum /tmp/opencode/c13_runs.json | cut -d' ' -f1)" f42757c05254428c70c8c2540e779cfc53da850410c183524b437514bf3df8b6
+eq P6 "$(sha256sum plans/review-work-p6-c7-fix4-prep-note-s24.md | cut -d' ' -f1)" 8656477cdde40ee0ea0e8f7058d7b7725937fb390b3c72a2befd6877c2955a59
+
+# ---- RC1 ground truth ----
+eq F1.1a "$(git show -s --format='%H|%cI|%s' 247412e)" '247412e387676cc0f71b90ed9de1ebdb94fe47e2|2026-12-17T09:33:19+00:00|wip(s24): batch queue fixes for c7/c13/c12/ledger/c4 reviews'
+eq F1.1b "$(git show -s --format='%H|%cI' a10cb34)" 'a10cb349d3444e9e6f0ec408d0634701372550c6|2026-12-17T09:39:43+00:00'
+eq F1.1c "$(git show -s --format='%H|%cI' 0bd1886)" '0bd188692aeb4c03c99bad0493457ae638bb4277|2026-12-17T09:43:34+00:00'
+eq F1.2a "$(git rev-list --count 247412e..a10cb34)" 2
+eq F1.2b "$(git rev-list --count a10cb34..0bd1886)" 1
+git cat-file -e 247412e:plans/phase6-c7-deferred-plan-fix4-s24.md 2>/dev/null; eq F1.3 "$?" 128
+eq F1.4a "$(git show a10cb34:plans/phase6-c7-deferred-plan-fix4-s24.md | wc -l -c | awk '{print $1, $2}')" '432 33625'
+eq F1.4b "$(git show a10cb34:plans/phase6-c7-deferred-plan-fix4-s24.md | sha256sum | cut -d' ' -f1)" 58bd5d52187e2636af6b36933c5c64769ece7cbed1fac52b3d80a498e9159427
+eq F1.5a "$(git show 0bd1886:plans/phase6-c7-deferred-plan-fix4-s24.md | wc -l -c | awk '{print $1, $2}')" '436 33957'
+eq F1.5b "$(git show 0bd1886:plans/phase6-c7-deferred-plan-fix4-s24.md | sha256sum | cut -d' ' -f1)" 5caa3143c9e417ccef79c394c9458d463148a0e44f5d551994ab1ef8388e1ad8
+eq F1.6 "$(git diff --numstat a10cb34 0bd1886 -- plans/phase6-c7-deferred-plan-fix4-s24.md | cut -f1,2 | tr '\t' ' ')" '4 0'
+eq F1.8a "$(stat -c '%s' /tmp/opencode/c13_runs.json)" 146726
+eq F1.8b "$(python3 -c "import json;d=json.load(open('/tmp/opencode/c13_runs.json'));print(d['total_count'],len(d['workflow_runs']))")" '10 10'
+eq F1.9 "$(git show 247412e:plans/review-phase6-c7-deferred-plan-fix3-s24.md | sha256sum | cut -d' ' -f1)" c7acd63b7d65bd2ca0a6df6cbe1363c2c9f1ec9cc66bcc3287e1f19ab563a6bf
+```
+
+If any `P*` or `F*` line fails, stop: re-anchor (the worktree moved) and do not score the T-checks.
+
+```bash
+# ---- RC1 target checks (run only after all pins/F-checks pass) ----
+[ -f "$NOTE" ] || { echo "NOTE missing: $NOTE"; exit 2; }
+near T1.1  '247412e' '09:33:19'
+near T1.2  '247412e' 'not in|absent|not contained|does not exist|first committed|first appears|authored|written 09:3'
+near T1.3  'a10cb34' '09:39:43'
+near T1.4  '0bd1886' '09:43:34'
+match T1.5a '58bd5d52'
+match T1.5b '5caa3143'
+nomatch T1.6a 'independent 09:35:03'
+near T1.6b 'c13_runs\.json' '09:34:13'
+near T1.7  'total_count' '10'
+nomatch T1.9 'Independent read-only parity API snapshot'
+
+# ---- RC2 target checks ----
+near T2.1a 'decisions\.md:63' 'HOLD for explicit user go'
+match T2.1b 'Phases 1-6 — APPROVED by USER'
+match T2.1c 'phase-plan-r4\.md'
+near T2.2  'decisions\.md:63' '2026-12-11'
+match T2.3a 'r5:15|r5 L15|r5 line 15'
+near T2.3b 'r5:15|r5 L15|r5 line 15' 'INFERRED'
+near T2.4a 'decisions\.md:63' 'reconcil|authority|revision'
+near T2.4b 'r5:15|r5 L15|r5 line 15' 'reconcil|authority|revision'
+near T2.5  'r5:1?2|r5:4' 'status'
+near T2.6  'phase-plan-r5|R5' '(no|No|not|never)[^.]{0,60}(entry|approval|approve|record|named|mentioned)'
+match T2.7a 'D-009|:73'
+match T2.7b ':78|78–86'
+near T2.8  'HOLD' 'decisions\.md:63|:63'
+git diff --quiet -- decisions.md && ok T2.10 || no T2.10 'decisions.md dirty'
+
+printf '\nfailures=%d\n' "$fail"
+[ "$fail" -eq 0 ] || exit 1
+```
+
+Expected result on a correct fix: every line `PASS`, `failures=0`, exit 0. Measured on the
+**unfixed** note at capture: all `P`/`F` lines pass, `T1.1`, `T1.3`, `T1.4`, `T1.7`, `T2.3a/b`,
+`T2.7a/b` and `T2.10` pass (those facts are already present), and **`T1.2`, `T1.6a`, `T1.6b`,
+`T1.9`, `T2.1a`, `T2.1b`, `T2.2`, `T2.4a`, `T2.4b`, `T2.5`, `T2.6`, `T2.8` fail** — the pre-fix
+fingerprint (12 failures). A fix that leaves that set unchanged has not addressed the RCs; a fix
+that passes everything has.
+
+---
+
+## 7. Interpretation, non-goals and limits
+
+| Check result | Meaning |
+|---|---|
+| `P*` fails | An input moved. Re-anchor: `git log --oneline -3`, `sha256sum` the input, and update the expected value **only** with a new capture stamp. |
+| `F1.1`–`F1.9` fail | History or the retained snapshot changed (`rebase`, amend, new commit reusing a path). Treat every T-check as unanchored. |
+| `F2.1` fails | `decisions.md` changed: stop; the approval wording must be re-read before any RC2 verdict. |
+| `T1.6a`/`T1.9` fail | The unsupported "independent 09:35:03–09:35:45Z" provenance is still asserted. |
+| `T2.1a`/`T2.3a` fail | The approval or the R5 self-label is missing; RC2 is not addressed. |
+| `T2.4` fails | Both facts are present but still not framed as a revision/authority question — the RC's actual demand. |
+
+**These checks do not decide the substantive question.** Whether the 2026-12-11 approval of
+"Phases 1-6 as written in `plans/phase-plan-r4.md`" extends to R5's status-only revision is a
+user/authorized-actor determination. The checks only require the corrected note to (a) state both
+recorded facts exactly, (b) keep confidence label, plan-revision approval and execution
+authorization distinct, and (c) present the reconciliation as open.
+
+They also do **not**: re-query the GitHub API (network is not used), prove that fix4's claimed
+09:35:53Z read happened (no response was retained), or upgrade a file mtime into provenance. A file
+mtime is evidence of the last local write, nothing more; `c13_runs.json` is corroboration of *content
+at or after 09:33:28Z*, not of *who fetched it when*.
+
+**Drift discipline:** all expected values are stamped 2026-12-17T10:31–10:37Z at HEAD `0eb083c`. The
+worktree is shared and HEAD moves; a later verifier must re-derive F1.1–F1.9 before applying
+T-checks, and must record its own HEAD, UTC time and the corrected file's SHA-256 in its report.
+
+---
+
+## 8. Read-only confirmation
+
+Only this file was written. No source, plan, review, decision, evidence or workflow file was
+edited; `decisions.md`, `plans/phase-plan-r4.md`, `plans/phase-plan-r5.md`,
+`plans/phase6-c7-deferred-plan-fix4-s24.md`, `plans/work-p6-c7-fix4-prep-note-s24.md` and
+`plans/review-work-p6-c7-fix4-prep-note-s24.md` are git-clean and hash-identical to the pins above.
+No Git mutation, no commit, no network call, no test, build or benchmark. `/tmp/opencode` was used
+only for the retained snapshot already present and for no new artifact.
+
+*Read-only prep; this document proposes no fix wording and makes no verdict on the corrected note.*
