@@ -16,6 +16,10 @@ The suite asserts, for every documented value of the opt-in
   otherwise;
 * the active backend produces the same golden MEM3 frame as the pure-Python
   reference (both paths byte-identical, contract **N3**);
+* when ``memdio_rs_native`` *is* importable in the test interpreter, an opt-in
+  run must actually **select** the Rust backend (``backend() == "rust"``) in the
+  same interpreter/environment — a silent fallback is a failure there, not an
+  allowed outcome (``test_native_present_opt_in_selects_rust_and_frames_match``);
 
 and proves the cases do not leak environment into one another: each case is
 evaluated in an isolated subprocess with a controlled environment, and neither
@@ -33,6 +37,8 @@ import os
 import struct
 import subprocess
 import sys
+
+import pytest
 
 # ---------------------------------------------------------------------------
 # The opt-in contract
@@ -98,6 +104,7 @@ _CASE_PROBE = r"""
 import json
 import os
 import struct
+import sys
 
 
 def _main():
@@ -117,12 +124,43 @@ def _main():
             "using_rust": loader.using_rust(),
             "fallback_reason": loader.fallback_reason(),
             "frame_hex": frame.hex(),
+            "exe": sys.executable,
+            "prefix": sys.prefix,
+            "env_use_rust": os.environ.get("MEMDIO_USE_RUST"),
         }
     except Exception as exc:  # noqa: BLE001 - surfaced to the test as a failure
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
 print(json.dumps(_main()))
+"""
+
+# Reports whether the compiled extension is importable in *this* interpreter and
+# which interpreter that is, so the native-present test below can prove it ran in
+# the same interpreter/environment as the test suite (P5-E native-vs-fallback).
+_NATIVE_PROBE = r"""
+import json
+import sys
+
+try:
+    import memdio_rs_native as native
+except Exception as exc:  # noqa: BLE001 - absence is a fact, not an error here
+    report = {
+        "ok": True,
+        "native": False,
+        "error": f"{type(exc).__name__}: {exc}",
+        "exe": sys.executable,
+        "prefix": sys.prefix,
+    }
+else:
+    report = {
+        "ok": True,
+        "native": True,
+        "module": getattr(native, "__file__", None),
+        "exe": sys.executable,
+        "prefix": sys.prefix,
+    }
+print(json.dumps(report))
 """
 
 
@@ -187,6 +225,18 @@ def _golden_frames() -> dict:
         )
         _GOLDEN = raw["frames"]
     return _GOLDEN
+
+
+_NATIVE: dict | None = None
+
+
+def _native_state() -> dict:
+    """Was ``memdio_rs_native`` importable in the same interpreter as the tests?"""
+
+    global _NATIVE
+    if _NATIVE is None:
+        _NATIVE = _run_probe(_NATIVE_PROBE)
+    return _NATIVE
 
 
 def _case(value, text: str) -> dict:
@@ -268,6 +318,67 @@ def test_opt_in_values_use_native_when_available():
         assert report["using_rust"] == (report["backend"] == "rust"), label
         if report["using_rust"]:
             assert report["fallback_reason"] is None, label
+
+
+def test_native_present_opt_in_selects_rust_and_frames_match():
+    """A native-present opt-in run must *select* Rust — fallback is a failure.
+
+    ``test_opt_in_values_use_native_when_available`` only keeps backend and
+    using_rust consistent, so it would also pass if the loader silently fell
+    back while the extension was importable. This test closes that gap for the
+    native-present case, in the same interpreter/environment the suite uses:
+
+    * the probe interpreter must be this test interpreter (``sys.executable``)
+      with the same ``sys.prefix``, carrying exactly the injected opt-in value;
+    * when ``memdio_rs_native`` imports, every opt-in spelling must report
+      ``backend() == "rust"``, ``using_rust() is True``, ``fallback_reason() is
+      None``, and the framed MEM3 bytes must equal the pure-Python golden;
+    * when the extension cannot be imported at all, the opt-in is asserted to
+      fall back honestly and only then is the test skipped.
+    """
+
+    native = _native_state()
+    assert native["exe"] == sys.executable, (
+        f"native probe ran in {native['exe']!r}, tests run in {sys.executable!r}"
+    )
+    assert native["prefix"] == sys.prefix, (
+        f"native probe prefix {native['prefix']!r} != test prefix {sys.prefix!r}"
+    )
+    golden = _golden_frames()
+
+    for label, value in _CASES:
+        if label not in OPT_IN_VALUES:
+            continue
+        for text in FRAME_TEXTS:
+            report = _case(value, text)
+            context = f"{label}/{text!r}"
+            # Same interpreter and same injected-environment contract per probe.
+            assert report["exe"] == sys.executable, context
+            assert report["prefix"] == sys.prefix, context
+            assert report["env_use_rust"] == value, (
+                f"{context}: probe saw MEMDIO_USE_RUST={report['env_use_rust']!r}"
+            )
+            if not native["native"]:
+                assert report["backend"] == "python-fallback", context
+                assert isinstance(report["fallback_reason"], str) and report[
+                    "fallback_reason"
+                ], f"{context}: missing fallback reason without native"
+                continue
+            assert report["backend"] == "rust", (
+                f"{context}: memdio_rs_native is importable but the loader chose "
+                f"{report['backend']!r} (reason={report['fallback_reason']!r})"
+            )
+            assert report["using_rust"] is True, context
+            assert report["fallback_reason"] is None, context
+            assert report["frame_hex"] == golden[text], (
+                f"{context}: native-selected frame differs from the pure-Python golden"
+            )
+
+    if not native["native"]:
+        pytest.skip(
+            "memdio_rs_native is not importable in this interpreter: "
+            f"{native.get('error')}"
+        )
 
 
 def test_opt_in_aliases_share_backend_outcome():

@@ -77,7 +77,7 @@
 use std::env;
 use std::path::Path;
 
-use pyo3_build_config::pyo3_build_script_impl::resolve_interpreter_config;
+use pyo3_build_config::pyo3_build_script_impl::{resolve_build_config, target_triple_from_env};
 
 fn main() {
     // Target-aware (NOT host-aware) platform gating; see the platform note above.
@@ -104,15 +104,15 @@ fn main() {
 
     // With `extension-module` enabled, pyo3-ffi emits no link lines here, so
     // the standalone test/bench binaries must link libpython themselves.
-    let config = match resolve_interpreter_config() {
-        Ok(config) => config,
-        Err(_) => return, // no interpreter: see "Interpreter requirement" above
+    let config = match resolve_build_config(&target_triple_from_env()) {
+        Ok(build_config) => build_config.interpreter_config,
+        Err(_) => return, // no interpreter: see "Interpreter requirement" below
     };
 
-    let Some(lib_name) = config.lib_name.clone() else {
+    let Some(lib_name) = config.lib_name().map(str::to_owned) else {
         return;
     };
-    let lib_dir = config.lib_dir.clone().unwrap_or_default();
+    let lib_dir = config.lib_dir().unwrap_or_default().to_owned();
 
     // Search path for the #[cfg(test)] #[link] block in src/lib.rs (and the
     // test/bench links below). A -L path links nothing by itself.

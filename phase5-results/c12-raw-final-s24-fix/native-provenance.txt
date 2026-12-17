@@ -1,0 +1,8 @@
+so_path=.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+d70bd1e9227e1c050398c1ea9938e2d3c0696820b0fb47f3031f4668b8bfd6a5  .venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+-rwxr-xr-x 2 root root 9188200 Dec 17 07:43 .venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+python 3.11.2
+ext_suffix .cpython-311-x86_64-linux-gnu.so
+    Build ID: 142fc95a3dfc257c9e60c4d83a6d8b58426d1da6
+module /home/node/work/memdio/.venv/lib/python3.11/site-packages/memdio_rs_native/__init__.py
+dist 0.1.0

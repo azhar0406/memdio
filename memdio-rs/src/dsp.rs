@@ -32,7 +32,7 @@
 //! The DSP layer is also exposed through PyO3 (`dsp_encode_py` / `dsp_decode_py`)
 //! so Python can drive the Rust DSP directly for cross-implementation parity.
 
-use crate::multichannel::{mc3m_bytes_to_slots, MC3M_CHANNELS};
+use crate::multichannel::mc3m_bytes_to_slots;
 
 /// Number of channels (OFDM sub-carriers).
 pub const DSP_CHANNELS: usize = 4;
@@ -90,21 +90,21 @@ pub fn dsp_freq_to_val(freq: f64, channel: usize) -> usize {
 /// the minimax coefficients P1–P6 (sin) / Q1–Q6 (cos) with max abs error
 /// ≈1.0e-15 over `[0, 20]`. The Python mirror evaluates the identical
 /// decimal/hex values (see `memdio_rs/__init__.py`).
-const TWO_OVER_PI: f64 = 0.6366197723675814;
+const TWO_OVER_PI: f64 = std::f64::consts::FRAC_2_PI;
 const PIO2_HI: f64 = 1.5707963267341256;
 const PIO2_LO: f64 = 6.077094383272197e-11;
 const P1: f64 = -0.16666666666666632;
-const P2: f64 = 8.33333333332248946124e-03;
-const P3: f64 = -1.98412698295895385996e-04;
-const P4: f64 = 2.75573137070700676789e-06;
+const P2: f64 = 8.333_333_333_322_49e-3;
+const P3: f64 = -1.984_126_982_958_954e-4;
+const P4: f64 = 2.755_731_370_707_006_8e-6;
 const P5: f64 = -0.0000000000000000025050760253406867;
 const P6: f64 = 0.000000000000000000000000000000000158969099521155;
-const Q1: f64 = 0.041666666666666600;
-const Q2: f64 = -1.38888888888741095749e-03;
-const Q3: f64 = 2.48015872894767294178e-05;
-const Q4: f64 = -2.75573143513906633035e-07;
-const Q5: f64 = 2.08757472102987356667e-09;
-const Q6: f64 = -1.13596475577881948265e-11;
+const Q1: f64 = 0.041_666_666_666_666_6;
+const Q2: f64 = -1.388_888_888_887_411e-3;
+const Q3: f64 = 2.480_158_728_947_673e-5;
+const Q4: f64 = -2.755_731_435_139_066_3e-7;
+const Q5: f64 = 2.087_574_721_029_873_8e-9;
+const Q6: f64 = -1.135_964_755_778_819_5e-11;
 
 fn sincos_poly(x: f64) -> (f64, f64) {
     let k = ((x * TWO_OVER_PI) + 0.5).floor();
@@ -252,8 +252,8 @@ pub fn dsp_encode_bytes(bytes: &[u8]) -> Vec<f64> {
 
     for (slot_idx, slot) in slots.iter().enumerate() {
         let mut tone = vec![0.0f64; segment_length];
-        for ch in 0..DSP_CHANNELS {
-            let freq = dsp_val_to_freq(slot[ch] as usize, ch);
+        for (ch, &value) in slot.iter().enumerate().take(DSP_CHANNELS) {
+            let freq = dsp_val_to_freq(value as usize, ch);
             for (j, s) in tone.iter_mut().enumerate() {
                 *s += poly_sin(2.0 * std::f64::consts::PI * freq * t[j]);
             }
@@ -357,7 +357,7 @@ pub fn dsp_decode_bytes(signal: &[f64]) -> Vec<u8> {
     }
 
     // Parse header to determine payload length and truncate to 13 + payload_len.
-    let framed = if all_bytes.len() >= 13 {
+    if all_bytes.len() >= 13 {
         let payload_len =
             u32::from_le_bytes([all_bytes[5], all_bytes[6], all_bytes[7], all_bytes[8]]) as usize;
         let total = 13 + payload_len;
@@ -368,8 +368,7 @@ pub fn dsp_decode_bytes(signal: &[f64]) -> Vec<u8> {
         }
     } else {
         all_bytes
-    };
-    framed
+    }
 }
 
 #[cfg(test)]

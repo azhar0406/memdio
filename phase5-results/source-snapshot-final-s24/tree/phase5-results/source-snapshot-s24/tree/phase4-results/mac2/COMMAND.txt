@@ -1,0 +1,28 @@
+Phase 4 Mac repeat re-run — second run (mac2) at the frozen wheels
+==================================================================
+Runner: memdio-rs/bench/mac_repeat_runner.sh (repo root)
+Commit: 8c9b88581d937d5b01bae2576f824aded19fd03a (origin/phase4-repeats)
+Round-trip: both cells (short, long), --rounds 5, --workload both
+Gate dir: docs/releases/phase0 (mac short bae307fe…, mac long 616a8f9d…)
+Expected harness exit: 1 per round (E3=B scope; gate_passed=false is the recorded contract)
+
+Exact command as executed (from the repo root):
+  PHASE4_AUTHORIZED=1 \
+  PHASE4_WHEEL_DIR=.cao-tasks/20261212-phase9-wheels \
+  PHASE4_PULL_DIR=phase4-results/mac2 \
+  ./memdio-rs/bench/mac_repeat_runner.sh --rev 8c9b885 --rounds 5 --workload both
+
+Runner exit code: 0 (both cells ran, artifacts pulled, remote /tmp cleaned).
+
+Environment / provenance (from .bench-host-ok.json and the timing JSONs):
+- Host: macOS-26.5-arm64-arm-64bit (Mac Mini, qoneqttesting@100.109.161.3)
+- Python on host: 3.12.13 (throwaway /tmp venv, not ~/memdio/.venv)
+- .bench-host-ok.json: created_utc 2026-12-12T16:34:17Z, nonce 14a9b20d77a1b53498913d880a57a607,
+  workdir_kind remote-$WORK
+- Wheel bytes actually measured and recorded in every timing JSON environment.wheel_sha256:
+  native 1b9f8aba6a356b9d1f405ba7231ad4988200852c7f247d17a7edeecf38543fe3
+  pure   48e58543ccf3ed0e60dc128ac70e7c2fbad0756069034d1d8f15d8fd1de83df5
+  (the frozen Phase 0 pair, enforced locally before the push and on the host before the run)
+
+Authorship: COMMAND.txt and SHA256SUMS are written by the record-keeper after the run, from the
+runner log and the pulled artifacts. The runner and the harness do not write them.

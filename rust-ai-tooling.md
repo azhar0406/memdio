@@ -2,7 +2,7 @@
 
 Follow these rules when working on this Rust project. Prefer MCP tools over raw shell commands whenever possible.
 
-> **Project:** memdio · **Rust crate:** `memdio-rs/` (toolchain pinned to 1.79.0 via `rust-toolchain.toml`; pyo3 cdylib `memdio_rs_native`).
+> **Project:** memdio · **Rust crate:** `memdio-rs/` (toolchain pinned to 1.85.0 via `rust-toolchain.toml`; approved MSRV exception to the former 1.79 pin, vote v1797491336 Decision A; pyo3 cdylib `memdio_rs_native`).
 > **Parity rule:** Rust code ports the Python reference in `memdio_rs/` — ports are parity-verified (byte-identical where the Python defines the format), never approximate.
 > MCP servers live in `opencode.json`; skills in `.agents/skills/`; kache config in `.cargo/config.toml`.
 
@@ -23,7 +23,7 @@ Follow these rules when working on this Rust project. Prefer MCP tools over raw 
 
 - Prefer MCP tools over shell (`cargo`, `rust-analyzer` CLI, etc.). Reserve grep/rg for string literals and non-code files.
 - Never modify or disable kache's wrapper configuration; never set/unset `RUSTC_WRAPPER`.
-- Respect the 1.79 toolchain pin. Check MSRV before adding any dependency.
+- Respect the pinned 1.85.0 toolchain (approved MSRV exception from 1.79, vote v1797491336 Decision A). Check MSRV before adding any dependency.
 - Skills (BeautifulRust, ohmyrust) override default AI behavior — when in doubt, the skill applies.
 - When porting from Python, parity with the reference implementation is mandatory.
 
@@ -59,7 +59,7 @@ Before any `cargo add`:
 1. Search the crate (`search_crates` / `get_alternatives`)
 2. Check health (`get_crate_health`)
 3. Run OSV audit (`audit_dependencies`)
-4. Confirm MSRV ≤ 1.79 (`get_crate_version` / `get_release_timeline`)
+4. Confirm MSRV ≤ 1.85 (the pinned toolchain; approved exception from 1.79) (`get_crate_version` / `get_release_timeline`)
 
 Then `cargo add` → `cargo build` → `cargo test` → `cargo machete` (confirm it's actually used).
 

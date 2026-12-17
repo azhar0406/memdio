@@ -1,0 +1,634 @@
+#UTC 2026-12-17T03:44:22Z (controlled run start 2026-12-17T03:39:13Z; setup+execution finished 03:44:23Z)
+# CRITERION 8 RED-LEG EVIDENCE — P5-C8-RERUN (current source/locator)
+# Evidence file: phase5-results/c8-red-leg-scratch-venv.txt
+# CMD (red leg, identified native-dependent test): MEMDIO_PARITY_REQUIRE=1 /tmp/opencode/p5-c8-rerun-venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5
+# CMD (red leg, whole file, verbatim criterion-8 test file): MEMDIO_PARITY_REQUIRE=1 /tmp/opencode/p5-c8-rerun-venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py
+# CMD (negative control, flag unset): /tmp/opencode/p5-c8-rerun-venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5
+# CMD (paired green control / c3): MEMDIO_PARITY_REQUIRE=1 /home/node/work/memdio/.venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py
+# --- scratch venv setup ---
+scratch repo            : /tmp/opencode/p5-c8-rerun-repo
+scratch repo contents   : memdio memdio_rs pyproject.toml tests (no .venv, no memdio-rs/target, no *.so, no memdio_rs_native package)
+scratch venv            : /tmp/opencode/p5-c8-rerun-venv
+scratch HOME            : /tmp/opencode/p5-c8-rerun-home
+setup command           : python3 -m venv --clear /tmp/opencode/p5-c8-rerun-venv && /tmp/opencode/p5-c8-rerun-venv/bin/pip install -q pytest numpy reedsolo
+setup exit              : 0 (venv rc=0, pip rc=0)
+isolation environment   : env -u PYTHONPATH -u VIRTUAL_ENV -u CONDA_PREFIX -u PYTHONHOME -u MEMDIO_PARITY_REQUIRE HOME=/tmp/opencode/p5-c8-rerun-home PYTHONNOUSERSITE=1 (MEMDIO_PARITY_REQUIRE=1 added for red/green legs; unset for negative control)
+working directory       : /tmp/opencode/p5-c8-rerun-repo (copy; repository .venv and memdio-rs/target/wheels are not in this tree and are not on sys.path)
+# --- host / source / tool versions ---
+Host OS                 : Debian GNU/Linux 12 (bookworm), Linux 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC x86_64
+Repository              : /home/node/work/memdio · branch phase5-parity · HEAD 64fae9be3e4e729893fcbe87dc66d3e42e71062e
+Working tree at capture : M scripts/phase5_verify.sh; M tests/_parity_native.py; M tests/test_native_python_byte_parity.py (pre-existing uncommitted state; this rerun copied the current working-tree source)
+Source hashes (repo == scratch copy):
+  tests/_parity_native.py                 sha256 01aacb2c3cc8596551402c3bcb8bc41c4eac11df913722d5801af5fe5bc9baaa
+  tests/test_native_python_byte_parity.py sha256 1b7c3a75a83a040336c0e338c23a4f23bebd5a000b6c19145c21db44e8205379
+  memdio/core/ecc.py                      sha256 a13ee10e4420dee1574505d7ffc2ea91ee698a92ef3fabc3e553cdf0f07bcddf
+  pyproject.toml                          sha256 67d66590680aac0066e66882839460d1cb48f7de6976305a66ab6fac41887b4a
+Python                  : 3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]
+Interpreter             : /tmp/opencode/p5-c8-rerun-venv/bin/python
+pytest                  : 9.2.0
+numpy                   : 2.4.6
+reedsolo                : 1.7.0
+
+================================================================================
+ISOLATION / LOCATOR PROBE (falling back to the actual locator; no native wheel present)
+================================================================================
+cwd: /tmp/opencode/p5-c8-rerun-repo
+sys.executable: /tmp/opencode/p5-c8-rerun-venv/bin/python
+sys.prefix: /tmp/opencode/p5-c8-rerun-venv
+sys.path:
+  [0] 
+  [1] /usr/lib/python311.zip
+  [2] /usr/lib/python3.11
+  [3] /usr/lib/python3.11/lib-dynload
+  [4] /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages
+repo-.venv/target-wheels entries on sys.path: []
+PYTHONPATH: None
+VIRTUAL_ENV: None
+HOME: /tmp/opencode/p5-c8-rerun-home
+PYTHONNOUSERSITE: 1
+importlib.util.find_spec('memdio_rs_native') -> None
+tests._parity_native.find_extension() -> None
+load_native() raised NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+locator-probe assertions: PASS
+# locator_probe_rc=0 (assertions: no repo .venv/target-wheels on sys.path; importlib find_spec None; find_extension() None; load_native() raised NativeExtensionRequired)
+
+================================================================================
+RED LEG A — IDENTIFIED NATIVE-DEPENDENT TEST: test_zlib_stream_c0_c5
+MEMDIO_PARITY_REQUIRE=1; native wheel absent; expected pytest setup error + NativeExtensionRequired
+================================================================================
+E                                                                        [100%]
+==================================== ERRORS ====================================
+___________________ ERROR at setup of test_zlib_stream_c0_c5 ___________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+=============================== warnings summary ===============================
+../p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636
+  /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5 - tests...
+1 warning, 1 error in 0.24s
+# exit: 1 (red_single_rc=1; nonzero as required)
+# assessment: ERROR at setup of test_zlib_stream_c0_c5; tests._parity_native.NativeExtensionRequired; "compiled memdio_rs_native extension not found"; no collection/import error.
+
+================================================================================
+RED LEG B — WHOLE FILE: tests/test_native_python_byte_parity.py
+MEMDIO_PARITY_REQUIRE=1; native wheel absent; expected nonzero and gate diagnostic
+================================================================================
+EEEE.EEEE..                                                              [100%]
+==================================== ERRORS ====================================
+___________________ ERROR at setup of test_zlib_stream_c0_c5 ___________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+__________________ ERROR at setup of test_zlib_stream_c6_1mib __________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+______________________ ERROR at setup of test_crc32_c0_c6 ______________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+__________________ ERROR at setup of test_rs_blocks_three_way __________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+_________________ ERROR at setup of test_header_surface_c0_c6 __________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+_______________ ERROR at setup of test_mem3_frame_three_way_text _______________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+________________ ERROR at setup of test_mc3m_framing_and_slots _________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+______________ ERROR at setup of test_normalized_signal_three_way ______________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+=============================== warnings summary ===============================
+../p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636
+  /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5 - tests...
+ERROR tests/test_native_python_byte_parity.py::test_zlib_stream_c6_1mib - tes...
+ERROR tests/test_native_python_byte_parity.py::test_crc32_c0_c6 - tests._pari...
+ERROR tests/test_native_python_byte_parity.py::test_rs_blocks_three_way - tes...
+ERROR tests/test_native_python_byte_parity.py::test_header_surface_c0_c6 - te...
+ERROR tests/test_native_python_byte_parity.py::test_mem3_frame_three_way_text
+ERROR tests/test_native_python_byte_parity.py::test_mc3m_framing_and_slots - ...
+ERROR tests/test_native_python_byte_parity.py::test_normalized_signal_three_way
+3 passed, 1 warning, 8 errors in 1.06s
+# exit: 1 (red_full_rc=1; nonzero as required)
+# assessment: 3 tests not using the native fixture passed; 8 errors at pytest setup of native-dependent tests; all show tests._parity_native.NativeExtensionRequired; no collection/import error; dependencies pytest/numpy/reedsolo were installed.
+
+================================================================================
+NEGATIVE CONTROL — MEMDIO_PARITY_REQUIRE UNSET on identified native-dependent test
+Expected: skip (exit 0), proving the missing extension is a hard failure only under the required flag
+================================================================================
+s                                                                        [100%]
+=============================== warnings summary ===============================
+../p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636
+  /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 skipped, 1 warning in 0.02s
+# exit: 0 (neg_rc=0; 1 skipped)
+
+================================================================================
+PAIRED SUCCESSFUL CONTROL — current source with installed native wheel (repo .venv)
+Also references phase5-results/c3-native-python-byte-parity.txt (2026-12-16T18:48:06Z, exit 0, 11 passed)
+================================================================================
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+...........                                                              [100%]
+11 passed in 3.59s
+# exit: 0 (green_rc=0; 11 passed)
+repo .venv find_extension -> /home/node/work/memdio/.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+Paired c3 reference (existing evidence, not edited by this rerun): phase5-results/c3-native-python-byte-parity.txt — exact command MEMDIO_PARITY_REQUIRE=1 .venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py; exit 0; RESULT: PASS — 11 passed, 0 failed, 0 skipped. Because c3 was captured before the current locator edit, the live green control above re-confirms the same 11-test pass against the current source at 2026-12-17T03:44:22Z.
+
+================================================================================
+MACHINE-READABLE ASSERTIONS
+================================================================================
+locator_probe_rc=0
+red_full_rc=1
+red_single_rc=1
+neg_rc=0
+green_rc=0
+grep_PASS red-full.log :: NativeExtensionRequired
+grep_PASS red-full.log :: compiled memdio_rs_native extension not found
+grep_PASS red-full.log :: ERROR at setup of test_zlib_stream_c0_c5
+grep_PASS red-single.log :: NativeExtensionRequired
+grep_PASS red-single.log :: compiled memdio_rs_native extension not found
+grep_PASS red-single.log :: ERROR at setup of test_zlib_stream_c0_c5
+grep_PASS neg.log :: skipped
+grep_PASS green.log :: 11 passed
+forbidden_ABSENT red-full.log
+forbidden_ABSENT red-single.log
+forbidden_ABSENT neg.log
+forbidden_ABSENT green.log
+# Explicit forbidden-checks: ERROR collecting / ModuleNotFoundError / ImportError while importing were ABSENT from red-full, red-single, neg, and green logs.
+
+================================================================================
+NOTE ON SCRIPT EVIDENCE
+================================================================================
+Read plans/review-phase5-ci-workflow-s23.md (required change 3; classification item 7) and scripts/phase5_verify.sh (current diff). The current script run_criterion8_red still creates .venv-scratch-crit8 from repo $PY and installs only pytest+numpy; it does not install reedsolo and does not isolate repo .venv/target-wheel paths or exercise a flag-unset control. This evidence file was therefore generated with the controlled scratch repo/venv/home + env -u isolation above; scripts/phase5_verify.sh was not edited by this task (only c8 evidence and plans/work-p5-c8-rerun-s23.md are owned here).
+
+================================================================================
+FULL DRIVER TRANSCRIPT (capture wrapper; repeated excerpts above)
+================================================================================
+scratch repo contents: memdio memdio_rs pyproject.toml tests 
+venv_rc=0
+pip_rc=0
+python: 3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]
+executable: /tmp/opencode/p5-c8-rerun-venv/bin/python
+pytest: 9.2.0
+numpy: 2.4.6
+reedsolo: unknown
+=== scratch repo tree (no native wheel / target) ===
+scratch repo has no memdio-rs/target
+scratch repo has no .venv
+=== venv site-packages native search ===
+=== locator probe ===
+locator_probe_rc=0
+cwd: /tmp/opencode/p5-c8-rerun-repo
+sys.executable: /tmp/opencode/p5-c8-rerun-venv/bin/python
+sys.prefix: /tmp/opencode/p5-c8-rerun-venv
+sys.path:
+  [0] 
+  [1] /usr/lib/python311.zip
+  [2] /usr/lib/python3.11
+  [3] /usr/lib/python3.11/lib-dynload
+  [4] /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages
+repo-.venv/target-wheels entries on sys.path: []
+PYTHONPATH: None
+VIRTUAL_ENV: None
+HOME: /tmp/opencode/p5-c8-rerun-home
+PYTHONNOUSERSITE: 1
+importlib.util.find_spec('memdio_rs_native') -> None
+tests._parity_native.find_extension() -> None
+load_native() raised NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+locator-probe assertions: PASS
+=== RED LEG A: verbatim criterion 8 whole file ===
+red_full_rc=1
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+=============================== warnings summary ===============================
+../p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636
+  /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5 - tests...
+ERROR tests/test_native_python_byte_parity.py::test_zlib_stream_c6_1mib - tes...
+ERROR tests/test_native_python_byte_parity.py::test_crc32_c0_c6 - tests._pari...
+ERROR tests/test_native_python_byte_parity.py::test_rs_blocks_three_way - tes...
+ERROR tests/test_native_python_byte_parity.py::test_header_surface_c0_c6 - te...
+ERROR tests/test_native_python_byte_parity.py::test_mem3_frame_three_way_text
+ERROR tests/test_native_python_byte_parity.py::test_mc3m_framing_and_slots - ...
+ERROR tests/test_native_python_byte_parity.py::test_normalized_signal_three_way
+3 passed, 1 warning, 8 errors in 1.06s
+=== RED LEG B: identified native-dependent test ===
+red_single_rc=1
+E                                                                        [100%]
+==================================== ERRORS ====================================
+___________________ ERROR at setup of test_zlib_stream_c0_c5 ___________________
+
+    @pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+>       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_<name> base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+>           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired
+=============================== warnings summary ===============================
+../p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636
+  /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5 - tests...
+1 warning, 1 error in 0.24s
+=== NEGATIVE CONTROL: flag unset ===
+neg_rc=0
+s                                                                        [100%]
+=============================== warnings summary ===============================
+../p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636
+  /tmp/opencode/p5-c8-rerun-venv/lib/python3.11/site-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 skipped, 1 warning in 0.02s
+=== GREEN PAIRED C3 CONTROL in repo .venv ===
+green_rc=0
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+...........                                                              [100%]
+11 passed in 3.59s
+repo .venv find_extension -> /home/node/work/memdio/.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+locator_probe_rc=0
+red_full_rc=1
+red_single_rc=1
+neg_rc=0
+green_rc=0
+grep_PASS red-full.log :: NativeExtensionRequired
+grep_PASS red-full.log :: compiled memdio_rs_native extension not found
+grep_PASS red-full.log :: ERROR at setup of test_zlib_stream_c0_c5
+grep_PASS red-single.log :: NativeExtensionRequired
+grep_PASS red-single.log :: compiled memdio_rs_native extension not found
+grep_PASS red-single.log :: ERROR at setup of test_zlib_stream_c0_c5
+grep_PASS neg.log :: skipped
+grep_PASS green.log :: 11 passed
+forbidden_ABSENT red-full.log
+forbidden_ABSENT red-single.log
+forbidden_ABSENT neg.log
+forbidden_ABSENT green.log
+

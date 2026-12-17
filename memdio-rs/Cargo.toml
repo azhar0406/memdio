@@ -2,6 +2,10 @@
 name = "memdio-rs"
 version = "0.1.0"
 edition = "2021"
+# MSRV contract: must match rust-toolchain.toml and both CI workflows.
+# Approved exception to the former 1.79 pin (vote v1797491336, option A):
+# pyo3 0.29 (RUSTSEC-2026-0176/0177 fix) declares rust-version = 1.83.
+rust-version = "1.85"
 description = "Rust re-implementation of memdio's core codecs: zlib, Reed-Solomon ECC, CRC32 and frequency-encode/decode to FLAC audio. Pure Python fallback when the compiled extension is unavailable."
 license = "MIT"
 authors = ["Azhar <azhar.saec@gmail.com>"]
@@ -47,7 +51,7 @@ flate2 = { version = "1.1.11", default-features = false, features = ["zlib"] }
 # Python library for the standalone test/bench binaries, so `cargo test` and
 # `cargo test --benches` work with no machine-specific `RUSTFLAGS`. See
 # build.rs for how the libpython link is re-scoped to test/bench targets only.
-pyo3 = { version = "0.26", features = ["extension-module", "auto-initialize"] }
+pyo3 = { version = "0.29", features = ["extension-module", "auto-initialize"] }
 
 # `reed-solomon-erasure` was removed: the legacy `ReedSolomonECC` used its
 # mismatched two-shard API (which overflowed on chunked input and produced
@@ -71,4 +75,4 @@ lto = false
 # resolver pyo3-ffi itself uses — so build.rs can emit libpython link flags scoped
 # to the test/bench targets only. It is a build-dependency, so it never enters the
 # wheel's runtime dependency graph or the frozen builder's default feature set.
-pyo3-build-config = { version = "0.26", features = ["resolve-config"] }
+pyo3-build-config = { version = "0.29", features = ["resolve-config"] }

@@ -15,6 +15,9 @@
 //! context. Payload bytes for MEM3 vectors are recovered from the committed
 //! golden zlib streams, so the test never needs a Rust RNG reimplementation.
 
+// Generated test names intentionally mirror the uppercase golden scenario IDs.
+#![allow(non_snake_case)]
+
 include!("parity_goldens.rs");
 
 use memdio_rs_native::{
@@ -31,6 +34,7 @@ use std::sync::OnceLock;
 struct TestVector {
     id: &'static str,
     payload: Vec<u8>,
+    #[allow(dead_code)] // Retained as human-readable metadata for each golden vector.
     description: &'static str,
     header: &'static [u8],
     rs: &'static [u8],
@@ -424,9 +428,11 @@ fn check_framed(id: &str) {
 }
 
 fn flat_slots(golden: &[u8]) -> Vec<[u8; 4]> {
+    // Stable equivalent of `golden.as_chunks::<4>().0`: ignore any trailing
+    // remainder and copy each complete 4-byte slot.
     golden
         .chunks_exact(4)
-        .map(|c| [c[0], c[1], c[2], c[3]])
+        .map(|chunk| [chunk[0], chunk[1], chunk[2], chunk[3]])
         .collect()
 }
 

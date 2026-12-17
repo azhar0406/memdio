@@ -4,6 +4,8 @@
 **Inputs:** `plans/phase6-execution-plan.md` (chunks C1–C7, §0–§8), `decisions.md` (D-006 L44, D-010 L23, D-011 L19), `.cao-tasks/20261212-phase6/must-not-automate-checklist.md` (M1–M9/S1–S9/EXT1–EXT9), `plans/stale-claims-recheck.md` (claim #6).
 **Rule applied:** every move is **move, not delete** (D-006). Nothing created by this project is deleted in an automated step. In-place rewrites of `decisions.md` and `status.md` are forbidden (M2/M5). `docs/releases/phase0/*` stays byte-identical (M3).
 
+> **Live-tree correction (2026-12-17):** This document's original 2026-12-12 counts, C3 wildcard dry-run examples, C5 destination paths, and relative-link count are historical and must not be executed as written. The authoritative, explicit C3 candidate inventory, exact reference updates, and disjoint chunk ownership are in §5 below, based on `plans/phase6-c3-prep-s23.md`, the current root-level `plans/*.md` files, and the current `plans/phase6-execution-plan.md`. §5 supersedes conflicting instructions elsewhere in this historical map. This update plans only; it moves or deletes nothing and does not edit the execution plan.
+
 ---
 
 ## 1. Old doc → replacement → exact edit

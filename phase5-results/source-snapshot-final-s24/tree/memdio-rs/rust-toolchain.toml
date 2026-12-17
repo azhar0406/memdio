@@ -1,0 +1,20 @@
+# Pin a supported Rust toolchain for reproducible native-wheel builds.
+#
+# History:
+#   - The cp311-manylinux wheel was originally built on rustc 1.75; criterion 0.5's
+#     graph (clap -> clap_lex 1.1.2, edition2024) is unstable on < 1.75.
+#   - The project previously pinned 1.79.0 (see .github/workflows/{rust,parity}.yml).
+#
+# Approved MSRV exception (supervisor vote v1797491336, 2026-12-17, option A):
+#   pyo3 0.29 (which fixes RUSTSEC-2026-0176 and RUSTSEC-2026-0177) declares
+#   rust-version = 1.83, so the 1.79.0 pin can no longer build the dependency
+#   graph. The project therefore pins a supported, reproducible compiler >= 1.83
+#   (1.85.0) here and in both CI workflows, and records the MSRV change as an
+#   approved exception in decisions.md (vote v1797491336: Decision A).
+#
+# Keep this channel exact (not "stable"): CI and local builds must use the same
+# compiler. Update this file and both workflows together if the pin changes.
+[toolchain]
+channel = "1.85.0"
+profile = "minimal"
+components = ["rustfmt", "cargo", "clippy"]

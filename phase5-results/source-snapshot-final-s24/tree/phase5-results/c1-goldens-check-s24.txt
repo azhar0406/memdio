@@ -1,0 +1,22 @@
+================================================================================
+Criterion 1 evidence: parity golden vectors stable across two consecutive checks
+================================================================================
+Working directory        : /home/node/work/memdio
+Command 1                : .venv/bin/python memdio-rs/tests/gen_parity_goldens.py --check
+Command 2                : .venv/bin/python memdio-rs/tests/gen_parity_goldens.py --check
+UTC start                : 2026-12-17T07:45:11Z
+UTC end                  : 2026-12-17T07:45:12Z
+HEAD                     : 64fae9be3e4e729893fcbe87dc66d3e42e71062e
+Snapshot manifest sha256 : dbaf5a1d4f64b6e7f6b83588ea549fa0f49d7a9a402a2ca83fce0d6db1a5cd91
+Python                   : Python 3.11.2
+Host OS                  : Debian GNU/Linux 12 (bookworm)
+Host/uname               : Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 4 09:10:14 UTC 2026 x86_64 GNU/Linux
+
+============================= FULL OUTPUT =============================
+--check OK: no drift
+--check OK: no drift
+=========================== END FULL OUTPUT ===========================
+
+Exit code command 1      : 0
+Exit code command 2      : 0
+Result                   : PASS (both checks exit 0)

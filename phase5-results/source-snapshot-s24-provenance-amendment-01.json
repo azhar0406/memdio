@@ -1,0 +1,54 @@
+{
+  "amendment_id": "p5-stable-s24-amendment-01",
+  "created_at_utc": "2026-12-17T07:52:00Z",
+  "created_by": "session 24 stable-snapshot fix (read-only on snapshot tree)",
+  "applies_to": {
+    "snapshot_id": "p5-stable-s24-20261217T043400Z-07a76158",
+    "identity_digest": "07a761583aa39d6cdc0e06b89557b7a8f6b97242bb36e16f115bbb68f2015a55",
+    "manifest_sha256": "dbaf5a1d4f64b6e7f6b83588ea549fa0f49d7a9a402a2ca83fce0d6db1a5cd91",
+    "manifest_schema_version": 1
+  },
+  "nature": "Corrective interpretation record. It does NOT modify snapshot bytes; the manifest and all 691 preserved files remain byte-identical. It supersedes the interpretation of manifest.native.build_provenance and the provenance narrative in plans/work-p5-stable-snapshot-s24.md.",
+  "retractions": [
+    {
+      "field": "manifest.native.build_provenance.toolchain",
+      "previous_claims": "rustc 1.100.1 / cargo 1.100.1 presented as the binary's build toolchain",
+      "correction": "1.100.1 was the ambient rustup default toolchain sampled at repository root at capture time, not the compiler that produced the binary. For the same binary hash (9db3e059...) and build window, contemporaneous records pin rustc/cargo 1.79.0: plans/work-p5-c3-rerun-s23.md:21-26 and phase5-results/c3-native-python-byte-parity.txt:12. The captured tree/memdio-rs/rust-toolchain.toml (sha256 ef01535af0aa12fed034138e2b7b2e7c3019c9a3db5daba184a7c9f1b9166010) pins channel = \"1.79.0\", which is the toolchain cargo/maturin select inside memdio-rs.",
+      "status": "build toolchain REPORTED as 1.79.0; ambient capture toolchain 1.100.1. Neither is independently proven for this binary: no build log, no reproducible rebuild retained."
+    },
+    {
+      "field": "work report source hashes",
+      "previous_claims": "work-p5-stable-snapshot-s24.md claimed snapshot Cargo.toml sha256 2de957b6... and Cargo.lock d16308e2...",
+      "correction": "Unsupported. The manifest and the preserved copies record Cargo.toml 27b19b82692cde5deed4db93992e6e30b11ca9f0641c1707b0af326af3a8d1ed (4029 B) and Cargo.lock 710a5bee35b4ecf7085ca94d832f4d3828c6a5b021f4e4f08a6371cee55263fb (21749 B). Those preserve-verified values stand; the 2de957b6.../d16308e2... figures are withdrawn.",
+      "status": "resolved (manifest values verified by the snapshot verifier)"
+    },
+    {
+      "field": "source_inputs_at_snapshot",
+      "previous_claims": "implied these were the binary's build-time inputs",
+      "correction": "They are the sha256 of the source files AT SNAPSHOT TIME (04:34Z), i.e. after the build. The binary was built 03:38:16Z; memdio-rs/src/lib.rs and src/dsp.rs were modified 04:08Z and build.rs ~04:36Z. Therefore the build inputs differ from the recorded snapshot inputs in at least lib.rs and dsp.rs; the exact build-time bytes are UNKNOWN (not preserved).",
+      "status": "unknown build-time inputs; snapshot-time inputs verified"
+    }
+  ],
+  "unresolved_unknowns": [
+    "Exact rustc 1.79.0 commit/host-image used for the build (only 'rustc 1.79.0' recorded).",
+    "Exact build-time contents of memdio-rs/src/lib.rs, src/dsp.rs and Cargo.lock (only snapshot-time values known; lib.rs/dsp.rs were edited after the build).",
+    "Build environment variables (RUSTFLAGS, CARGO_*), linker and system library versions.",
+    "No retained build log or reproduced byte-identical rebuild; the command below is RECORDED, not independently proven for this binary."
+  ],
+  "provenance_summary": {
+    "binary_repo_path": ".venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so",
+    "binary_sha256": "9db3e0596a52c9b1815061acbc41d8a2c94c009f9d2bb25c8a46bb7d73b78ce3",
+    "binary_size": 8983984,
+    "elf_build_id": "7dea2b5975009d3c8ecb0eb4510f601bd4f7cfb9",
+    "mtime_utc": "2026-12-17T03:38:16Z",
+    "mtime_within_c3_capture_window": "2026-12-17T03:36:38Z..2026-12-17T03:39:54Z (phase5-results/c3-native-python-byte-parity.txt:15) -> consistent, not proof",
+    "recorded_build_command": "cd memdio-rs && VIRTUAL_ENV=/home/node/work/memdio/.venv ../.venv/bin/maturin develop --locked",
+    "build_toolchain_reported": "rustc 1.79.0 / cargo 1.79.0 (contemporaneous c3 record), consistent with captured rust-toolchain.toml channel 1.79.0",
+    "ambient_capture_toolchain": "rustc 1.100.1 / cargo 1.100.1 (rustup default at repo root)",
+    "claim": "identifiable historical binary (hash + BuildID + mtime + contemporaneous hash match); NOT a proven, reproducible build of the snapshot source"
+  },
+  "validation": {
+    "snapshot_integrity_at_amendment": "verify_snapshot.py and source-snapshot-s24-verify-v2.py both report 691/691 files, 18850739 bytes, identity 07a76158..., manifest sha256 dbaf5a1d...",
+    "snapshot_bytes_modified": "none"
+  }
+}

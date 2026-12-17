@@ -29,14 +29,11 @@ from __future__ import annotations
 import hashlib
 import json
 import random
-import string
 import struct
 import zlib
 from pathlib import Path
 
 import pytest
-
-import numpy as np
 
 import memdio_rs
 from memdio.core.ecc import ReedSolomonECC

@@ -54,8 +54,8 @@ mod parity_ref {
         let mut signal = vec![0.0f64; slots.len() * SEGMENT_LENGTH];
         for (si, slot) in slots.iter().enumerate() {
             let mut tone = vec![0.0f64; SEGMENT_LENGTH];
-            for ch in 0..4 {
-                let f = val_to_freq(slot[ch] as usize, ch);
+            for (ch, &value) in slot.iter().enumerate().take(4) {
+                let f = val_to_freq(value as usize, ch);
                 for (j, s) in tone.iter_mut().enumerate() {
                     *s += (2.0 * std::f64::consts::PI * f * t[j]).sin();
                 }

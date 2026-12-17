@@ -240,7 +240,7 @@ pub fn zlib_compress(data: &[u8]) -> Result<Vec<u8>, CodecError> {
 
 /// Decompress zlib-compressed `data`.
 pub fn zlib_decompress(data: &[u8]) -> Result<Vec<u8>, CodecError> {
-    let mut dec = ZlibDecoder::new(&data[..]);
+    let mut dec = ZlibDecoder::new(data);
     let mut out = Vec::new();
     dec.read_to_end(&mut out)
         .map_err(|e| CodecError::Zlib(e.to_string()))?;
@@ -448,7 +448,7 @@ fn fft_in_place(re: &mut [f64], im: &mut [f64]) {
     // Cooley-Tukey stages.
     let mut len = 2;
     while len <= n {
-        let mut ang = -2.0 * std::f64::consts::PI / len as f64;
+        let ang = -2.0 * std::f64::consts::PI / len as f64;
         let wlen_re = ang.cos();
         let wlen_im = ang.sin();
         let mut i = 0;
@@ -484,8 +484,7 @@ fn decode_segment(segment: &[f64]) -> u8 {
     if segment.len() < 2 {
         return 0;
     }
-    let n = segment.len();
-    // Real FFT (rfft) of exactly `n` samples, matching Python
+    // Real FFT (rfft) of exactly `segment.len()` samples, matching Python
     // `np.fft.rfft(segment)`. Bin `k` sits at `k * SAMPLE_RATE / padded` Hz, so the
     // recovered frequency and the encoded tone share bins — no cross-language
     // scaling mismatch. The padding only keeps the radix-2 FFT in bounds.
@@ -669,7 +668,7 @@ fn dsp_decode_py(signal: Vec<f64>) -> Vec<u8> {
 /// harness measures for `codec_measured`.
 #[pyfunction]
 fn encode_to_signal_py(text: String) -> Result<Vec<f64>, PyErr> {
-    encode_to_signal(&text).map_err(|e| pyo3::exceptions::PyValueError::new_err(e))
+    encode_to_signal(&text).map_err(pyo3::exceptions::PyValueError::new_err)
 }
 
 /// Full OFDM audio signal -> text (MC3M): the composed L1+L2 inverse
@@ -677,7 +676,7 @@ fn encode_to_signal_py(text: String) -> Result<Vec<f64>, PyErr> {
 /// unrecoverable input, mirroring the Python `MultiChannelEncoder.decode` contract.
 #[pyfunction]
 fn decode_from_signal_py(signal: Vec<f64>) -> Result<String, PyErr> {
-    decode_from_signal(&signal).map_err(|e| pyo3::exceptions::PyValueError::new_err(e))
+    decode_from_signal(&signal).map_err(pyo3::exceptions::PyValueError::new_err)
 }
 
 // ---------------------------------------------------------------------------
@@ -752,7 +751,7 @@ fn memdio_rs_native(_py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
 /// **not** reimplemented here (it is a reading/writing concern the Python side
 /// already owns and ships); the Rust codec validates and round-trips the encoded
 /// data byte stream byte-for-byte against the Python reference.
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone, Default)]
 pub struct MultiChannelEncoder {
     _private: (),
@@ -769,24 +768,24 @@ impl MultiChannelEncoder {
     /// header. Byte-identical to `MultiChannelEncoder._prepare_data` (before the
     /// tone DSP is applied on the Python side).
     fn encode(&self, text: &str) -> Result<Vec<u8>, PyErr> {
-        mc3m_encode(text).map_err(|e| pyo3::exceptions::PyValueError::new_err(e))
+        mc3m_encode(text).map_err(pyo3::exceptions::PyValueError::new_err)
     }
 
     /// `decode(signal) -> str`: validate header + CRC, RS-decode, zlib-decompress.
     /// Byte-identical to `MultiChannelEncoder._extract_data`.
     fn decode(&self, data: &[u8]) -> Result<String, PyErr> {
-        mc3m_decode(data).map_err(|e| pyo3::exceptions::PyValueError::new_err(e))
+        mc3m_decode(data).map_err(pyo3::exceptions::PyValueError::new_err)
     }
 }
 
 #[pyfunction]
 fn mc3m_encode_py(text: &str) -> Result<Vec<u8>, PyErr> {
-    mc3m_encode(text).map_err(|e| pyo3::exceptions::PyValueError::new_err(e))
+    mc3m_encode(text).map_err(pyo3::exceptions::PyValueError::new_err)
 }
 
 #[pyfunction]
 fn mc3m_decode_py(data: &[u8]) -> Result<String, PyErr> {
-    mc3m_decode(data).map_err(|e| pyo3::exceptions::PyValueError::new_err(e))
+    mc3m_decode(data).map_err(pyo3::exceptions::PyValueError::new_err)
 }
 
 // ---------------------------------------------------------------------------
@@ -867,12 +866,12 @@ mod l1_tests {
                     .unwrap();
                 assert!(peak == k0 || peak == n - k0, "n={n} k0={k0} peak={peak}");
                 // No energy at bins other than k0 / n-k0 (besides numerical noise).
-                for k in 0..n {
+                for (k, &magnitude) in mag.iter().enumerate().take(n) {
                     if k != k0 && k != n - k0 {
                         assert!(
-                            mag[k] < 1e-6,
+                            magnitude < 1e-6,
                             "n={n} k0={k0} stray energy at {k}: {k}={}",
-                            mag[k]
+                            magnitude
                         );
                     }
                 }
@@ -966,11 +965,11 @@ mod l1_tests {
             assert_eq!(sig.len(), p.len() * SEGMENT_LENGTH, "length");
             let peak = sig.iter().fold(0.0f64, |m, &s| m.max(s.abs()));
             assert_eq!(peak, 1.0, "peak must be exactly 1.0");
-            let hex: String = sig
-                .iter()
-                .flat_map(|x| x.to_le_bytes())
-                .map(|b| format!("{b:02x}"))
-                .collect();
+            let mut hex = String::with_capacity(sig.len() * 16);
+            for byte in sig.iter().flat_map(|x| x.to_le_bytes()) {
+                use std::fmt::Write as FmtWrite;
+                write!(&mut hex, "{byte:02x}").expect("writing to a String cannot fail");
+            }
             std::fs::write(
                 std::path::Path::new("/tmp/h8_step2_rust_hex.txt"),
                 format!("{:02x?} {hex}\n", p),

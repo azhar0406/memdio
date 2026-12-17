@@ -1,0 +1,247 @@
+# FINAL RETRY — 2026-12-17 (newest result; older 03:35 UTC run retained below)
+# Criterion-12 gate: FAIL. All five required commands were run sequentially from
+# /home/node/work/memdio/memdio-rs on Debian GNU/Linux 12 (bookworm), Linux
+# 7.0.0-38-generic x86_64. Toolchain: rustc 1.79.0 (129f3b996 2024-06-10),
+# cargo 1.79.0 (ffa9cf99a 2024-06-03), rustfmt 1.7.0-stable, clippy 0.1.79,
+# cargo-machete 0.10.1, cargo-deny 0.22.3. UTC: first corrected-config attempt
+# 2026-12-17T03:57:33Z–03:58:39Z; final retry after removing the invalid SPDX
+# allowlist item 2026-12-17T03:59:17Z–03:59:22Z.
+# Commands, in order: cargo fmt --check; cargo clippy --all-targets -- -D
+# warnings; cargo test --locked; cargo machete; cargo deny check.
+# Final retry exit codes: fmt=0 PASS; clippy=101 FAIL (30 deny-warning lint
+# diagnostics across lib and lib test, no Broken pipe); test=0 PASS (115 tests,
+# 0 failed); machete=0 PASS; deny=1 FAIL (5 vulnerability advisories, 3 yanked
+# crate warnings; license/source checks passed, no invalid-character config error).
+# C12-VERDICT=FAIL — not green because clippy and cargo deny check failed.
+# Raw logs: phase5-results/c12-raw-final-s23-retry2/{fmt,clippy,test,machete,deny}.log
+# First attempt raw logs (deny config still contained "MIT OR Apache-2.0", which
+# cargo-deny rejected as a license expression in the allow list):
+# phase5-results/c12-raw-final-s23/{fmt,clippy,test,machete,deny}.log
+# Diagnosis: no active cargo/rustc/clippy-driver process was present before
+# either sequential clippy retry. The existing global Cargo config routes rustc
+# through Kache; it was not changed or bypassed. Neither retry log contains
+# Broken pipe; clippy now reaches project code and fails on source lints. Kache
+# stats showed critical scheduler/volume pressure and prior 50.7s scheduler wait;
+# the historical run also logged package-cache lock waits. This is consistent
+# with transient wrapper/resource contention as a possible prior factor but does
+# not prove root cause. Rust-analyzer MCP servers were present, but no concurrent
+# Cargo/rustc process attributable to them was observed. No source or Cargo
+# manifest edits were made. Cargo.toml license remains "MIT"; the invalid
+# composite allowlist item was removed rather than changing package metadata.
+
+#UTC 2026-12-17T03:35:54Z
+# CRITERION-12 RUST VERIFICATION LOOP (live run by scripts/phase5_verify.sh)
+# CMD: (cd memdio-rs && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo machete && cargo deny check)
+# --- tool versions ---
+rustc 1.79.0 (129f3b996 2024-06-10)
+cargo 1.79.0 (ffa9cf99a 2024-06-03)
+
+== $ cargo fmt --check
+exit: 0
+
+== $ cargo clippy --all-targets -- -D warnings
+   Compiling pyo3-build-config v0.26.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling serde_core v1.0.229
+   Compiling crossbeam-epoch v0.9.21
+   Compiling syn v3.0.10
+   Compiling pyo3-ffi v0.26.0
+   Compiling pyo3-macros-backend v0.26.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling num-traits v0.2.19
+    Checking either v1.19.0
+    Checking pin-project-lite v0.2.19
+error: daemon compilation did not complete; the compiler will not be run again locally: servicing client-owned native operations: Broken pipe (os error 32)
+error: could not compile `either` (lib)
+warning: build failed, waiting for other jobs to finish...
+exit: 101
+
+== $ cargo test --locked
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling pyo3-build-config v0.26.0
+   Compiling pyo3-macros-backend v0.26.0
+   Compiling pyo3-ffi v0.26.0
+   Compiling pyo3 v0.26.0
+   Compiling memdio-rs v0.1.0 (/home/node/work/memdio/memdio-rs)
+   Compiling pyo3-macros v0.26.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 27s
+     Running unittests src/lib.rs (target/debug/deps/memdio_rs_native-ebe8c3a8cbb47e88)
+
+running 29 tests
+test dsp::tests::hann_window_matches_numpy ... ok
+test dsp::tests::encode_signal_shape_and_normalize ... ok
+test dsp::tests::val_freq_roundtrip ... ok
+test l1_tests::encode_bytes_shape_and_nonzero ... ok
+test l1_tests::fft_impulse_is_flat ... ok
+test l1_tests::fft_matches_dft ... ok
+test l1_tests::fft_tone_peaks_at_bin ... ok
+test dsp::tests::poly_sincos_matches_libm_within_poly_floor ... ok
+test multichannel::tests::bad_magic_is_rejected ... ok
+test multichannel::tests::block_boundary_all_final_block_sizes ... ok
+test multichannel::tests::crc_mismatch_is_rejected ... ok
+test multichannel::tests::ecc_corrects_errors_then_revalidates_crc ... ok
+test multichannel::tests::ecc_matches_decode_on_clean_data ... ok
+test multichannel::tests::ecc_rejects_uncorrectable_corruption ... ok
+test dsp::tests::dsp_slot_roundtrip_extreme_values ... ok
+test l1_tests::l1_poly_signal_bitidentical_to_python ... ok
+test multichannel::tests::header_constants_match_python_reference ... ok
+test multichannel::tests::empty_and_unicode_and_long_all_roundtrip ... ok
+test multichannel::tests::rs_block_boundaries ... ok
+test multichannel::tests::rs_decode_block_matches_reedsolo_ground_truth ... ok
+test multichannel::tests::rs_decode_block_recovers_multi_symbol_errors ... ok
+test multichannel::tests::rs_decode_block_rejects_too_many_errors ... ok
+test multichannel::tests::rs_decode_block_zero_syndrome_returns_clean ... ok
+test multichannel::tests::rs_matches_reedsolo_reference ... ok
+test multichannel::tests::rs_decode_block_error_count_boundary ... ok
+test multichannel::tests::slots_encode_decode_are_inverse ... ok
+test multichannel::tests::slot_roundtrip_all_samples ... ok
+test multichannel::tests::truncated_payload_is_rejected ... ok
+test multichannel::tests::payload_length_matches_header ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/byte_parity.rs (target/debug/deps/byte_parity-d4ef9d616e9102eb)
+
+running 72 tests
+test crc32_computed_correctly_for_test_payloads ... ok
+test header_structure_is_correct ... ok
+test s1_header_1b_matches_golden_c1_a ... ok
+test s1_header_C1_A ... ok
+test s1_header_C1_B00 ... ok
+test s1_header_C0_EMPTY ... ok
+test s1_header_C1_BFF ... ok
+test s1_header_C2_B223 ... ok
+test s1_header_C2_B224 ... ok
+test s1_header_C2_B255 ... ok
+test s1_header_C2_B446 ... ok
+test s1_header_C2_B222 ... ok
+test s1_header_C2_B669 ... ok
+test s1_header_C3_RAND64 ... ok
+test s1_header_C4_ALTERNATING ... ok
+test s1_header_C4_ALLBYTE_X8 ... ok
+test s1_header_C4_FF_RUN ... ok
+test s1_header_C4_FOUR_BLOCKS ... ok
+test s1_header_C4_ZERO_RUN ... ok
+test s1_header_C3_RAND4096 ... ok
+test s1_header_C4_TWO_BLOCKS ... ok
+test s1_header_C5_CJK ... ok
+test s1_header_C5_COMBINING ... ok
+test s1_header_C5_EMBEDDED_NUL ... ok
+test s1_header_C5_EMOJI ... ok
+test s1_header_C5_MEMOIRE ... ok
+test s1_header_C5_RTL ... ok
+test s1_header_C5_U1F3B6 ... ok
+test s1_header_empty_bytes_match_golden ... ok
+test s2_zlib_streams_match_goldens ... ok
+test s4_malformed_bad_magic_detected ... ok
+test s4_malformed_bad_version_detected ... ok
+test s4_malformed_crc_flip_detected ... ok
+test s4_malformed_length_overrun_detected ... ok
+test s4_malformed_truncated_header_detected ... ok
+test s1_header_C6_1MIB ... ok
+test s5_mc3m_framed_c0_matches_golden ... ok
+test s5_mc3m_framed_match_goldens ... ok
+test s5_mc3m_slots_match_goldens ... ok
+test s5_slots_empty_matches_golden ... ok
+test s1_headers_match_goldens_for_all_vectors ... ok
+test s4_rs_encoding_matches_goldens_for_zlib_outputs ... ok
+test s6_signal_c1_bff_matches_golden_full_comparison ... ok
+test s6_signal_c1_b00_matches_golden_full_comparison ... ok
+test s8_framed_C1_A ... ok
+test s8_framed_C1_B00 ... ok
+test s8_framed_C1_BFF ... ok
+test s8_framed_C2_B222 ... ok
+test s8_framed_C2_B223 ... ok
+test s8_framed_C2_B224 ... ok
+test s8_framed_C2_B255 ... ok
+test s8_framed_C2_B669 ... ok
+test s8_framed_C0_EMPTY ... ok
+test s8_framed_C2_B446 ... ok
+test s8_framed_C3_RAND64 ... ok
+test s8_framed_C4_ALLBYTE_X8 ... ok
+test s8_framed_C4_ALTERNATING ... ok
+test s8_framed_C4_FF_RUN ... ok
+test s8_framed_C4_FOUR_BLOCKS ... ok
+test s8_framed_C4_ZERO_RUN ... ok
+test s8_framed_C4_TWO_BLOCKS ... ok
+test s8_framed_C5_CJK ... ok
+test s8_framed_C5_COMBINING ... ok
+test s8_framed_C5_EMBEDDED_NUL ... ok
+test s8_framed_C5_EMOJI ... ok
+test s8_framed_C5_MEMOIRE ... ok
+test s8_framed_C5_RTL ... ok
+test s8_framed_C5_U1F3B6 ... ok
+test s8_framed_C3_RAND4096 ... ok
+test s8_framed_C6_1MIB ... ok
+test zlib_roundtrip_works_for_all_vectors ... ok
+test s8_framed_outputs_match_goldens ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+
+     Running tests/codec_roundtrip.rs (target/debug/deps/codec_roundtrip-0cd8ef225fde199a)
+
+running 5 tests
+test crc32_matches_python_empty_and_text ... ok
+test header_size_constant ... ok
+test zlib_roundtrip ... ok
+test ecc_roundtrip_chunked ... ok
+test full_pipeline_roundtrip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running tests/dsp_parity_and_ecc.rs (target/debug/deps/dsp_parity_and_ecc-ac664c7c279f7df2)
+
+running 8 tests
+test crc_vs_ecc::clean_payload_both_decode ... ok
+test crc_vs_ecc::double_corruption_detect_vs_correct ... ok
+test crc_vs_ecc::dsp_path_aligns_with_crc_first_detecting ... ok
+test crc_vs_ecc::single_byte_corruption_detect_vs_correct ... ok
+test boundary::dsp_full_pipeline_stress_many_slots ... ok
+test parity_ref::reference_signal_decodes_back_with_rust_dsp ... ok
+test parity_ref::rust_dsp_signal_matches_reference_math ... ok
+test boundary::dsp_full_pipeline_boundary_text ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.98s
+
+     Running tests/dsp_roundtrip.rs (target/debug/deps/dsp_roundtrip-a8b6c6837bc70467)
+
+running 1 test
+test rust_encode_decode_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.31s
+
+     Running tests/parity_goldens.rs (target/debug/deps/parity_goldens-b18cf7aed7d7e811)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests memdio_rs_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit: 0
+
+== $ cargo machete
+Analyzing dependencies of crates in this directory...
+cargo-machete didn't find any unused dependencies in this directory. Good job!
+Done!
+exit: 0
+
+== $ cargo deny check
+error[custom]: invalid character(s)
+   ┌─ /home/node/work/memdio/deny.toml:16:9
+   │
+16 │     "MIT/Apache-2.0",
+   │         ━━━━━━━━━━━
+
+2026-12-17 03:41:57 [ERROR] failed to deserialize config from '/home/node/work/memdio/deny.toml'
+exit: 1
+C12-VERDICT: FAIL

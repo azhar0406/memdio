@@ -39,7 +39,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.79.0"
+          toolchain: "1.85.0"
 
       - name: Cargo test
         working-directory: memdio-rs
@@ -100,7 +100,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.79.0"
+          toolchain: "1.85.0"
 
       - name: Install maturin
         run: python -m pip install --upgrade pip maturin

@@ -1,0 +1,15 @@
+# Pin a supported Rust toolchain for reproducible native-wheel builds.
+#
+# Rationale (see linux-wheel-review.md / linux-build-fix-task.md):
+#   - The cp311-manylinux wheel was originally built on rustc 1.75; criterion 0.5's
+#     graph (clap -> clap_lex 1.1.2, edition2024) is unstable on < 1.75.
+#   - Pinning >= 1.75 keeps the frozen source buildable at the builder image without
+#     hand-trimming snapshots. 1.79 is used here (available locally, supports the full
+#     criterion graph and edition 2021).
+#
+# This file makes `cargo`/`maturin` auto-select this toolchain, so the wheel is
+# reproducible from source with no manual edits.
+[toolchain]
+channel = "1.79.0"
+profile = "minimal"
+components = ["rustfmt", "cargo"]

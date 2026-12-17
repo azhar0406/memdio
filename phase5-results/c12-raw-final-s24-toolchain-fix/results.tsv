@@ -1,0 +1,6 @@
+fmt	2026-12-17T07:47:44Z	2026-12-17T07:47:44Z	0	cargo fmt --check
+clippy	2026-12-17T07:47:44Z	2026-12-17T07:47:44Z	0	cargo clippy --all-targets -- -D warnings
+test	2026-12-17T07:47:44Z	2026-12-17T07:47:45Z	0	cargo test --locked
+machete	2026-12-17T07:47:45Z	2026-12-17T07:47:45Z	0	cargo machete
+deny	2026-12-17T07:47:45Z	2026-12-17T07:47:46Z	0	cargo deny check
+pytest_native	2026-12-17T07:47:46Z	2026-12-17T07:47:48Z	0	MEMDIO_PARITY_REQUIRE=1 .venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py

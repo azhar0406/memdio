@@ -454,6 +454,118 @@ def build_document(goldens: dict, sidecar: SignalSidecar) -> dict:
     }
 
 
+def stable_document(document: dict) -> dict:
+    """Keep parity inputs while excluding host-dependent provenance metadata."""
+    metadata = document.get("metadata", {})
+    return {
+        "vectors": document.get("vectors"),
+        "signal_refs": document.get("signal_refs"),
+        "bench": document.get("bench"),
+        "metadata": {
+            key: metadata[key]
+            for key in ("generator", "signal_sidecar", "signals_sha256")
+            if key in metadata
+        },
+    }
+
+
+def rust_tokens(source: str) -> list[str]:
+    """Lex generated Rust enough to ignore comments, whitespace and array commas.
+
+    Token spellings, including contents of string/character/raw-string
+    literals, are retained exactly so changes to constants remain observable.
+    """
+    tokens: list[str] = []
+    i = 0
+    length = len(source)
+    while i < length:
+        if source[i].isspace():
+            i += 1
+            continue
+        if source.startswith("//", i):
+            newline = source.find("\n", i + 2)
+            i = length if newline < 0 else newline + 1
+            continue
+        if source.startswith("/*", i):
+            depth = 1
+            i += 2
+            while i < length and depth:
+                if source.startswith("/*", i):
+                    depth += 1
+                    i += 2
+                elif source.startswith("*/", i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            if depth:
+                raise ValueError("unterminated Rust block comment")
+            continue
+
+        # Raw strings: r"...", r#"..."#, and their byte-string forms.
+        token_start = i
+        if source.startswith("br", i):
+            raw_start = i + 2
+        elif source.startswith("r", i):
+            raw_start = i + 1
+        else:
+            raw_start = -1
+        if raw_start >= 0:
+            quote = source.find('"', raw_start)
+            if quote >= 0 and all(char == "#" for char in source[raw_start:quote]):
+                hashes = source[raw_start:quote]
+                closing = '"' + hashes
+                end = source.find(closing, quote + 1)
+                if end < 0:
+                    raise ValueError("unterminated Rust raw string")
+                i = end + len(closing)
+                tokens.append(source[token_start:i])
+                continue
+
+        # Ordinary and byte string/character literals, retaining escapes.
+        quote_index = i + 1 if source[i] == "b" and i + 1 < length and source[i + 1] in "\"'" else i
+        if source[quote_index] in "\"'":
+            quote = source[quote_index]
+            end = quote_index + 1
+            escaped = False
+            while end < length:
+                char = source[end]
+                if char == "\n" and quote == "'":
+                    break
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    end += 1
+                    break
+                end += 1
+            if end <= length and end > quote_index + 1 and source[end - 1] == quote:
+                tokens.append(source[i:end])
+                i = end
+                continue
+
+        # Identifiers and numeric literals are retained as one spelling.
+        if source[i].isalnum() or source[i] == "_":
+            end = i + 1
+            while end < length and (source[end].isalnum() or source[end] == "_"):
+                end += 1
+            tokens.append(source[i:end])
+            i = end
+            continue
+
+        tokens.append(source[i])
+        i += 1
+
+    # Rust permits a trailing comma in array literals; normalize only the
+    # comma immediately before a closing square bracket.
+    return [
+        token
+        for index, token in enumerate(tokens)
+        if not (token == "," and index + 1 < len(tokens) and tokens[index + 1] == "]")
+    ]
+
+
 def generate() -> None:
     goldens, sidecar = build_goldens()
     SIGNALS_BIN.parent.mkdir(parents=True, exist_ok=True)
@@ -464,17 +576,28 @@ def generate() -> None:
 
 
 def check() -> int:
-    """Regenerate in memory and diff against the committed files."""
+    """Regenerate in memory and compare only stable JSON/Rust-token content."""
     goldens, sidecar = build_goldens()
-    want_json = json.dumps(build_document(goldens, sidecar), indent=2, sort_keys=True) + "\n"
+    want_json = build_document(goldens, sidecar)
     want_rs = rustfmt_text(render_rust(goldens, sidecar))
     drift = 0
-    got_json = VECTORS_JSON.read_text(encoding="utf-8") if VECTORS_JSON.exists() else "<missing>"
-    if want_json != got_json:
+    got_json = None
+    if VECTORS_JSON.exists():
+        try:
+            got_json = json.loads(VECTORS_JSON.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            print(f"INVALID JSON: {VECTORS_JSON}: {error}", file=sys.stderr)
+            drift = 1
+    if got_json is None or stable_document(want_json) != stable_document(got_json):
         print(f"DRIFT: {VECTORS_JSON}", file=sys.stderr)
         drift = 1
     got_rs = GOLDENS_RS.read_text(encoding="utf-8") if GOLDENS_RS.exists() else "<missing>"
-    if want_rs != got_rs:
+    try:
+        rust_drift = rust_tokens(want_rs) != rust_tokens(got_rs)
+    except ValueError as error:
+        print(f"INVALID RUST GOLDENS: {GOLDENS_RS}: {error}", file=sys.stderr)
+        rust_drift = True
+    if rust_drift:
         print(f"DRIFT: {GOLDENS_RS}", file=sys.stderr)
         drift = 1
     got_bin = SIGNALS_BIN.read_bytes() if SIGNALS_BIN.exists() else b"<missing>"

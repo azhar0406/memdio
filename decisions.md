@@ -160,3 +160,47 @@ All crowllm models (claude-haiku-5-5, qwen4-max, gpt-6.2-sol, claude-sonnet-5-5,
 
 ## Supervisor decision 2026-12-13 — criterion-9 grep scoping (amended)
 The exit-criterion-9 zero-tolerance grep runs on its verbatim file set only (`tests/test_*parity*.py`, `tests/test_codec_parity_matrix.py`, `tests/test_codec_determinism.py`, `memdio-rs/tests/byte_parity.rs`). `tests/test_rust_dsp_cross_language.py` is OUT of criterion-9 scope entirely — its `abs(denom) > 1e-10` line is a divide-by-zero guard inside `_PyMC` parabolic interpolation, not an acceptance predicate, and no allowlist filter is needed because the file is never scanned. Rationale: reviewer A2 finding 6. The scoping is implemented in scripts/phase5_verify.sh and stated in plans/phase5-exit-criteria.md.
+
+## v1797482289 2026-12-17: Phase 5 criterion 4 evidence naming/scope (plans/work-p5-c4-evidence-audit-s23.md sec 7). Criterion 4 text is Local-only. How should local c4 evidence be named/recorded?
+Options: A|B|C
+Votes:
+- 14e5352a: B (Record local C4 evidence as a clearly labeled local-only artifact with command, environment, exact inputs, timestamp, and exit/result; do not imply it satisfies non-local evidence.)
+- a7cccead: A (Use the local-only naming recorded by the audit; matches Criterion 4's Local-only scope.)
+- e5866dca: A (Criterion 4 is explicitly Local-only; record one truthful local evidence file per USE_RUST label named with the real host OS (Debian), never mislabelled ubuntu; CI matrix cells belong to criterion 13.)
+- eaa9306a: A (Criterion 4 is local-only; name and record local evidence without implying cross-platform coverage.)
+- fd060806: A (File the criterion-4 local record under the literal c4-codec-matrix-local-USE_RUST{0,1}-py3.11-debian12-x86_64.txt name (debian token documented), keeping the local-only evidence of record; avoids blocking on a naming-source amendment.)
+Decision: REOPEN
+Reason: Question omitted option descriptions; reopening with explicit options.
+
+## v1797482345 2026-12-17: Phase 5 criterion 4 evidence (plans/work-p5-c4-evidence-audit-s23.md). Criterion 4 text is Local-only and the host OS is Debian. Options: A = record local evidence file(s) named with the true host OS token debian (e.g. c4-codec-matrix-local-debian-py3.11-USE_RUST0/1.txt); CI matrix cells are criterion 13's job. B = keep the plan's ubuntu/macos 16-cell filenames and label the Debian run ubuntu. C = require all 16 cells locally before c4 can pass.
+Options: A|B|C
+Votes:
+- 14e5352a: A (Name and record local-only C4 evidence with the true Debian host token; the Ubuntu/macOS CI matrix belongs to criterion 13.)
+- 1c4be919: A (Criterion 4 is local-only and the host is Debian; name local evidence with the true OS token and leave CI cells to criterion 13.)
+- 888d1164: A (Criterion 4 is Local-only, so true-host (Debian) local evidence is the record of truth; B mislabels Debian as ubuntu, C contradicts the Local-only text and blocks on cells that are criterion 13's CI scope)
+- a7cccead: A (Record local evidence with the true host OS token debian; CI 16-cell matrix belongs to criterion 13.)
+- e08a97ff: A (Record local-only evidence with a truthful Debian host token; do not mislabel it as Ubuntu or require unavailable matrix cells.)
+- e5866dca: A (Criterion 4 is explicitly Local-only; record a truthful Debian-labelled local evidence file per USE_RUST label; CI matrix cells belong to criterion 13.)
+- eaa9306a: A (Record the true Debian local host; hosted matrix evidence belongs to criterion 13.)
+- f324ef80: A (Use truthful debian host names for local-only C4 evidence; the separate CI matrix owns the 16 cells.)
+- fd060806: A (Record local c4 evidence with the true debian OS token and USE_RUST labels; criterion 4 is local-only and CI matrix cells belong to criterion 13.)
+Decision: A
+Reason: 9 of 10 voters chose A; criterion 4 is Local-only and the host is Debian, so local evidence uses the true debian token and CI matrix cells belong to criterion 13.
+
+## v1797491336 2026-12-17: Phase 5 C12 toolchain/MSRV conflict. pyo3 0.29 (needed to fix RUSTSEC-2026-0176/0177) requires rustc 1.83 but rust-toolchain.toml pinned 1.79 (project guide says respect 1.79 pin). Options: A = bump MSRV/toolchain to a pinned supported compiler >= 1.83 (e.g. 1.85.0) and update rust-toolchain.toml, CI workflows and toolchain references consistently, documenting the MSRV change as an approved exception in decisions.md; B = revert pyo3 to 0.26.x compatible with Rust 1.79 and record the 5 cargo-deny advisories as approved exceptions in deny.toml/decisions.md; C = leave 1.79 pin and leave C12 not green (block gate) pending user authorization.
+Options: A|B|C
+Votes:
+- 14e5352a: C (Preserve the stated Rust 1.79 pin and do not authorize an MSRV/security-policy change; keep C12 blocked pending explicit user authorization.)
+- 1c4be919: A (Keeps the RUSTSEC-2026-0176/0177 fix; bump toolchain consistently (rust-toolchain.toml, CI) and record the MSRV change as an approved exception in decisions.md rather than shipping known-vulnerable pyo3 0.26.x.)
+- a7cccead: A (Bumping to a pinned supported compiler >=1.83 fixes the pyo3/RUSTC advisories and keeps toolchain/CI consistent; reverting pyo3 leaves known advisories and blocking is unnecessary.)
+- c62afbb9: A (pyo3 0.29 is needed for the RUSTSEC-2026-0176/0177 fix and 0.26.x reversion would re-expose them; a documented pinned bump to >=1.83 with consistent CI/toolchain updates is the cleanest gate-unblocking path.)
+- e08a97ff: C (Keep the Rust 1.79 pin and leave C12 blocked pending explicit user authorization; no MSRV or advisory exception is authorized.)
+- e5866dca: A (pyo3 0.29 requires rustc 1.83; bump toolchain to a pinned supported compiler (e.g. 1.85.0), update CI/build contracts consistently and record the MSRV exception in decisions.md. Keeps cargo deny green.)
+- eaa9306a: A (Pin a supported compiler and update CI consistently to remediate the advisories without exceptions.)
+- f324ef80: A (Bump to a pinned supported compiler >=1.83 and document the approved MSRV exception; this fixes the PyO3 advisories without preserving known vulnerabilities or leaving C12 blocked.)
+- fd060806: A (Security-first: keep pyo3 0.29 (fixes RUSTSEC-2026-0176/0177), pin a reproducible compiler >=1.83 (1.85.0), update toolchain/Cargo/CI consistently and record the MSRV exception in decisions.md)
+Decision: A
+Reason: Vote 7 A vs 2 C (one deleted voter abstains): pyo3 0.29 required for RUSTSEC-2026-0176/0177; pin rust-toolchain.toml to a supported compiler >=1.83 (e.g. 1.85.0), update CI/build contracts consistently, record MSRV exception in decisions.md. Revert-to-0.26 option rejected.
+
+## Phase 5 C12 MSRV exception (approved 2026-12-17; vote v1797491336 Decision A)
+The project Rust toolchain/MSRV is pinned to **Rust 1.85.0**: `memdio-rs/rust-toolchain.toml` (`channel = "1.85.0"`), `memdio-rs/Cargo.toml` (`rust-version = "1.85"`), and both `.github/workflows/rust.yml` and `.github/workflows/parity.yml` (`toolchain: "1.85.0"`). This is an approved exception to the former Rust 1.79 requirement in `rust-ai-tooling.md`, required because pyo3 0.29 (the fix for RUSTSEC-2026-0176/0177) requires rustc >= 1.83. The revert-to-pyo3-0.26 option was rejected. Any future toolchain/MSRV change requires a new recorded decision.

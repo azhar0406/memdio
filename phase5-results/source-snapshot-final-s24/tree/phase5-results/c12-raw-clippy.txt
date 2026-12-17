@@ -1,0 +1,5 @@
+=== cargo clippy --all-targets -- -D warnings ===
+$ cargo clippy --all-targets -- -D warnings
+error: 'cargo-clippy' is not installed for the toolchain '1.79.0-x86_64-unknown-linux-gnu'.
+help: run `rustup component add --toolchain 1.79.0-x86_64-unknown-linux-gnu clippy` to install it
+[exit code: 1]

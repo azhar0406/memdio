@@ -1,0 +1,531 @@
+# CRITERION-12 RUST VERIFICATION LOOP — REFRESHED 2026-12-17 (session 24)
+# Repo: /home/node/work/memdio, branch phase5-parity (dirty worktree, no commit/push/tag)
+# Working directory for all commands: /home/node/work/memdio/memdio-rs
+# Required command sequence (run in this order with &&):
+#   cd memdio-rs && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo machete && cargo deny check
+# Host: Linux a7yr9xquq7 7.0.0-38-generic x86_64, Debian GNU/Linux 12 (bookworm)
+# Toolchain: stable (rust-toolchain.toml bumped from 1.79.0 to stable because
+#   pyo3 0.29.0 requires rustc >= 1.83; exact versions below).
+# Per-step UTC and exits (sequential run):
+#   fmt     2026-12-17T04:35:18Z-04:35:19Z  exit 0  PASS
+#   clippy  2026-12-17T04:35:19Z-04:35:21Z  exit 0  PASS
+#   test    2026-12-17T04:35:21Z-04:35:31Z  exit 0  PASS (115 tests: 29 unit + 72 byte_parity + 5 codec_roundtrip + 8 dsp_parity_and_ecc + 1 dsp_roundtrip; 0 failed)
+#   machete 2026-12-17T04:35:31Z-04:35:31Z  exit 0  PASS
+#   deny    2026-12-17T04:35:35Z-04:35:36Z  exit 0  PASS (advisories ok, bans ok, licenses ok, sources ok)
+# Exact chained command (all five) 2026-12-17T04:35:39Z-04:35:43Z  exit 0  PASS
+# Note: deny must execute in memdio-rs (cargo-deny requires a Cargo.toml in cwd;
+#   the root deny.toml is discovered by walking upward). A first deny invocation
+#   from the repo root exited 1 with "the directory /home/node/work/memdio
+#   doesn't contain a Cargo.toml file"; rerun from memdio-rs exited 0.
+# Dependency remediation applied: pyo3 0.26.0 -> 0.29.0 (pyo3-build-config/
+#   pyo3-ffi/pyo3-macros/pyo3-macros-backend 0.29.0), serde_json 1.0.154 ->
+#   1.0.157. Cargo.lock updated with cargo update --precise.
+# Source lint fixes inspected/completed in memdio-rs/src/{dsp,lib,multichannel}.rs,
+#   build.rs (pyo3-build-config 0.29 API), tests/{byte_parity,dsp_parity_and_ecc}.rs.
+# Raw logs: phase5-results/c12-raw-final-s24/{fmt,clippy,test,machete,deny,chain}.log
+#           phase5-results/c12-raw-final-s24/{versions,results.tsv,start_utc,end_utc}.txt
+# C12-VERDICT=PASS
+
+# --- Tool and host versions ---
+== host ==
+Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+== versions ==
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt: rustfmt 1.11.0-stable (20ddd01716 2026-11-25)
+clippy: clippy 0.1.100 (20ddd01716 2026-11-25)
+machete: 0.10.1
+deny: cargo-deny 0.22.3
+
+# --- Exact chained command output ---
+$ (cd memdio-rs && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo machete && cargo deny check)
+   Compiling memdio-rs v0.1.0 (/home/node/work/memdio/memdio-rs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.89s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/debug/build/memdio-rs/c7bea8b64f33bb58/out/memdio_rs_native-c7bea8b64f33bb58)
+
+running 29 tests
+test dsp::tests::hann_window_matches_numpy ... ok
+test dsp::tests::poly_sincos_matches_libm_within_poly_floor ... ok
+test dsp::tests::encode_signal_shape_and_normalize ... ok
+test dsp::tests::val_freq_roundtrip ... ok
+test l1_tests::encode_bytes_shape_and_nonzero ... ok
+test l1_tests::fft_impulse_is_flat ... ok
+test l1_tests::fft_matches_dft ... ok
+test l1_tests::fft_tone_peaks_at_bin ... ok
+test multichannel::tests::bad_magic_is_rejected ... ok
+test multichannel::tests::crc_mismatch_is_rejected ... ok
+test multichannel::tests::ecc_corrects_errors_then_revalidates_crc ... ok
+test multichannel::tests::block_boundary_all_final_block_sizes ... ok
+test multichannel::tests::ecc_matches_decode_on_clean_data ... ok
+test multichannel::tests::ecc_rejects_uncorrectable_corruption ... ok
+test dsp::tests::dsp_slot_roundtrip_extreme_values ... ok
+test multichannel::tests::empty_and_unicode_and_long_all_roundtrip ... ok
+test multichannel::tests::header_constants_match_python_reference ... ok
+test multichannel::tests::rs_block_boundaries ... ok
+test multichannel::tests::payload_length_matches_header ... ok
+test multichannel::tests::rs_decode_block_matches_reedsolo_ground_truth ... ok
+test multichannel::tests::rs_decode_block_recovers_multi_symbol_errors ... ok
+test multichannel::tests::rs_decode_block_rejects_too_many_errors ... ok
+test multichannel::tests::rs_decode_block_error_count_boundary ... ok
+test l1_tests::l1_poly_signal_bitidentical_to_python ... ok
+test multichannel::tests::rs_decode_block_zero_syndrome_returns_clean ... ok
+test multichannel::tests::rs_matches_reedsolo_reference ... ok
+test multichannel::tests::slot_roundtrip_all_samples ... ok
+test multichannel::tests::slots_encode_decode_are_inverse ... ok
+test multichannel::tests::truncated_payload_is_rejected ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/byte_parity.rs (target/debug/build/memdio-rs/e9565b5cb767c538/out/byte_parity-e9565b5cb767c538)
+
+running 72 tests
+test crc32_computed_correctly_for_test_payloads ... ok
+test s1_header_1b_matches_golden_c1_a ... ok
+test header_structure_is_correct ... ok
+test s1_header_C1_B00 ... ok
+test s1_header_C1_BFF ... ok
+test s1_header_C1_A ... ok
+test s1_header_C0_EMPTY ... ok
+test s1_header_C2_B223 ... ok
+test s1_header_C2_B222 ... ok
+test s1_header_C2_B224 ... ok
+test s1_header_C2_B255 ... ok
+test s1_header_C2_B446 ... ok
+test s1_header_C2_B669 ... ok
+test s1_header_C3_RAND64 ... ok
+test s1_header_C4_ALLBYTE_X8 ... ok
+test s1_header_C4_ALTERNATING ... ok
+test s1_header_C4_FF_RUN ... ok
+test s1_header_C3_RAND4096 ... ok
+test s1_header_C4_FOUR_BLOCKS ... ok
+test s1_header_C4_TWO_BLOCKS ... ok
+test s1_header_C4_ZERO_RUN ... ok
+test s1_header_C5_CJK ... ok
+test s1_header_C5_COMBINING ... ok
+test s1_header_C5_EMBEDDED_NUL ... ok
+test s1_header_C5_EMOJI ... ok
+test s1_header_C5_MEMOIRE ... ok
+test s1_header_C5_RTL ... ok
+test s1_header_C5_U1F3B6 ... ok
+test s1_header_empty_bytes_match_golden ... ok
+test s4_malformed_bad_magic_detected ... ok
+test s4_malformed_bad_version_detected ... ok
+test s4_malformed_crc_flip_detected ... ok
+test s4_malformed_length_overrun_detected ... ok
+test s4_malformed_truncated_header_detected ... ok
+test s5_mc3m_framed_c0_matches_golden ... ok
+test s5_mc3m_framed_match_goldens ... ok
+test s1_header_C6_1MIB ... ok
+test s5_mc3m_slots_match_goldens ... ok
+test s5_slots_empty_matches_golden ... ok
+test s8_framed_C0_EMPTY ... ok
+test s4_rs_encoding_matches_goldens_for_zlib_outputs ... ok
+test s2_zlib_streams_match_goldens ... ok
+test s8_framed_C1_A ... ok
+test s8_framed_C1_BFF ... ok
+test s8_framed_C1_B00 ... ok
+test s8_framed_C2_B222 ... ok
+test s6_signal_c1_b00_matches_golden_full_comparison ... ok
+test s8_framed_C2_B223 ... ok
+test s8_framed_C2_B255 ... ok
+test s8_framed_C2_B446 ... ok
+test s8_framed_C2_B669 ... ok
+test s6_signal_c1_bff_matches_golden_full_comparison ... ok
+test s8_framed_C2_B224 ... ok
+test s8_framed_C3_RAND64 ... ok
+test s8_framed_C4_ALLBYTE_X8 ... ok
+test s8_framed_C4_ALTERNATING ... ok
+test s8_framed_C3_RAND4096 ... ok
+test s1_headers_match_goldens_for_all_vectors ... ok
+test s8_framed_C4_FF_RUN ... ok
+test s8_framed_C4_FOUR_BLOCKS ... ok
+test s8_framed_C4_ZERO_RUN ... ok
+test s8_framed_C4_TWO_BLOCKS ... ok
+test s8_framed_C5_CJK ... ok
+test s8_framed_C5_COMBINING ... ok
+test s8_framed_C5_EMBEDDED_NUL ... ok
+test s8_framed_C5_EMOJI ... ok
+test s8_framed_C5_MEMOIRE ... ok
+test s8_framed_C5_RTL ... ok
+test s8_framed_C5_U1F3B6 ... ok
+test zlib_roundtrip_works_for_all_vectors ... ok
+test s8_framed_C6_1MIB ... ok
+test s8_framed_outputs_match_goldens ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/codec_roundtrip.rs (target/debug/build/memdio-rs/5a3650a5af17d7e7/out/codec_roundtrip-5a3650a5af17d7e7)
+
+running 5 tests
+test crc32_matches_python_empty_and_text ... ok
+test header_size_constant ... ok
+test zlib_roundtrip ... ok
+test ecc_roundtrip_chunked ... ok
+test full_pipeline_roundtrip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/dsp_parity_and_ecc.rs (target/debug/build/memdio-rs/c288d1c6ea51b6ab/out/dsp_parity_and_ecc-c288d1c6ea51b6ab)
+
+running 8 tests
+test crc_vs_ecc::clean_payload_both_decode ... ok
+test crc_vs_ecc::single_byte_corruption_detect_vs_correct ... ok
+test crc_vs_ecc::double_corruption_detect_vs_correct ... ok
+test parity_ref::reference_signal_decodes_back_with_rust_dsp ... ok
+test parity_ref::rust_dsp_signal_matches_reference_math ... ok
+test crc_vs_ecc::dsp_path_aligns_with_crc_first_detecting ... ok
+test boundary::dsp_full_pipeline_stress_many_slots ... ok
+test boundary::dsp_full_pipeline_boundary_text ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/dsp_roundtrip.rs (target/debug/build/memdio-rs/fd4a59b86e00e238/out/dsp_roundtrip-fd4a59b86e00e238)
+
+running 1 test
+test rust_encode_decode_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/parity_goldens.rs (target/debug/build/memdio-rs/5ce2d2d85861a807/out/parity_goldens-5ce2d2d85861a807)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests memdio_rs_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Analyzing dependencies of crates in this directory...
+cargo-machete didn't find any unused dependencies in this directory. Good job!
+Done!
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/node/work/memdio/deny.toml:12:6
+   │
+12 │     "0BSD",
+   │      ━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/node/work/memdio/deny.toml:17:6
+   │
+17 │     "Unlicense",
+   │      ━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/node/work/memdio/deny.toml:18:6
+   │
+18 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+warning[yanked]: detected yanked crate (try `cargo update -p serde`)
+   ┌─ /home/node/work/memdio/memdio-rs/Cargo.lock:72:1
+   │
+72 │ serde 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+   │
+   ├ serde v1.0.229
+     ├── ciborium v0.2.2
+     │   └── criterion v0.5.1
+     │       └── (dev) memdio-rs v0.1.0
+     ├── criterion v0.5.1 (*)
+     └── tinytemplate v1.2.1
+         └── criterion v0.5.1 (*)
+
+warning[yanked]: detected yanked crate (`cargo update -p serde_core` will most likely not work)
+   ┌─ /home/node/work/memdio/memdio-rs/Cargo.lock:73:1
+   │
+73 │ serde_core 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+   │
+   ├ 1 dependent has version requirements that preclude updating:
+   ├ serde = 1.0.229
+   ├   - serde_core = '=1.0.229'
+   ├ serde_core v1.0.229
+     ├── serde v1.0.229
+     │   ├── ciborium v0.2.2
+     │   │   └── criterion v0.5.1
+     │   │       └── (dev) memdio-rs v0.1.0
+     │   ├── criterion v0.5.1 (*)
+     │   └── tinytemplate v1.2.1
+     │       └── criterion v0.5.1 (*)
+     └── serde_json v1.0.157
+         ├── criterion v0.5.1 (*)
+         └── tinytemplate v1.2.1 (*)
+
+warning[yanked]: detected yanked crate (try `cargo update -p serde_derive`)
+   ┌─ /home/node/work/memdio/memdio-rs/Cargo.lock:74:1
+   │
+74 │ serde_derive 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+   │
+   ├ serde_derive v1.0.229
+     ├── criterion v0.5.1
+     │   └── (dev) memdio-rs v0.1.0
+     └── serde v1.0.229
+         ├── ciborium v0.2.2
+         │   └── criterion v0.5.1 (*)
+         ├── criterion v0.5.1 (*)
+         └── tinytemplate v1.2.1
+             └── criterion v0.5.1 (*)
+
+advisories ok, bans ok, licenses ok, sources ok
+
+# --- Individual step outputs (captured before chained run) ---
+
+== $ cargo fmt --check (exit 0)
+
+== $ cargo clippy --all-targets -- -D warnings (exit 0)
+   Compiling pyo3-ffi v0.29.0
+   Compiling pyo3 v0.29.0
+   Compiling memdio-rs v0.1.0 (/home/node/work/memdio/memdio-rs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.05s
+
+== $ cargo test --locked (exit 0)
+   Compiling pyo3-ffi v0.29.0
+   Compiling memdio-rs v0.1.0 (/home/node/work/memdio/memdio-rs)
+   Compiling tinytemplate v1.2.1
+   Compiling pyo3 v0.29.0
+   Compiling criterion v0.5.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.38s
+     Running unittests src/lib.rs (target/debug/build/memdio-rs/c7bea8b64f33bb58/out/memdio_rs_native-c7bea8b64f33bb58)
+
+running 29 tests
+test dsp::tests::hann_window_matches_numpy ... ok
+test dsp::tests::poly_sincos_matches_libm_within_poly_floor ... ok
+test dsp::tests::encode_signal_shape_and_normalize ... ok
+test dsp::tests::val_freq_roundtrip ... ok
+test l1_tests::encode_bytes_shape_and_nonzero ... ok
+test l1_tests::fft_impulse_is_flat ... ok
+test l1_tests::fft_matches_dft ... ok
+test l1_tests::fft_tone_peaks_at_bin ... ok
+test multichannel::tests::bad_magic_is_rejected ... ok
+test multichannel::tests::crc_mismatch_is_rejected ... ok
+test multichannel::tests::ecc_corrects_errors_then_revalidates_crc ... ok
+test dsp::tests::dsp_slot_roundtrip_extreme_values ... ok
+test multichannel::tests::ecc_matches_decode_on_clean_data ... ok
+test multichannel::tests::ecc_rejects_uncorrectable_corruption ... ok
+test multichannel::tests::block_boundary_all_final_block_sizes ... ok
+test multichannel::tests::header_constants_match_python_reference ... ok
+test multichannel::tests::empty_and_unicode_and_long_all_roundtrip ... ok
+test multichannel::tests::rs_block_boundaries ... ok
+test multichannel::tests::payload_length_matches_header ... ok
+test multichannel::tests::rs_decode_block_matches_reedsolo_ground_truth ... ok
+test multichannel::tests::rs_decode_block_rejects_too_many_errors ... ok
+test multichannel::tests::rs_decode_block_recovers_multi_symbol_errors ... ok
+test multichannel::tests::rs_decode_block_zero_syndrome_returns_clean ... ok
+test multichannel::tests::rs_matches_reedsolo_reference ... ok
+test multichannel::tests::rs_decode_block_error_count_boundary ... ok
+test multichannel::tests::slot_roundtrip_all_samples ... ok
+test l1_tests::l1_poly_signal_bitidentical_to_python ... ok
+test multichannel::tests::truncated_payload_is_rejected ... ok
+test multichannel::tests::slots_encode_decode_are_inverse ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/byte_parity.rs (target/debug/build/memdio-rs/e9565b5cb767c538/out/byte_parity-e9565b5cb767c538)
+
+running 72 tests
+test crc32_computed_correctly_for_test_payloads ... ok
+test s1_header_1b_matches_golden_c1_a ... ok
+test header_structure_is_correct ... ok
+test s1_header_C1_A ... ok
+test s1_header_C0_EMPTY ... ok
+test s1_header_C1_B00 ... ok
+test s1_header_C1_BFF ... ok
+test s1_header_C2_B222 ... ok
+test s1_header_C2_B223 ... ok
+test s1_header_C2_B224 ... ok
+test s1_header_C2_B255 ... ok
+test s1_header_C2_B446 ... ok
+test s1_header_C2_B669 ... ok
+test s1_header_C3_RAND64 ... ok
+test s1_header_C4_ALLBYTE_X8 ... ok
+test s1_header_C4_ALTERNATING ... ok
+test s1_header_C4_FF_RUN ... ok
+test s1_header_C3_RAND4096 ... ok
+test s1_header_C4_FOUR_BLOCKS ... ok
+test s1_header_C4_TWO_BLOCKS ... ok
+test s1_header_C4_ZERO_RUN ... ok
+test s1_header_C5_CJK ... ok
+test s1_header_C5_COMBINING ... ok
+test s1_header_C5_EMBEDDED_NUL ... ok
+test s1_header_C5_EMOJI ... ok
+test s1_header_C5_MEMOIRE ... ok
+test s1_header_C5_RTL ... ok
+test s1_header_C5_U1F3B6 ... ok
+test s1_header_empty_bytes_match_golden ... ok
+test s4_malformed_bad_magic_detected ... ok
+test s4_malformed_crc_flip_detected ... ok
+test s4_malformed_bad_version_detected ... ok
+test s4_malformed_length_overrun_detected ... ok
+test s4_malformed_truncated_header_detected ... ok
+test s5_mc3m_framed_c0_matches_golden ... ok
+test s1_header_C6_1MIB ... ok
+test s5_slots_empty_matches_golden ... ok
+test s5_mc3m_slots_match_goldens ... ok
+test s4_rs_encoding_matches_goldens_for_zlib_outputs ... ok
+test s8_framed_C0_EMPTY ... ok
+test s8_framed_C1_A ... ok
+test s6_signal_c1_b00_matches_golden_full_comparison ... ok
+test s6_signal_c1_bff_matches_golden_full_comparison ... ok
+test s8_framed_C1_B00 ... ok
+test s8_framed_C1_BFF ... ok
+test s2_zlib_streams_match_goldens ... ok
+test s1_headers_match_goldens_for_all_vectors ... ok
+test s8_framed_C2_B222 ... ok
+test s5_mc3m_framed_match_goldens ... ok
+test s8_framed_C2_B223 ... ok
+test s8_framed_C2_B224 ... ok
+test s8_framed_C2_B255 ... ok
+test s8_framed_C2_B446 ... ok
+test s8_framed_C2_B669 ... ok
+test s8_framed_C3_RAND64 ... ok
+test s8_framed_C4_ALTERNATING ... ok
+test s8_framed_C4_ALLBYTE_X8 ... ok
+test s8_framed_C4_FF_RUN ... ok
+test s8_framed_C4_TWO_BLOCKS ... ok
+test s8_framed_C4_ZERO_RUN ... ok
+test s8_framed_C5_CJK ... ok
+test s8_framed_C5_COMBINING ... ok
+test s8_framed_C4_FOUR_BLOCKS ... ok
+test s8_framed_C5_EMBEDDED_NUL ... ok
+test s8_framed_C3_RAND4096 ... ok
+test s8_framed_C5_EMOJI ... ok
+test s8_framed_C5_MEMOIRE ... ok
+test s8_framed_C5_RTL ... ok
+test s8_framed_C5_U1F3B6 ... ok
+test zlib_roundtrip_works_for_all_vectors ... ok
+test s8_framed_C6_1MIB ... ok
+test s8_framed_outputs_match_goldens ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/codec_roundtrip.rs (target/debug/build/memdio-rs/5a3650a5af17d7e7/out/codec_roundtrip-5a3650a5af17d7e7)
+
+running 5 tests
+test crc32_matches_python_empty_and_text ... ok
+test header_size_constant ... ok
+test ecc_roundtrip_chunked ... ok
+test zlib_roundtrip ... ok
+test full_pipeline_roundtrip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/dsp_parity_and_ecc.rs (target/debug/build/memdio-rs/c288d1c6ea51b6ab/out/dsp_parity_and_ecc-c288d1c6ea51b6ab)
+
+running 8 tests
+test crc_vs_ecc::single_byte_corruption_detect_vs_correct ... ok
+test crc_vs_ecc::double_corruption_detect_vs_correct ... ok
+test crc_vs_ecc::clean_payload_both_decode ... ok
+test parity_ref::reference_signal_decodes_back_with_rust_dsp ... ok
+test parity_ref::rust_dsp_signal_matches_reference_math ... ok
+test crc_vs_ecc::dsp_path_aligns_with_crc_first_detecting ... ok
+test boundary::dsp_full_pipeline_stress_many_slots ... ok
+test boundary::dsp_full_pipeline_boundary_text ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/dsp_roundtrip.rs (target/debug/build/memdio-rs/fd4a59b86e00e238/out/dsp_roundtrip-fd4a59b86e00e238)
+
+running 1 test
+test rust_encode_decode_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/parity_goldens.rs (target/debug/build/memdio-rs/5ce2d2d85861a807/out/parity_goldens-5ce2d2d85861a807)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests memdio_rs_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== $ cargo machete (exit 0)
+Analyzing dependencies of crates in this directory...
+cargo-machete didn't find any unused dependencies in this directory. Good job!
+Done!
+
+== $ cargo deny check (exit 0)
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/node/work/memdio/deny.toml:12:6
+   │
+12 │     "0BSD",
+   │      ━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/node/work/memdio/deny.toml:17:6
+   │
+17 │     "Unlicense",
+   │      ━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/node/work/memdio/deny.toml:18:6
+   │
+18 │     "Zlib",
+   │      ━━━━ unmatched license allowance
+
+warning[yanked]: detected yanked crate (try `cargo update -p serde`)
+   ┌─ /home/node/work/memdio/memdio-rs/Cargo.lock:72:1
+   │
+72 │ serde 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+   │
+   ├ serde v1.0.229
+     ├── ciborium v0.2.2
+     │   └── criterion v0.5.1
+     │       └── (dev) memdio-rs v0.1.0
+     ├── criterion v0.5.1 (*)
+     └── tinytemplate v1.2.1
+         └── criterion v0.5.1 (*)
+
+warning[yanked]: detected yanked crate (`cargo update -p serde_core` will most likely not work)
+   ┌─ /home/node/work/memdio/memdio-rs/Cargo.lock:73:1
+   │
+73 │ serde_core 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+   │
+   ├ 1 dependent has version requirements that preclude updating:
+   ├ serde = 1.0.229
+   ├   - serde_core = '=1.0.229'
+   ├ serde_core v1.0.229
+     ├── serde v1.0.229
+     │   ├── ciborium v0.2.2
+     │   │   └── criterion v0.5.1
+     │   │       └── (dev) memdio-rs v0.1.0
+     │   ├── criterion v0.5.1 (*)
+     │   └── tinytemplate v1.2.1
+     │       └── criterion v0.5.1 (*)
+     └── serde_json v1.0.157
+         ├── criterion v0.5.1 (*)
+         └── tinytemplate v1.2.1 (*)
+
+warning[yanked]: detected yanked crate (try `cargo update -p serde_derive`)
+   ┌─ /home/node/work/memdio/memdio-rs/Cargo.lock:74:1
+   │
+74 │ serde_derive 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+   │
+   ├ serde_derive v1.0.229
+     ├── criterion v0.5.1
+     │   └── (dev) memdio-rs v0.1.0
+     └── serde v1.0.229
+         ├── ciborium v0.2.2
+         │   └── criterion v0.5.1 (*)
+         ├── criterion v0.5.1 (*)
+         └── tinytemplate v1.2.1
+             └── criterion v0.5.1 (*)
+
+advisories ok, bans ok, licenses ok, sources ok
+
+C12-VERDICT=PASS — all five required steps exited 0 (fmt, clippy, test --locked, machete, deny check).

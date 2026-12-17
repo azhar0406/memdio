@@ -79,8 +79,8 @@ impl Gf {
         let mut exp = [0u8; 512];
         let mut log = [0u8; 256];
         let mut a: u8 = 1;
-        for i in 0..255 {
-            exp[i] = a;
+        for (i, value) in exp.iter_mut().take(255).enumerate() {
+            *value = a;
             log[a as usize] = i as u8;
             a = (a << 1) ^ (((a >> 7) & 1) * 0x1d);
         }
@@ -109,7 +109,7 @@ impl Gf {
         if x == 0 || y == 0 {
             0
         } else {
-            self.exp[(self.log[x as usize] as usize + self.log[y as usize] as usize) % 255] as u8
+            self.exp[(self.log[x as usize] as usize + self.log[y as usize] as usize) % 255]
         }
     }
 
@@ -121,7 +121,7 @@ impl Gf {
     pub fn encode_chunk(&self, data: &[u8]) -> Vec<u8> {
         let mut msg = Vec::with_capacity(data.len() + RS_NSYM);
         msg.extend_from_slice(data);
-        msg.extend(std::iter::repeat(0u8).take(RS_NSYM));
+        msg.resize(msg.len() + RS_NSYM, 0u8);
 
         // Precompute log of every generator coefficient (matches `gf_log[gen[j]]`).
         let lgen: Vec<u8> = self
@@ -138,7 +138,7 @@ impl Gf {
                 // (lcoef + l) is a field-log index, reduce mod 255 for the exp table.
                 for (j, &l) in lgen[1..].iter().enumerate() {
                     let e = ((lcoef as usize) + (l as usize)) % 255;
-                    msg[i + 1 + j] ^= self.exp[e as usize];
+                    msg[i + 1 + j] ^= self.exp[e];
                 }
             }
         }
@@ -178,7 +178,7 @@ impl Gf {
         //    so `power` runs alpha^(k*(n-1-j)) from j=n-1 (power=1) downward,
         //    matching `reedsolo`'s high-degree-first codeword convention.
         let mut synd = vec![0u8; nsym];
-        for k in 0..nsym {
+        for (k, syndrome) in synd.iter_mut().enumerate() {
             let mut acc = 0u8;
             let mut power = 1u8;
             let step = self.exp[k % 255]; // alpha^k
@@ -186,7 +186,7 @@ impl Gf {
                 acc ^= self.mul(cj, power);
                 power = self.mul(power, step);
             }
-            synd[k] = acc;
+            *syndrome = acc;
         }
         // reedsolo prepends a 0 coefficient: `synd = [0] + [...]`. This leading
         // 0 is irrelevant for BM (which skips it) and for the "all zero" check,
@@ -398,7 +398,6 @@ impl Gf {
             0
         } else {
             self.exp[(self.log[a as usize] as usize + 255 - self.log[b as usize] as usize) % 255]
-                as u8
         }
     }
 }
@@ -630,13 +629,18 @@ mod tests {
     }
 
     fn hex_str(bytes: &[u8]) -> String {
-        bytes.iter().map(|b| format!("{b:02x}")).collect()
+        use std::fmt::Write as _;
+        let mut hex = String::with_capacity(bytes.len() * 2);
+        for byte in bytes {
+            write!(&mut hex, "{byte:02x}").expect("writing to a String cannot fail");
+        }
+        hex
     }
 
     /// Hex string -> bytes. Used by the reedsolo ground-truth test to feed
     /// captured reference vectors into `decode_block`.
     fn hex_decode(hex: &str) -> Vec<u8> {
-        assert!(hex.len() % 2 == 0, "hex length must be even");
+        assert!(hex.len() & 1 == 0, "hex length must be even");
         hex.as_bytes()
             .chunks(2)
             .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
@@ -866,8 +870,8 @@ mod tests {
         let data: Vec<u8> = (0..RS_DATA_CHUNK).map(|i| (i * 3 % 256) as u8).collect();
         let block = gf.encode_chunk(&data);
         let mut b = block.clone();
-        for t in 0..17 {
-            b[t] ^= 0xFF;
+        for byte in b.iter_mut().take(17) {
+            *byte ^= 0xFF;
         }
         assert!(gf.decode_block(&b).is_err());
     }
@@ -885,8 +889,8 @@ mod tests {
         for count in [1usize, 2, 15, 16] {
             let block = gf.encode_chunk(&data);
             let mut b = block.clone();
-            for t in 0..count {
-                b[t] ^= 0xFF;
+            for byte in b.iter_mut().take(count) {
+                *byte ^= 0xFF;
             }
             let recovered = gf
                 .decode_block(&b)
@@ -902,8 +906,8 @@ mod tests {
         {
             let block = gf.encode_chunk(&data);
             let mut b = block.clone();
-            for t in 0..17 {
-                b[t] ^= 0xFF;
+            for byte in b.iter_mut().take(17) {
+                *byte ^= 0xFF;
             }
             assert!(
                 gf.decode_block(&b).is_err(),

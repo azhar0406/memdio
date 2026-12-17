@@ -1,0 +1,12 @@
+== host ==
+Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+== versions ==
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt: rustfmt 1.11.0-stable (20ddd01716 2026-11-25)
+clippy: clippy 0.1.100 (20ddd01716 2026-11-25)
+machete: 0.10.1
+deny: cargo-deny 0.22.3

@@ -1,0 +1,19 @@
+# Phase 5 — Exception Ledger (residual deviations)
+
+**Date:** 2026-12-12 · **Mode:** PLANNING/QA (no source changes, no commit).
+**Sources:** `plans/phase5-exit-criteria.md` (§1–§16, "May be deferred"), `decisions.md` (v1797096661 ruling A at line 155; v1797096405 ruling B at line 142; D-005/D-007 etc.).
+**Core rule:** No exception may be recorded unless the user approves. An open deviation with no user-approved `decisions.md` entry blocks exit (§16). Ruling A (full byte parity, no exception) won 5–2–1; H8 is the required closing path, not an exception.
+
+| # | Residual deviation | Governing ruling | Status | decisions.md entry required before exit |
+|---|---|---|---|---|
+| E1 | OQ-3 / S2–S3 zlib stream byte parity (Rust `flate2` vs Python `zlib.compress(raw, 6)`) | **A** — authorize H7 (Cargo.toml zlib-compatible backend); full byte parity, no exception | **CLOSED** — `flate2 = "1.1.11"` is a dependency and `lib.rs` uses `ZlibEncoder` with `Compression::default()` (level 6), matching Python level 6. | `v1797096661` line 155: Decision A authorizes H7 and H8; H7 satisfied. No separate exception entry needed. |
+| E2 | OQ-2 / S6 / R3 signal-array byte parity (Rust libm `sin`/`cos` vs Python shared polynomial; `encode_bytes`/`dsp_encode_bytes` bit-exact f64) | **A** — authorize H8 (shared polynomial sin/cos); full byte parity, no exception | **OPEN** — `dsp.rs`/`lib.rs` still call libm `std::{f64::consts::PI}...sin()/cos()`; no shared polynomial (Chebyshev/Taylor/rem_pio2) present in `memdio-rs/src/*.rs`. H8 has not landed. | Either (a) H8 completes → deviation closes, no exception entry; or (b) if H8 proves infeasible, the implementer must report back and only then may a **user-approved** exception entry be added to `decisions.md` (ruling B fallback: record S6/R3 as a decision-register exception with byte-exact decode recovery). **No exception entry exists now; none may be recorded without user approval.** |
+| E3 | Zero tolerance / no "approximate parity" category (exit criteria §9, §10, §11, §16) | **A** — exit criterion forbids approximate parity | Governance (enforced, not a deviation) — enforced by grep gates: no `pytest.approx`/`max_diff <`/`1e-`, no `_PyMC` framing authority, no `except ImportError` ECC skip. | `v1797096661` line 155 (Decision A) + `v1797096405` line 142 (ruling B per-surface exact assertions). No additional entry needed unless a deviation is approved. |
+| E4 | Parity predicate restatement (per-surface exact assertions vs literal 5-segment blob) | **B** — rename to codec byte-parity; header bytes, zlib stream, RS blocks, MC3M slots, normalized signal array | **CLOSED** — ruling B applied at line 142; H1 generator and chunk tasks updated to per-surface assertions. | `v1797096405` line 142: supervisor ruling B. Exists already. |
+| E5 | Deferred items (Agent37 determinism, Mac Mini parity run, cross-host float-decode, signal-level 1 MiB, decode-side float magnitude equality) | Exit criteria "May be deferred" | **DEFERRED / OUT OF SCOPE** — not Phase 5 deviations; may not be claimed as remote evidence until an authorized host run exists. | No `decisions.md` entry needed for Phase 5 exit; if retained as a gate, a separate user authorization (e.g. OQ-6 written authorization for Mac Mini) is required first. |
+
+## Notes
+
+- **E1 (zlib)** is the only deviation closed under ruling A so far, because H7's flate2 backend is already in use. It needs no new `decisions.md` exception entry.
+- **E2 (signal)** is OPEN under ruling A because H8 has not landed. Closing it by exception would contradict ruling A; it requires either H8 completion or an explicit new user-approved `decisions.md` entry (which would effectively re-open the A/B question). Until one of those happens, exit criterion §16 ("no unapproved exception remains") fails.
+- No exception entries have been recorded for any open deviation. Do not add one without explicit user approval.

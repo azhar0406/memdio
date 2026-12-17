@@ -1,0 +1,13 @@
+# Review — Phase 6 link-checker audit fix S23
+
+**Verdict: CHANGES_REQUESTED.** The revision usefully flags the skip as unapproved and qualifies most recovery claims, but the proposed gate command can falsely succeed and the exception requirements conflict with its proposed implementation.
+
+## Required changes
+
+1. **Make the strict gate actually fail closed.** `plans/phase6-link-checker-audit-s23.md:247–256` captures `strict_rc` but never returns or asserts it. On the present broken tree, `grep -c '^  /'` finds 86 lines and exits 0, so the whole block can exit 0 although the checker exited 2. On a clean tree, `grep -c` prints 0 but exits 1, reversing the desired result. Capture and print the checker output and count without losing status, explicitly exit nonzero for any nonzero checker exit, and verify clean, broken, warning-only and invocation-error cases. The identity diagnostic at `:261–272` suppresses every checker error with `|| true` and can read a stale existing JSON file; write to a fresh unique path, check the expected checker result and JSON creation before parsing, and include warnings and finding kind in the comparison. Keep the original strict gate distinct from the diagnostic.
+2. **Reconcile the proposed code with exception conditions.** `:193–217` still proposes exempting every missing path under root `.cao-tasks` and explicitly rejects a per-file allowlist; `:224–234` requires exempting only 85 known findings and failing new typos. The former cannot satisfy the latter. Clearly label the broad snippet as rejected/illustrative and unsafe, or replace it with a proposed identity-scoped approach including an explicit owner and tests; no code or exception is approved by this review. Preserve an independently visible missing-finding inventory and the existing absolute gate pending authorization.
+3. **Correct the baseline arithmetic and remaining recovery overstatement.** `:173` says 81 fewer OK when the quoted values are 231 → 132, a decrease of **99**; FAIL 5 → 86 is an increase of 81. `:142` says artifacts “cannot be restored from this repository” while admitting other refs were not checked. Restrict the conclusion to the current checkout/index and any other explicitly checked sources; avoid ruling out reachable or unreachable history, other clones or backups. Treat content identity and repointing as conditional, as the revision already does.
+
+## Verified
+
+The current strict run returned exit 2 and `OK=132 WARN=0 FAIL=86`; the finding-count grep succeeds on this failing run, confirming the gate bug. No source or Git state was modified; no benchmarks were run.

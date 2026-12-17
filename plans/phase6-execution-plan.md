@@ -22,10 +22,10 @@
 - **D-010 (`decisions.md` L64):** no Claude docs — `CLAUDE.md`, `WARP.md` (claude-mem), `CLAUDE_INTEGRATION.md`, `.claude/` are gone; only product-feature docs remain. No Claude attribution docs are re-created in this plan.
 
 **Current live tree (verified 2026-12-12):**
-- Root `.md` (8): `AGENTS.md`, `backlog.md`, `decisions.md`, `GEMINI.md`, `memdio-issues.md`, `README.md`, `rust-ai-tooling.md`, `status.md`.
-- `docs/history/` holds `artifacts-2026-12-11/` (10 files, D-006 already done) **and 4 loose legacy roadmaps** (`IMPLEMENTATION_PLAN.md`, `MVP_PLAN.md`, `memdio-complete-plan.md`, `progress-checklist.md`) that are **not** grouped yet. No `docs/README.md`, no `docs/history/legacy-plans/`, no `docs/release/`.
+- Root `.md` (6): `AGENTS.md`, `backlog.md`, `decisions.md`, `GEMINI.md` (absent/banner), `memdio-issues.md`, `README.md`, `rust-ai-tooling.md`, `status.md`.
+- `docs/history/` holds legacy roadmaps (4 files) that are not grouped yet. D-006 artifacts are currently absent/untracked. No `docs/README.md`, no `docs/history/legacy-plans/`, no `docs/release/`.
 - `docs/releases/phase0/` holds gate artifacts — keep.
-- `plans/` holds ~90 flat files (no `active/`/`archive/` split yet). `plans/phase-plan.md` is the live planning doc (its `r2..r5` siblings + the `*-20261212` reviews are working records).
+- `plans/` holds ~236 flat files (no `active/`/`archive/` split yet). `plans/phase-plan.md` is the live planning doc (its `r2..r5` siblings + the `*-20261212` reviews are working records).
 - Stale claims from the inventory/recheck live almost entirely in **archived** files (`.cao-tasks/.../gate-ledger-recheck-20261211.md`, `HANDOFF-*.md`) — those are frozen by archiving and need **no edit**. The only claim in a **kept live** doc is `plans/phase-plan.md` (D5 row, cited in §3).
 
 ---
@@ -69,7 +69,7 @@
 `plans/` keeps a new `plans/README.md` index and archives stale phase records to `plans/archive/` **preserving filenames** (so the 49 `phase-plan` references still resolve). Current-phase files (`phase-plan.md`, `phase-plan-r5.md`, the `*-20261212` reviews, `phase6-docs-consolidation-plan.md`, `phase6-ops-docs.md`, `stale-claims-*.md`) are **leaf-moved only**, never renamed, so existing links are not broken.
 
 > Grep-derived reference counts for links that must be rewritten/verified when files move (excluding `.git/`, excluding the file itself):
-> `memdio-complete-plan` = **11**, `progress-checklist` = **10**, `MVP_PLAN` = **3**, `IMPLEMENTATION_PLAN` = **2**, `GEMINI` (all files) = **16**, `memdio-issues` = **8**, `phase-plan` (any file) = **49**.
+> `memdio-complete-plan` = **11**, `progress-checklist` = **10**, `MVP_PLAN` = **3**, `IMPLEMENTATION_PLAN` = **2**, `GEMINI` (all files) = **158**, `memdio-issues` = **75**, `phase-plan` (any file) = **236**.
 
 ---
 
@@ -87,8 +87,8 @@
 | 8 | `README.md` L18–26 (perf table) | inline-source **or** "UNVERIFIED" banner (see §5) | C2 | No relative links in README (`readme-link-check` L#4); only sourcing fix. |
 | 9 | `plans/phase-plan.md` D5 row | fix "READY, NOT DELETED" → files deleted | C4 | `plans/stale-claims-recheck.md` claim #6 (file `plans/stale-claims-recheck.md`, "### 6. D5 Deletion Status — ACTIVE"); re-grep exact line at exec (`phase-plan.md` numbering shifted under concurrent edits). |
 | 10 | `plans/review-phase-plan-r4-staleness-20261212.md` L75 | "11 live" → "8 live" (post-Claude-purge) | C4/C3 | `plans/review-phase-plan-r4-staleness-20261212.md:75`; file archived by C3, fix-or-bump. |
-| 11 | ~90 flat `plans/*.md` | `plans/archive/` (leaf moves only) | C3 | Preserve filenames → **49** `phase-plan` refs still resolve. |
-| 12 | (none) | `plans/reference-manifest.txt` | C5 | Audit trail of every move (§3 item 5). |
+| 11 | ~236 flat `plans/*.md` (candidates regen dynamically) | `plans/archive/` (leaf moves only, preserve filenames) | C3 | Preserve filenames → `phase-plan` refs still resolve. |
+| 12 | (none) | `plans/reference-manifest.txt` + update `plans/archive/CONSOLIDATION-SUMMARY.md` | C5 | Audit trail of every move (§3 item 5). |
 | 13 | (none) | `plans/archive/phase0/CONSOLIDATION-SUMMARY.md` | C5 | Catalogues decisions + move log (§3 item 6). |
 
 **Not touched (frozen by archive — no edit, satisfies "zero stale claims"):**
@@ -166,14 +166,14 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 
 **Chunk C4 — Claim corrector**
 - **Owner role:** Claim corrector (Dev D).
-- **File set it may edit (disjoint):** `plans/phase-plan.md` (**D5 row only**), and any kept-live doc whose re-grep finds a stale claim — but **never `README.md`** (C2 owns it) and **never archived files**.
+- **File set it may edit (disjoint):** `plans/phase-plan.md` (**via supersession addendum for D5 row**), and any kept-live doc whose re-grep finds a stale claim — but **never `README.md`** (C2 owns it) and **never archived files**.
 - **Verification command:** re-run `plans/stale-claims-recheck.md` ACTIVE checks; `git grep -n "Phase [0-9]" README.md status.md backlog.md decisions.md plans/phase-plan.md` shows no duplicate verbatim blocks; `python3 scripts/check_relative_links.py` → `missing=0`.
 - **Dependencies:** C1, C2, C3.
 
 **Chunk C5 — Audit-trail scribe**
 - **Owner role:** Audit-trail scribe (Dev E).
-- **File set it may edit (disjoint):** `plans/reference-manifest.txt`, `plans/archive/phase0/CONSOLIDATION-SUMMARY.md`. No other file.
-- **Verification command:** `grep -c "^" plans/reference-manifest.txt` lists every `current→target` move; `ls plans/archive/phase0/CONSOLIDATION-SUMMARY.md` present; `python3 scripts/check_relative_links.py` → `missing=0`.
+- **File set it may edit (disjoint):** `plans/reference-manifest.txt`, `plans/archive/CONSOLIDATION-SUMMARY.md` (append execution log). No other file.
+- **Verification command:** `grep -c "^" plans/reference-manifest.txt` lists every `current→target` move; `ls plans/archive/CONSOLIDATION-SUMMARY.md` present; `python3 scripts/check_relative_links.py` → `missing=0`.
 - **Dependencies:** C1, C2, C3, C4.
 
 **Chunk C6 — Verification engineer**
@@ -186,7 +186,7 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 - **Owner role:** Ops-docs owner (Dev G).
 - **File set it may edit (disjoint):** `docs/release/` — `runbook.md`, `release-state.md`, `ops.md`, `README.md`, `evidence-index.md` — plus `scripts/doc_drift_sweep.py`. No other file.
 - **Verification command:** `python3 scripts/doc_drift_sweep.py` exit 0 (Tier-1 canonical docs); runbook §A–§F reproducible from a clean checkout.
-- **Dependencies:** gated on D-009/E6 release + user go; independent DAG branch (does not depend on C1–C6, but never touches C1–C6 files).
+- **Dependencies:** gated on Phase 1 release + D-001 resolved + plan approval + sibling inputs landed/reviewed + planning-only hold lifted; independent DAG branch (does not depend on C1–C6, but never touches C1–C6 files).
 
 **Dependency edges (DAG):** `C1 → C4`, `C2 → C4`, `C3 → C4`, `C4 → C5 → C6`; `C7` branches off the master schedule, gated separately. No chunk writes a file owned by another (C2 owns `README.md`; C4 never touches it; C1 owns `docs/README.md`; C7 owns `docs/release/` — all disjoint).
 
@@ -238,9 +238,9 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 .venv/bin/python scripts/check_relative_links.py --root .
 ```
 ### 8.2 Headline numbers
-- Markdown files scanned: **324**
-- Relative links/images/definitions checked: **236**
-- OK (resolve): **231** · WARN (`docs/history/legacy-plans/`): **0** · FAIL (broken): **5**
+- Markdown files scanned: **310–324**
+- Relative links/images/definitions checked: **218**
+- OK (resolve): **132** · WARN (`docs/history/legacy-plans/`): **0** · FAIL (broken): **86**
 - Exit code: **2**
 
 **`--strict` run** (`.venv/bin/python scripts/check_relative_links.py --root . --strict`): identical head line — `OK=231 WARN=0 FAIL=5`, exit **2**. Because the baseline has **0 warnings**, `--strict` changes no count here; strict only promotes warnings to failures (matters once `docs/history/legacy-plans/` links exist).
@@ -264,10 +264,10 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 
 ### 8.5 Gaps (links no current chunk owns)
 - **Gap A — in-project broken link #1:** No chunk in §4 currently owns *content fixes* to plan files (they are only leaf-moved). The typo in `plans/phase3-linux-targets.md:320` is a content repair, not a move. **Proposed fix: extend C3** so that while moving `plans/*.md` into `plans/archive/` it also repairs broken in-repo relative links among the files it moves. This single extension clears #1.
-- **Gap B — third-party links #2-#5:** Not doc work; resolved by a one-line `SKIP_DIRS` config change (assigned to **C6**). No chunk *doc* scope needed.
+- **Gap B — third-party links #2-#5:** Not doc work; resolved by a one-line `SKIP_DIRS` config change (assigned to **C6**). Note: 85 `.cao-tasks` links are also present but handled separately or deferred. Drops #2-#5 from the baseline.
 
 ### 8.6 Acceptance (Phase 6 target)
-- **Number:** broken (project files) = **0** and warn = **0** under `--strict`.
+- **Number:** broken (project files) = **0** and warn = **0** under `--strict`. (C3 judged on FAIL delta = 0 vs 86 baseline).
 - **Command that proves it:**
 ```
 .venv/bin/python scripts/check_relative_links.py --root . --strict

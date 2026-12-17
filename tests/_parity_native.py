@@ -5,11 +5,12 @@ Consumers: ``tests/test_native_python_byte_parity.py``,
 ``tests/test_codec_parity_matrix.py``, ``tests/test_codec_determinism.py``,
 ``tests/test_loader_pipeline_parity.py``.
 
-The locator mirrors ``tests/test_rust_dsp_cross_language.py`` L105-145 (the
-``rust()`` fixture) together with its candidate search (L62-102): it targets
-*only* the renamed ``memdio_rs_native`` artifact and deliberately has **no
-fallback** to the stale pre-rename ``memdio_rs`` .so — binding a legacy artifact
-would be a false "interop verified" against the wrong extension.
+The locator finds the compiled ``memdio_rs_native`` extension installed for
+the *active interpreter* (its ordinary ``sys.path`` package locations) and
+validates the filename ABI suffix against that interpreter. It targets *only*
+the renamed ``memdio_rs_native`` artifact and deliberately has **no fallback**
+to the stale pre-rename ``memdio_rs`` .so — binding a legacy artifact would be
+a false "interop verified" against the wrong extension.
 
 Gate semantics (plan §3.5 rule 3, R5): when ``MEMDIO_PARITY_REQUIRE`` is set to a
 truthy value (``1/true/yes/on``, same vocabulary as ``MEMDIO_USE_RUST`` in
@@ -26,17 +27,16 @@ succeeds on any host.
 
 from __future__ import annotations
 
-import glob
 import importlib
+import importlib.machinery
 import importlib.util
 import os
+import sys
+import sysconfig
 from pathlib import Path
 from typing import Optional
 
 import pytest
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-MEMDIO_RS_DIR = REPO_ROOT / "memdio-rs"
 
 # The compiled extension lives under its own top-level package (see
 # ``memdio-rs/Cargo.toml`` ``[lib] name``); the pure-Python ``memdio_rs``
@@ -81,44 +81,95 @@ def parity_required() -> bool:
     return os.environ.get(PARITY_REQUIRE_ENV, "").strip().lower() in _TRUTHY
 
 
-def _iter_candidates():
-    """Yield every plausible path to the compiled ``memdio_rs_native`` .so.
+def _compatible_extension_suffixes() -> tuple[str, ...]:
+    """Return the extension filename suffixes valid for this interpreter's ABI.
 
-    Mirrors ``tests/test_rust_dsp_cross_language.py`` L62-86: repo ``.venv``
-    site-packages, uv-managed Python site-packages, then freshly built wheels
-    under ``memdio-rs/target/wheels/*/``. Only the renamed package is searched;
-    a stale pre-rename ``memdio_rs`` .so is intentionally not a candidate.
+    Uses the active interpreter's ``sysconfig`` ``EXT_SUFFIX`` (for example
+    ``.cpython-311-x86_64-linux-gnu.so``) plus any stable-ABI suffix it
+    advertises (``.abi3.so``). Generic untagged suffixes such as ``.so`` are
+    not accepted: a foreign or stale ABI-tagged artifact could otherwise match
+    them and be bound by mistake.
     """
-    venv_sp = REPO_ROOT / ".venv/lib/python*/site-packages"
-    uv_sp = Path.home() / ".local/share/uv/python/*/lib/python*/site-packages"
-    wheel = MEMDIO_RS_DIR / "target/wheels"
-
-    def installed(pkg):
-        return [
-            str(p)
-            for p in glob.glob(str(venv_sp / pkg / f"{pkg}.cpython-*.so"))
-            + glob.glob(str(uv_sp / pkg / f"{pkg}.cpython-*.so"))
+    ext_suffix = sysconfig.get_config_var("EXT_SUFFIX")
+    suffixes: list[str] = []
+    if ext_suffix:
+        suffixes.append(str(ext_suffix))
+    for suffix in importlib.machinery.EXTENSION_SUFFIXES:
+        if suffix == ext_suffix:
+            continue
+        if ".abi3." in suffix:
+            suffixes.append(suffix)
+    if not suffixes:
+        suffixes = [
+            suffix
+            for suffix in importlib.machinery.EXTENSION_SUFFIXES
+            if suffix not in (".so", ".pyd", ".dylib")
         ]
+    return tuple(dict.fromkeys(suffixes))
 
-    def wheel_glob(pkg):
-        return [str(p) for p in glob.glob(str(wheel / "*" / pkg / f"{pkg}.cpython-*.so"))]
 
-    yield from installed(NEW_EXT_PKG)
-    yield from wheel_glob(NEW_EXT_PKG)
+def _is_compatible_extension(path) -> bool:
+    """True iff *path* is ``memdio_rs_native`` + an ABI suffix for this interpreter."""
+    name = os.path.basename(str(path))
+    return any(name == f"{NEW_EXT_PKG}{suffix}" for suffix in _compatible_extension_suffixes())
+
+
+def _iter_active_interpreter_search_dirs():
+    """Yield unique search directories visible to the active interpreter.
+
+    Only ``sys.path`` is consulted. Fixed ``.venv`` paths, uv-managed trees,
+    and unpacked ``target/wheels`` directories belong to some other interpreter
+    and may contain stale or foreign-ABI artifacts; they are intentionally not
+    candidate locations for the active interpreter's parity run.
+    """
+    seen: set[str] = set()
+    for entry in sys.path:
+        directory = entry or os.getcwd()
+        try:
+            key = os.path.normcase(os.path.abspath(directory))
+        except OSError:
+            continue
+        if key in seen:
+            continue
+        seen.add(key)
+        yield Path(directory)
+
+
+def _iter_candidates():
+    """Yield compatible ``memdio_rs_native`` extensions installed for this interpreter.
+
+    Searches every directory on the active interpreter's ``sys.path`` for a
+    package child (``memdio_rs_native/memdio_rs_native<EXT_SUFFIX>``) or a
+    top-level extension module (``memdio_rs_native<EXT_SUFFIX>``). Only
+    filenames whose ABI suffix matches the active interpreter are yielded; the
+    legacy pre-rename ``memdio_rs`` package is intentionally never a candidate.
+    """
+    suffixes = _compatible_extension_suffixes()
+    for search_dir in _iter_active_interpreter_search_dirs():
+        for base in (search_dir / NEW_EXT_PKG, search_dir):
+            for suffix in suffixes:
+                candidate = base / f"{NEW_EXT_PKG}{suffix}"
+                if candidate.is_file():
+                    yield str(candidate)
 
 
 def find_extension() -> Optional[str]:
-    """Return the newest compiled ``memdio_rs_native`` .so path, or None.
+    """Return the newest compatible ``memdio_rs_native`` extension path, or None.
 
-    Mirrors ``_find_extension`` (L89-102) of the cross-language suite:
-    de-duplicated candidates, newest mtime wins. Returns None when no renamed
-    build exists anywhere (a lingering pre-rename .so is not a valid target).
+    Candidates come only from the active interpreter's installed package
+    locations (``sys.path``), filtered to its ABI suffix. De-duplicated,
+    newest mtime wins. Returns None when no compatible renamed build is
+    installed for this interpreter (stale/foreign-ABI artifacts are ignored).
     """
-    candidates = [c for c in _iter_candidates() if os.path.isfile(c)]
+    candidates = [
+        candidate
+        for candidate in _iter_candidates()
+        if _is_compatible_extension(candidate) and os.path.isfile(candidate)
+    ]
     seen = set()
-    for c in sorted(candidates, key=os.path.getmtime, reverse=True):
-        if c not in seen:
-            seen.add(c)
+    for candidate in sorted(candidates, key=os.path.getmtime, reverse=True):
+        if candidate not in seen:
+            seen.add(candidate)
     return max(seen, key=os.path.getmtime) if seen else None
 
 
@@ -146,11 +197,17 @@ def load_native(so: Optional[str] = None):
     # There is intentionally no legacy ``memdio_rs`` fallback: binding a stale
     # pre-rename artifact would be a false "interop verified" against the wrong
     # .so (cross-language suite L118-128).
-    base_pkg = os.path.basename(so).split(".", 1)[0]
+    base_pkg = os.path.basename(str(so)).split(".", 1)[0]
     if base_pkg != NEW_EXT_PKG:
         raise NativeExtensionRequired(
             f"extension path {so} is not the renamed '{NEW_EXT_PKG}' artifact "
             f"(found '{base_pkg}'); refusing to test a stale .so"
+        )
+    if not _is_compatible_extension(so):
+        raise NativeExtensionRequired(
+            f"extension path {so} is not ABI-compatible with this interpreter "
+            f"(expected program name + one of {_compatible_extension_suffixes()}); "
+            "refusing to bind a stale/foreign ABI artifact"
         )
     # Module name must match the PyInit_<name> symbol the extension exports.
     spec = importlib.util.spec_from_file_location(base_pkg, so)
