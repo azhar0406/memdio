@@ -1,0 +1,14 @@
+# Review — P5 C13 CI capture runbook verification, s24
+
+**Verdict: CHANGES_REQUESTED.** The matrix, retention, attempt-specific acceptance rule and N formula were checked correctly, but material runbook discrepancies are missed or endorsed.
+
+## Required changes
+
+1. **Correct the endpoint rationale** (`plans/work-p5-c13-ci-capture-runbook-verify-s24.md:8–9,58`; runbook `:30–34`). Nine retained run-level jobs responses under `/tmp/opencode/c13post/` each contain a job with `run_attempt: 1`, contradicting the runbook's claim that only the attempt endpoint returns that field. Preserve the attempt-specific endpoint as the required authoritative raw page, but flag its rationale as false rather than claiming every checkable workflow fact reproduces.
+2. **Reconcile the budget guidance** (`verify :56`; runbook `:136–149`). With N defined as `34 + S + R` including both probes, subtracting the already-spent probes from N at the first checkpoint *lowers* the explicitly required `25 + N` threshold; it is not conservative relative to fix2's literal rule. State the numerical distinction and preserve the literal threshold unless an authorized replacement resolves the ambiguity; account separately for unbudgeted redirects/retries and rechecks.
+3. **Identify the redirect credential contradiction and fallback boundaries** (`verify :8–9,24–29,58`; runbook `:83,104,166`). Saying the credential is attached only to the original API request conflicts with allowing it to be re-sent to a different allowlisted origin. Flag this as a security-critical ambiguity, not a verified safe command; require no cross-origin credential forwarding and fail closed. Also require the raw-content-to-contents-API fallback to be concretely defined and verified or treated as unresolved, including retained bytes, identity, provenance and budget; the recipe merely mentions that fallback. The later fix3 explicitly withdraws cross-origin forwarding, but was created after the verification capture.
+4. **Fix verification-specific miscitations and completeness** (`verify :51–56`). The runbook does not contain the quoted claim that the local workflow differed from HEAD; distinguish fix2's historical observation from runbook text. `P_passed` is already explicitly named at runbook :129, and deselection is not a JUnit skip. Report these accurately and do not describe unresolved nested-suite/module-attribution details as a fully verified JUnit algorithm.
+
+## Verified
+
+The runbook is a draft; no API or credential action was needed for this review. Workflow matrix, red-leg condition, seven-day retention and the open 90-day policy gap match the local workflow; both workflow worktree and current HEAD hash to `1f46e54350659e919f4e705b18b1c1a29f529953b1b71f77625be0934dfdffbb`. No source/evidence edits, Git mutation, tests or benchmarks were performed.

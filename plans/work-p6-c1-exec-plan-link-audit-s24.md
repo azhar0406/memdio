@@ -215,8 +215,8 @@ that: post-move all 6 links are `ok`. Also, `docs/README.md` must not link
 ## 5. Plain-text path mentions (not links; may be stale text, not broken links)
 
 These are not Markdown links and do not break under the checker, but are counted
-for completeness because a move leaves old-path text stale. Capture-time counts
-over the 993 live Markdown files (excluding snapshot copies and caches):
+for completeness because a move leaves old-path text stale. Capture-time counts at 2026-12-17T10:38:33Z over 993 live Markdown
+files (excluding snapshot copies, caches, and this audit file):
 
 | Pattern | Files | Lines | Links? |
 |---|---:|---:|---|
@@ -297,7 +297,7 @@ New-path textual mentions (12 files, 111 lines, all under `plans/`):
 | Planned new `docs/README.md` links | **6** (4 depend on moves, 2 exist) | Valid after moves; create README after moves |
 | Old-path plain-text mentions | 170 lines / 28 files (1 line in `status.md`, 2 lines in `phase-plan.md`) | Not links; owners outside C1 for normative mentions |
 | New-path plain-text mentions | 111 lines / 12 files (all `plans/`) | Not links |
-| Global checker baseline | 2382 scanned, 890 targets, OK=531, WARN=0, FAIL=359, exit 2 | Pre-existing; unaffected by C1 |
+| Global checker baseline | 890 targets, OK=531, WARN=0, FAIL=359, exit 2 (2,382 files scanned at capture; scanned-file count grows as concurrent files are added) | Pre-existing; unaffected by C1 |
 
 **Bottom line:** the planned four `git mv`s break **zero** Markdown links and
 require **zero** link rewrites. The new `docs/README.md` adds six links; all
