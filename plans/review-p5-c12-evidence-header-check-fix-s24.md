@@ -1,0 +1,12 @@
+# Review — P5 C12 evidence-header check fix, session 24
+
+**Verdict: CHANGES_REQUESTED.** The four original review requests are substantially addressed, and the recorded version and exit values reproduce, but the revised report introduces evidence and reproducibility errors.
+
+## Required changes
+
+1. **Correct file citations and separate the two pinned-toolchain runs** (`plans/work-p5-c12-evidence-header-check-fix-s24.md:21–32,68–86,118–120`). The 07:46 canonical loop explicitly cites `phase5-results/c12-raw-final-s24-fix2/` (`c12-rust-verification-loop.txt:99–100`), whose seven-row `results.tsv` matches that loop. The 07:47 `c12-raw-final-s24-toolchain-fix/` is a separate subsequent capture, not the loop's raw log directory; name both and describe their relationship without implying identical runs. The latter directory has no `chain.log` despite the claim that both directories do. Distinguish individual recorded zero exits from an independently recorded chain exit, and scope the pass to recorded historical runs and inputs rather than implying current-tree validation.
+2. **Correct the S3 header-conformance and replay claims** (`:38–60,137–150`). `plans/phase5-ci-evidence-plan.md:73–75` requires **every evidence file to begin with** command, tool versions, host OS and UTC, not merely that fields be distributed across separate captures; collective availability does not establish that contract. State what each actual header contains and what is missing, distinguishing supporting raw files from the primary evidence. The 07:46 loop additionally declares all commands run from `memdio-rs/` but gives `../.venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py`: that test path exists at repository root, not under `memdio-rs/`. The 07:47 results record a different root-relative invocation. Flag the 07:46 command/working-directory inconsistency and require reliable contemporaneous provenance or corrected evidence before claiming exact replayability; do not infer a test failure from the documentation discrepancy.
+
+## Verified
+
+Both requested `versions.txt` files and their distinct toolchains match the report and current read-only version probes; the stated 04:35, 07:46 and 07:47 recorded exits are zero. The 07:46 raw results match the loop. The self-reference was removed, and the three cargo-deny license warnings are disclosed. No verification loop, source edits, Git mutations or benchmarks were performed.
