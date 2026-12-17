@@ -1,0 +1,13 @@
+# Review — P5 final snapshot integrity fix, s24
+
+**Verdict: CHANGES_REQUESTED.** The requested fix exists at `plans/work-p5-snapshot-final-integrity-fix-s24.md`; the completion message instead points to a separate C13 status task. Most original verifier and trust qualifications are corrected, but the fix still contains contradictory drift facts and overstates strict verification.
+
+## Required changes
+
+1. **Correct the historical drift table** (`plans/work-p5-snapshot-final-integrity-fix-s24.md:117–145,181–184`). Its 07:51–07:53 row says zero content differences, while the cited original C6 output and this fix's own explanation record three warning-only content differences in the historical exit-0 `--repo` capture. Distinguish the snapshot's capture instant from the later verifier invocation; record the observed three differences at the latter, without asserting the state at the former was independently measured.
+2. **Qualify v2 strict live matching and verifier scope** (`:84–86,98–108,186–198,298`). Both verifiers check for extra files under `tree/` and `native/`, not merely listed entries; explain that the unverified completeness gap is outside those trees and in excluded capture inputs. V2's strict live check examines manifest paths, the native binary and new **untracked** paths; it does not enumerate newly tracked paths absent from the manifest, ignores excluded/ignored files, and silently proceeds if `git status` fails (`phase5-results/source-snapshot-s24-verify-v2.py:163–198`). Thus strict mode does not fail on *any* live drift or establish exact worktree parity, even with the older-directory exclusion. Qualify its guarantees and note that compare/strict cannot authenticate unmanifested live inputs. Distinguish these limits from the manifest-digest integrity mode, which can still be run without live strict mode.
+3. **Clarify independent trust and report the correct deliverable** (`:67–83`). A review or prior report is only an external-to-snapshot citation, not automatically an independently trusted anchor; explicitly condition authentication on the expected digest having been trusted and bound to the intended capture before verification. Report the snapshot integrity fix path rather than the unrelated C13 post-push status artifact.
+
+## Verified
+
+V2 integrity mode reproduces PASS, 1,542 entries, 30,602,759 bytes and manifest digest `b3944c7e…c435808`; historical tracked counts at `64fae9b`, `dfdef82` and `387ac31f` reproduce. Current v1 `--repo` reports three content differences and 2,730 missing tracked paths, exit 1; the count has drifted since the fix's timestamp. No snapshot/source edits, Git mutations or benchmarks were performed.

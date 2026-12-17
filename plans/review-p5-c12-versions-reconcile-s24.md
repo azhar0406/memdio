@@ -1,0 +1,13 @@
+# Review — P5 C12 versions reconciliation, s24
+
+**Verdict: CHANGES_REQUESTED.** The four live capture families and final-snapshot copies are identified, but the report treats inferred commands, directories and capture times as proved.
+
+## Required changes
+
+1. **Separate current rustup observations from historical execution provenance** (`plans/work-p5-c12-versions-reconcile-s24.md:22–30,65–79,115–123`). The contemporaneous 04:35 C12 record says `rust-toolchain.toml` was `stable` and cargo steps ran in `memdio-rs/`; neither that fact nor today's root default `stable=1.100.1` establishes the directory used for the original version probes. The two short 1.85 files do not record their probe directories or rustup overrides; matching today does not prove their historical commands. The richer file records `pwd=/home/node/work/memdio` and a separate override path, not the working directory of each probe. Label command sets, directory and rustup-selection explanations as reconstructed hypotheses unless independently evidenced; preserve the actual historical stable pin and approved re-pin timeline.
+2. **Correct version-capture timestamps and run attribution** (`:11–16,20–30,87–89`). `c12-raw-final-s24-fix/versions.txt` has mtime 07:45:19Z, after its 07:43:32–07:44:14Z C12 window; it cannot be asserted to have been captured at that run's start or at 07:43Z. Report mtimes as filesystem metadata, start/end files as run windows, and `utc_start` embedded in the richer file separately. Explicitly flag the mismatch and unknown write/capture time instead of resolving it by assumption. Give a timestamp and exact commands for the present read-only probe itself if recorded.
+3. **Correct scope and missing metadata** (`:11–12,20,48–61,115–123`). Four files are in direct raw-run directories, but recursive search under `phase5-results/` finds eight paths including four byte-identical final-snapshot copies. State both scopes and distinguish copies from distinct live captures. The 195-byte `-fix`/`-fix2` files contain no host/OS fields, so don't claim the same host as a recorded per-file fact; use corroborating context with source and qualification. Keep the reconstructed probe set clearly distinct from a recovered shell command/redirection, and cite source files for both recorded and inferred fields.
+
+## Verified
+
+The four live sizes and snapshot-copy hashes match, and current read-only probes give root stable 1.100.1 versus crate override 1.85.0. The rich file and the canonical C12 record report 1.85.0; historical C12 records a then-floating stable pin. No evidence/source edits, Git mutations, builds or benchmarks were performed.

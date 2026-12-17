@@ -1,21 +1,42 @@
-# Review - P5 CI capture filenames cross-check (s24)
+# Review — P5 CI capture filename cross-check (developer 14e5352a), s24
 
-**Verdict: APPROVED**
-**Reviewed:** `plans/work-p5-ci-capture-filenames-s24.md` (filename inventory of the C13 capture recipe vs `parity.yml` upload paths and criteria 4/13). Read-only; no workflow, recipe, evidence or source changes.
+**Verdict: APPROVED.** Every filename, artifact pattern, line citation, and verdict in the
+cross-check reproduces against the live workflow, recipe, evidence plan, and exit criteria. No
+defects found.
 
-## Spot-checked claims (all reproduced)
+## The workflow contract verifies
 
-- **Matrix artifact names:** `parity.yml:203` uploads `parity-failure-${{ matrix.os }}-py${{ matrix.python-version }}-rust${{ matrix.rust }}` under `if: failure()`; `:213` uploads `junit-...` under `if: always()`. Matrix is `os: [ubuntu-latest, macos-latest]` x `python-version: [3.11-3.14]` x `rust: [0,1]` = 16 cells (`:30-33`); job id `parity`, display name template `:28-29`. The recipe's `junit-<os>-py<version>-rust<mode>` patterns and 16-name expectation match exactly.
-- **Upload paths are workspace source paths, not evidence filenames:** `junit.xml` + `pytest-logs/` (`:214-216`), `tests/parity_vectors/` + `pytest-logs/` (`:204-206`). The recipe's extracted-directory and `_archives/<name>.zip` layout is consistent.
-- **Retention:** both uploads set `retention-days: 7` (`:207,217`); the evidence plan expects 90 (`phase5-ci-evidence-plan.md:10-13,83-84`). The work correctly classifies this as a retention-policy gap, not a filename mismatch, and the recipe flags it as unresolved (`recipe:34,371`).
-- **C13 evidence-of-record:** `c13-parity-ci-run.json` matches the evidence plan (`:36,66`). `ci/<run-id>/matrix-jobs.json` matches (`:36`). The `.txt` sidecar (`recipe:38,74,364`) and `artifact-inventory.json` (`recipe:221-266,347`) are correctly identified as extra supporting records not individually named in the C13 row/naming summary - real documentation gaps, correctly flagged rather than renamed.
-- **Producer method:** evidence plan describes `gh run view <id> --json jobs,conclusion` (`:36,85-87`); the recipe stores the raw REST jobs response (`recipe:142-168,198`). The work correctly notes this is an equivalent-source difference to document, not a filename mismatch.
-- **Criterion 4 is local-only:** `phase5-exit-criteria.md:8` names the local pytest command only; expected local evidence `c4-codec-matrix-...txt` (`phase5-ci-evidence-plan.md:27,57`) is not produced by the C13 recipe. The workflow does run `tests/test_codec_parity_matrix.py` (`parity.yml:107`), but the work correctly warns the CI junit/log artifacts must not be counted as the C4 evidence-of-record.
-- **Criterion 13:** `phase5-exit-criteria.md:17` requires a successful run with all matrix targets present, no silent drop - matching the recipe's 16 unique completed-success jobs + raw jobs list + run JSON purpose.
+- `parity.yml`: job `parity` with display name `${{ matrix.os }} py${{ matrix.python-version }}
+  rust=${{ matrix.rust }}` (L27–35); matrix = 2 OS × 4 Python × 2 Rust = 16 ✓.
+- **junit artifact** `junit-<os>-py<version>-rust<mode>`: `if: always()`, `junit.xml` + `pytest-logs/`,
+  `retention-days: 7` (L209–217) ✓.
+- **failure artifact** `parity-failure-<os>-py<version>-rust<mode>`: `if: failure()`,
+  `tests/parity_vectors/` + `pytest-logs/`, `retention-days: 7` (L199–207) ✓.
+- Log paths cited (golden-check L96, rust-byte-parity L103, parity-pytest L105–118, red-leg
+  L120–197) ✓; retention at L207/L217 ✓. The cross-check's "no literal artifact-name/path mismatch"
+  holds: the recipe's `junit-*`/`parity-failure-*` patterns use the same axes and template.
 
-## Notes
+## The recipe and plan cites verify
 
-- The work is an audit/documentation file and made no mutations; the retention gap and the two unlisted supporting files are honest follow-ups, not defects in this document.
-- Counts are point-in-time; no CI run was triggered and no artifact availability is asserted (correctly out of scope).
+- Recipe: `OUT_JSON='phase5-results/c13-parity-ci-run.json'` (:38), sidecar (:74), jobs
+  (:142–168/:198), inventory (:221–266/:347), 16-name validation (:181–188/:299–305), matrix
+  axes (:12–15/:153–158), `_archives` cp (:217), expected-files table (:364) — all resolve ✓.
+- Evidence plan: name pattern `.{txt,json}` (:17), C13 row with `c13-parity-ci-run.json` (:36,66),
+  naming summary (:52–70, sidecar `.txt` absent, `artifact-inventory.json` absent), `gh run view
+  --json jobs` (:85–87), c4 local-only filenames (:27,57), 90-day retention (:10–13, :83–84) ✓.
+- Exit criteria: c4 local-only proof (:8), c13 matrix-green proof (:17) ✓.
+- The documentation-gap verdicts are fair: the sidecar and inventory are real recipe outputs not
+  individually named in the C13 row/summary, and the REST producer vs `gh run view` difference is
+  real — while the central "no filename mismatch" claim stands ✓.
+- Retention 7d (workflow) vs 90d (plan) is correctly labelled a policy mismatch, not a filename
+  one, with the recipe's own flag (:34, :371) quoted ✓.
 
-No required changes. Approved.
+## Mode and scope are honest
+
+- `parity.yml` is clean in `git status` and its last commit (`dfdef82`, 08:28:07Z) predates the
+  audit — "pre-existing workflow modification left untouched" ✓. No CI triggered ✓.
+- The scope statement (filename/path cross-check only; no CI-success or criterion-completion claim)
+  is correct and the closing paragraph re-states it ✓.
+
+*Read-only review: workflow, recipe, evidence plan, and exit criteria re-read; every cited line
+spot-checked; no edits, no git mutations.*

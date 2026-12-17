@@ -1,0 +1,14 @@
+# Review — P5 versions provenance digest, s24
+
+**Verdict: CHANGES_REQUESTED.** The report finds the relevant paths, but its count, source-command provenance and toolchain reconciliation contain material errors.
+
+## Required changes
+
+1. **Correct and timestamp the inventory** (`plans/work-p5-versions-provenance-digest-s24.md:5–32,113–124`). The live recursive scan finds **8**, not 7, `versions.txt` files: four live captures and four snapshot copies. All eight paths and sizes in the table exist; byte hashes confirm each snapshot copy matches its live counterpart, and the two short 195-byte live captures are identical to each other. Give an actual UTC scan time, distinguish the broader recursive scope from direct-child files, and label mtimes as filesystem metadata, not necessarily capture times. In particular the `-fix` mtime is 07:45:19Z while its recorded run window is 07:43:32–07:44:14Z.
+2. **Correct toolchain chronology and distinguish recorded from inferred provenance** (`:103–110,126–131`). Version 1.100.1 is newer than 1.85.0, not an older compiler; the 04:35 capture is earlier than the 1.85 re-pin/captures, not a compiler release predating 2025. The historical 1.100.1 evidence does not match today's pinned 1.85.0 and must not establish a pinned run. The plain files include both 1.100.1 and 1.85.0; only the richer toolchain-fix file explicitly records the rustup override. State what each artifact actually demonstrates and qualify any proposed working-directory explanation as reconstructed unless contemporaneously recorded. The `pwd` in the richer file is repo root and does not itself establish where every probe ran.
+3. **Correct the transcribed fields and missing-data claims** (`:34–44,61,111,117–124,128–131`). The two 195-byte captures and their copies have no host, OS, Python, or explicit toolchain-override block; the 1.100.1 capture has no Python or maturin fields. Do not claim common host/Python/maturin/toolchain values across files or fill missing override/OS fields by inference. “No override” is not proven by an absent field. Keep the version numbers and helper tool values that are actually recorded.
+4. **Document producing-command provenance, separately from the inventory command** (`:3,11–17,46–101`). The shown `find`/`stat` only locates files; it does not generate the version records. For each distinct capture give the recorded source command if available, otherwise the plausible `--version` probes as explicitly reconstructed, with citations and unknown working directory/redirection where unrecorded. Identify the richer file's embedded `utc_start` versus the other files' mtimes and any independent run-window records; do not invent a capture command or execution time.
+
+## Verified
+
+Eight live paths, sizes, mtimes, and duplicate contents were checked by read-only reads; `memdio-rs/rust-toolchain.toml` pins 1.85.0. No evidence/source edits, Git mutations, builds, tests or benchmarks were performed.
