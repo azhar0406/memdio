@@ -16,9 +16,10 @@ the directories the documents normally abbreviate (`phase5-results/`, `memdio-rs
 | Class | Count |
 |---|---:|
 | Resolves from the repo root | 271 |
-| Resolves via a documented directory prefix (`phase5-results/`, `memdio-rs/`, …) | 86 refs |
-| Shorthand (`…`, `{a,b}`, trailing `/`) | 0 unresolved after the prefix rule |
-| **Genuinely broken (no target anywhere)** | **0 from the census; 12 flag rows examined individually below** |
+| Resolves via a documented directory prefix (`phase5-results/`, `memdio-rs/`, …) | 86 |
+| Shorthand by construction (`…`, `{a,b}`, trailing `/`) | resolved via the prefix rule |
+| Flagged for individual review | 12 |
+| **Genuinely broken (no target anywhere)** | **0** (all 12 flagged refs resolve in context; §2) |
 
 ## 2. The 12 flagged refs, individually
 
