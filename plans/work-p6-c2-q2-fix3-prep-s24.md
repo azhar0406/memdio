@@ -37,7 +37,7 @@ At 09:54Z `git grep memdio-issues` returns 1002 lines in 233 files. Most are the
 5. `check_relative_links.py` checks outbound links only and is not an inbound substitute.
 6. The CRC item is still open in the log (no closure recorded) and the log's single entry is the only content of the 376-byte file.
 7. §5.2 cites `plans/phase6-execution-plan.md` §5 item 2 and `plans/phase6-chunk-precheck.md:30` for the C2 gate; both should still say Q2 is open.
-8. The 20 active prose mentions in 5 planning files (option B cost) are a count to reproduce, not a decision.
+8. The 20 active prose mentions in 5 planning files (option B cost, §2 at 08:21Z) are a capture-time count to reproduce, not a decision. Re-running today returns far more matches (209 lines in `plans/*.md` excluding the Q2 analysis files and snapshot trees; 486 total in live `plans/`), because the report itself and later reports keep naming the file. The class split (active / status log / historical) is the durable claim; the numbers are not.
 
 ## 5. Assessment
 
