@@ -1,0 +1,15 @@
+# Review — P5 C16 truncation repair plan fix (s24)
+
+**Verdict: CHANGES_REQUESTED.** RC1 is closed and the A–H structure, safe dispositions, paths and source facts are substantially correct. The fix nevertheless omits already reviewed ECC evidence and does not fully make the D5 usage investigation reproducible.
+
+## Required changes
+
+1. **Carry forward the reviewed, demonstrated installed-pair ECC divergence while preserving the source-attribution limit** (`plans/work-p5-c16-truncation-repair-plan-fix-s24.md:139–174,285–292,360–366`). The governing C16 disposition review already records a read-only same-input probe: `ecc_encode(b"hello")` returns a valid 37-byte partial codeword; fallback `ecc_decode` returns all 37 bytes while installed native `ecc_decode` returns `b"hello"` (5), without corruption (`plans/review-p5-c16-deviation-disposition-s24.md:7`). The later disposition fix also records boundary/corruption and full-frame analysis. Incorporate this into §B/§C/§F and the acceptance checklist, with the native binary identity and the explicit limitation that it is **not source-matched**, so frozen-source attribution still requires a reviewed rebuild/reproduction. Replace the unqualified “D3 … not confirmed divergent” and any implication that no same-input evidence exists: the **public installed-pair API divergence is demonstrated**, while source-matched attribution, CRC-valid corrupt-partial reachability, full-frame `Ok`/`None`, and zlib-stage outcomes remain open as applicable. Keep C16 PENDING/blocked and do not select or preauthorize a route.
+2. **Add exact usage/test-search commands before permitting D5 classification or D3 test-coverage claims** (`:112–132,163–170,321–358`). The listed commands inspect `_loader.py`'s import list and selected source ranges, but never search all D5 names for other shipped callers or locate the relevant committed ECC/corruption tests. Add read-only, provenance-bound searches covering `mc3m_encode_py`, `mc3m_decode_py`, `encode_to_signal_py`, `decode_from_signal_py`, `mc3m_bytes_to_slots`, `mc3m_slots_to_bytes` across the live shipped Python/Rust trees and tests, and searches for ECC/partial-block/corruption/CRC/zlib test coverage. Record dirty-state limitations. The loader import list alone does not establish the absence of every other shipped caller, which RC3 requires before classification.
+
+## What verifies
+
+- The original remains 15,496 B, SHA-256 `f8c77bdc7f50f5ba696da1303d373ef76ef04d26fad691d3a8b24c92a7b9c1da`, with 243 newline-terminated lines plus unterminated L244 ending `[`. Preservation, explicit write authorization, companion-only completion, and pre/post hash gates satisfy RC1.
+- At capture `6a8e587`, the PyO3 wrappers, slot-converter functions/re-export, loader's 13 imported native symbols, D3 Rust/Python control flow and CRC-before-ECC ordering, D2 arithmetic, and stale E2/H8 ledger claims match the cited sources. The three resolution routes remain distinct and unauthorized.
+
+Read-only review; no source/evidence edits, tests, benchmarks, or Git mutations.

@@ -84,7 +84,7 @@ Therefore:
 
 | Source | Time (UTC) | Tracked `*.md` | Working-tree `*.md` | Note |
 |---|---|---:|---:|---|
-| options document (fix3) | 2026-12-17T08:20:43Z | **281** | **2,015** | before the 08:28:07Z commit; 1,734 snapshot copies were untracked then |
+| options document (fix3) | 2026-12-17T08:20:43Z | **281** | **2,015** | before the 08:28:07Z commit; the 2,015 − 281 = 1,734 gap was untracked Markdown, the bulk of it the snapshot copies |
 | live-verify doc (under review) | 2026-12-17T10:00:24Z (file mtime) | 2,254 (claim) | 2,254 (claim) | **no timestamp, no predicate, not reproducible now** — corrected to "historical, unverified capture" |
 | review's independent run | ~2026-12-17T10:07Z | 2,275 | 2,275 | and `git ls-files '*.md'` 2,269 seconds later (timing) |
 | **this fix** | **2026-12-17T10:08:50Z** | **2,282** | **2,284** (2 untracked `*.md`) | parser `parser_rc=0`, 0 inbound targets |
@@ -129,8 +129,8 @@ present in the fix3 version, which instead focuses on the 376 B stat" — is **f
 
 | Figure | Options doc (capture) | Live at 10:09:33Z | Verdict |
 |---|---|---|---|
-| `git grep -n memdio-issues \| wc -l` (working tree, tracked) | 38 (08:20:43Z) | **1,050** | **moved** — 508 of the 1,050 are inside `phase5-results/source-snapshot*`; outside the snapshots it is **542 lines** in **102 files**, and new session-24 Q2 documents (not present at 08:20) supply most of the rest |
-| `git grep -l memdio-issues \| wc -l` | 15 | **240** | **moved** (same cause: 138 of the 240 are snapshot copies) |
+| `git grep -n memdio-issues` piped to `wc -l` (working tree, tracked) | 38 (08:20:43Z) | **1,050** | **moved** — 508 of the 1,050 are inside `phase5-results/source-snapshot*`; outside the snapshots it is **542 lines** in **102 files**, and new session-24 Q2 documents (not present at 08:20) supply most of the rest |
+| `git grep -l memdio-issues` piped to `wc -l` | 15 | **240** | **moved** (same cause: 138 of the 240 are snapshot copies) |
 | `git grep --cached` / `git grep HEAD` | 33 / 14 | **1,050 / 240** (both) | **moved** — the snapshot trees are committed, so index and HEAD now equal the working tree |
 | The **15-file set** of fix3 `:79–81`, summed live | 38 = 20 + 5 + 13 | **41 = 20 + 8 + 13** | the three classes are reproduced exactly except `status.md` 5 → **8** (append-only growth, which fix3 `:54–56` predicts) |
 | **20 active instruction lines in 5 planning files** | 20 | **20**: `phase6-execution-plan.md` 7, `phase6-docs-consolidation-plan.md` 5, `phase6-consolidation-dryrun.md` 3, `phase6-chunk-precheck.md` 3, `phase6-docs-merge-map.md` 2 | **unchanged — reproduced** |
