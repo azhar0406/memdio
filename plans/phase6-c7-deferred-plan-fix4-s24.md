@@ -9,6 +9,10 @@ conclusion and residual-status statement; it does not amend selected lines.
 commit, push, tag, release, workflow dispatch or credential action; no benchmark. Only this report
 file was written. One network read: unauthenticated, read-only GitHub REST
 (`actions/workflows/parity.yml/runs?branch=phase5-parity`) at 2026-12-17T09:35:53Z.
+**Concurrent-session note:** a concurrent session's `wip(s24)` commit `a10cb34`
+(2026-12-17T09:39:43Z) included this file byte-for-byte as written here (SHA256
+`58bd5d52187e2636af6b36933c5c64769ece7cbed1fac52b3d80a498e9159427` for the 432-line version);
+this task ran no `git add` or `commit`, and only this file was written by it.
 **Capture:** 2026-12-17T09:35–09:38Z, branch `phase5-parity`, HEAD
 `247412e387676cc0f71b90ed9de1ebdb94fe47e2` (HEAD moves under concurrent sessions; every fact below is
 file content plus local read-only git objects, not HEAD-dependent).

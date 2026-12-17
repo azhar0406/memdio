@@ -1,6 +1,6 @@
 # P5 Open-Review Triage — Fix 2 (s24)
 
-**Exact UTC census capture:** `2026-12-17T09:39:28Z`.
+**Exact UTC census capture:** `2026-12-17T09:40:26Z`.
 **Mode:** read-only inventory and review-history synthesis; no evidence/source files, Git state, tests, or benchmarks were changed/run.
 
 ## 1. Scope, census, and counting rules

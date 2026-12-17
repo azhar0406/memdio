@@ -63,7 +63,7 @@ truth.
 |---|---|---|---|
 | C1 | `phase6-c1-execution-checklist-s24.md`; `work-phase6-c1-readme-ref-inventory-fix2-s24.md` | checklist **APPROVED** 06:54 (kept blocked); inventory predecessor **CHANGES_REQUESTED** 04:38 | inventory fix2 (08:08) unreviewed at capture |
 | C2 | Q1 note, Q2 options fix3, disposition final-table fix, vote-prep fix, Q5 perf-table fix | **APPROVED** 09:09, 08:54, 08:59, 07:51, 07:05 respectively | no Q1/Q2/Q5 USER ruling found in `decisions.md` (checked 09:36Z) |
-| C3 | `phase6-c3-prep-fix-s24.md`, `phase6-c3-live-inventory-fix-s24.md` | **APPROVED** 07:49 and 07:50 | `work-p6-c3-prep-final-recheck-fix-s24.md` (09:36) unreviewed; its predecessor review 09:33 **CHANGES_REQUESTED**; final-inventory work review 08:52 **CHANGES_REQUESTED** |
+| C3 | `phase6-c3-prep-fix-s24.md`, `phase6-c3-live-inventory-fix-s24.md` | **APPROVED** 07:49 and 07:50 | `work-p6-c3-prep-final-recheck-fix2-s24.md` (09:36) **unreviewed**; the 09:18 fix it supersedes is **CHANGES_REQUESTED** (review 09:33); final-inventory work review 08:52 **CHANGES_REQUESTED** |
 | C4 | rewrite fix2, consolidated fix, addendum-verify fix2, linkgate analysis | fix2 review 09:27 **CHANGES**; consolidated-fix review 09:31 **CHANGES**; addendum-verify-fix review 09:35 **CHANGES**; linkgate analysis **APPROVED** 09:33 (analysis only) | no approved C4 checklist; D5 authorization absent |
 | C5 | `phase6-c5-execution-checklist-fix3-s24.md`, `work-p6-c5-contingency-final-note-s24.md` | **APPROVED** 08:24 (checklist keeps **BLOCKED**/no execution authority) and 09:10 | none newer for those two artifacts |
 | C6 | `work-phase6-c6-test-matrix-fix2-s24.md`, `phase6-c6-execution-checklist-fix2-s24.md` | matrix fix2 **APPROVED** 08:59 (specification only); checklist fix predecessor **CHANGES_REQUESTED** 07:57 | checklist fix2 (08:08) unreviewed; D1–D7 unrecorded |
@@ -255,9 +255,13 @@ C1 does not sign off — that is a sequencing outcome, not a new start gate.
   `decisions.md`; approved option/analysis notes (Q1 final note 09:09, Q2 options fix3 08:54, Q2 final
   note 08:47, disposition final-table fix 08:59, vote-prep fix 07:51) are analyses and explicitly make
   no ruling. Do not infer a ruling from an approved analysis.
-- **Other gates:** clear the outstanding option reviews — Q1 options **CHANGES_REQUESTED** 07:50,
-  disposition analysis fix3 **CHANGES_REQUESTED** 08:02, Q2 options fix2 **CHANGES_REQUESTED** 08:16 —
-  or supersede them with reviewed replacements.
+- **Other gates:** the latest verdicts on the option/analysis artifacts are Q1 options
+  **CHANGES_REQUESTED** 07:50, disposition analysis fix3 **CHANGES_REQUESTED** 08:02, Q2 options fix2
+  **CHANGES_REQUESTED** 08:16; later approved artifacts (Q1 final note 09:09, Q2 final note 08:47,
+  disposition final-table fix 08:59) supersede parts of that chain but do not resolve the recorded
+  changes. Also unresolved: the disposition's B2/B3 supersession rows (stale operative Q1/Q2 text in
+  the plan, merge map, precheck and ops-docs) are **BLOCKED pending assignment** to a governing-plan
+  owner and must be ordered after the B1/B3 rulings — C2 may not edit them itself.
 - **End gate:** recorded rulings, reviewed dispositions, authorization for any non-owned deletion, and
   fresh captured results for the C2-specific checks (relative links, `uv pip install -e . --dry-run`,
   `GEMINI`/`memdio-issues` consistency). “Expected to pass” is not evidence.
@@ -274,7 +278,8 @@ C1 does not sign off — that is a sequencing outcome, not a new start gate.
   protected live controls excluded; reference-rewrite authorization; a reviewed merge map and
   execution checklist. At capture the merge map is **CHANGES_REQUESTED** (07:57), the C3 execution
   checklist (06:59) has no review, the final-inventory work review is **CHANGES_REQUESTED** (08:52),
-  and the prep final-recheck fix (09:36) is unreviewed.
+  the prep final-recheck fix (09:18) is **CHANGES_REQUESTED** (review 09:33), and its fix2 (09:36) is
+  unreviewed.
 - **End gate:** manifest applied exactly (no extra or missing moves), captured pre/post checks, no
   deletions, and C3’s own `missing=0` run.
 

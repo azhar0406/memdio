@@ -29,12 +29,12 @@ Status: none recorded (`decisions.md` has no C4 addendum entry). The approved ch
 | G3 | Dependency confirmation (C1/C2/C3) and a fresh preflight re-grep with stop-on-drift. | rewrite-fix §2 step 2 |
 | G4 | Corrected validators with positive/negative/access-error tests, all ACTIVE stale-claim dispositions, narrative check and strict link check before sign-off. | rewrite-fix §2 step 6 |
 
-The approved checklist fix is one revision older than rewrite-fix and quotes only Layer 1 as "blocking requirements". The review of the addendum-verify work says the document presents items 1-5 as sufficient, which they no longer are.
+The approved checklist fix lists only Layer 1 as "blocking requirements"; rewrite-fix adds Layer 2, so quoting items 1-5 as sufficient is no longer accurate.
 
 ## 3. Where circularity arises
 
 - **C4 → C5 → C4:** Layer 1 item 3 and draft §7 allow C5 to own the `stale-claims-recheck.md` §4 amendment, but the execution plan has `C4 → C5 → C6` (`phase6-execution-plan.md:191`). C4 completion would then depend on C5, which depends on C4.
-- **P7 validator vs E3 edit:** `P7` is a whole-file predicate on `plans/phase-plan.md` and the recheck's stale "copies remain" clause lives in `stale-claims-recheck.md`; scoping P7 to the addendum to hide that clause was rejected (approved checklist §3.2). The E3 amendment must be done by someone else while C4's validator still reads the unamended file.
+- **P7 scope vs separate amendment:** `P7` is a whole-file predicate on `plans/phase-plan.md` (`"copies remain" not in plans/phase-plan.md`); scoping it to the addendum-only block was rejected (approved checklist §3.2). The `stale-claims-recheck.md:86` "copies remain" clause is a separate disposition owned by the independent owner, so C4 cannot close it by narrowing its own validator.
 - **Authorization evidence:** the addendum's verbatim text says "the user's authorisation is the deletion authority" while no D5 decision id exists; a validator that checks for the text would pass on an assertion rather than a record (rewrite-fix §1). Requiring the record first, then text approval, then insertion avoids validating the claim against itself.
 - **Gate item 4 vs step 1:** the execution-plan amendment is listed inside the C4 gate but must precede C4 execution; if it is treated as a C4 deliverable, C4 would amend the plan that authorizes C4.
 
