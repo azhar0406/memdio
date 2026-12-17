@@ -1,6 +1,6 @@
 # P5 Open-Review Triage — Fix 2 (s24)
 
-**Exact UTC census capture:** `2026-12-17T09:38:04Z`.
+**Exact UTC census capture:** `2026-12-17T09:39:28Z`.
 **Mode:** read-only inventory and review-history synthesis; no evidence/source files, Git state, tests, or benchmarks were changed/run.
 
 ## 1. Scope, census, and counting rules
@@ -125,8 +125,12 @@ For each non-approved review below, the required-change section is copied in ful
 2. Close the original C1/C2 acceptance blocker, not merely plan it: select the authorized final input/toolchain state, preserve recoverable tracked and relevant untracked bytes, rerun both criteria against the same frozen inputs, capture exact commands, before/after verification, host/interpreter/tool versions, complete verbatim output and actual exit codes. Record source identity and any remaining drift; hold broader C1–C3 acceptance until a matching rebuilt native C3 run. The report itself says those reruns were not performed and the 04:34 snapshot cannot retroactively identify the 03:23/03:27 runs.
 3. Reconcile the newer `phase5-results/c2-byte-parity-s24.txt` rather than asserting all evidence remains S23. It records a 06:51 full-output live-worktree run with a snapshot reference, but the run's live working directory is not the snapshot `tree/`, and the live lockfile, toolchain, build script and byte-parity test currently differ from snapshot bytes. Establish the actual run-time input identity with contemporaneous proof or treat it as historical and rerun on the chosen verified state; do not infer snapshot attribution from a manifest reference alone. Keep local C2 distinct from hosted macOS CI evidence.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c1-c2-rerun-fix-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c1-c2-rerun-fix2-s24.md` (APPROVED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c1-c2-rerun-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c1-c2-rerun-fix2-s24.md` (APPROVED; cites `work-p5-c1-c2-rerun-fix-s24.md`).
+- Lifecycle assessment: potentially resolved only for the exact reviewed report/scope; retain any other unresolved criteria and do not transfer this approval to another report.
+- Full work-report path set referenced/matched: `plans/work-p5-c1-c2-rerun-fix-s24.md`.
 
 ### `review-p5-c1-c2-rerun-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -134,8 +138,11 @@ For each non-approved review below, the required-change section is copied in ful
 2. **Preserve full, faithful command output and clarify host.** `phase5-results/c2-byte_parity-ubuntu.txt:49–80,87–88` explicitly elides test lines; retain the full unedited output and real command exit in replacement evidence, as the prior review required. The filename follows the evidence plan's OS naming, but its `UBUNTU` heading incorrectly labels a Debian 12 host; retain the required path if necessary and explicitly title the evidence Debian/Linux, not Ubuntu runner evidence. `plans/work-p5-c1-c2-rerun-s23.md` misquotes the summary as “0 measured out of 72 filtered”; the evidence says **0 measured, 0 filtered out**. Correct this and the report date (`2026-12-16`) which precedes the reported Dec 17 runs.
 3. **Distinguish local criterion 2 from missing macOS/CI evidence.** Only `c2-byte_parity-ubuntu.txt` exists; the macOS-named file and corresponding CI log remain unprovided. State that hosted macOS job evidence remains open and must come from a verified matching green CI run, not this Debian result. Criterion 2 itself is local-only and its command does not require macOS, so do not characterize the local criterion as inherently macOS- or CI-only; a separate local macOS execution is also possible but would not replace the requested CI artifact. Avoid asserting all session outputs are untracked without checking them.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c1-c2-rerun-s23.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c1-c2-rerun-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c1-c2-rerun-s23.md`.
 
 ### `review-p5-c1-snapshot-evidence-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -144,15 +151,23 @@ For each non-approved review below, the required-change section is copied in ful
 - Label `phase5-results/c1-goldens-check-s24.txt` and `plans/work-p5-c1-snapshot-evidence-s24.md` as **historical live-tree checks; snapshot hash cited for reference only**, not final snapshot-attributed C1 acceptance evidence.
 - Reconcile them with `plans/work-p5-c1-c2-rerun-fix2-s24.md:43,340–342`, which explicitly gives that historical classification and names the later 07:47:58Z C12-frozen-state run as its C1 evidence. Point to that reviewed frozen evidence or capture a durable C1 result with the same before/after frozen input hashes, exact run identity, complete output and exit codes. Do not infer retroactive snapshot provenance from the manifest digest alone.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c1-c2-rerun-fix2-s24.md`, `plans/work-p5-c1-snapshot-evidence-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c1-snapshot-evidence-fix-s24.md` (APPROVED); `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c1-snapshot-evidence-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c1-c2-rerun-fix2-s24.md`.
+- Subsequent review evidence: `plans/review-p5-c1-snapshot-evidence-fix-s24.md` (APPROVED; cites `work-p5-c1-c2-rerun-fix2-s24.md`, `work-p5-c1-snapshot-evidence-s24.md`); `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED; cites `work-p5-c1-snapshot-evidence-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c1-c2-rerun-fix2-s24.md`, `plans/work-p5-c1-snapshot-evidence-s24.md`.
 
 ### `review-p5-c10-c11-c15-verify-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
 `plans/work-p5-c10-c11-c15-verify-s23.md:8,29–40` calls all three criteria PASS, while `plans/phase5-exit-criteria.md:15` requires both the clean ECC grep **and the parity tests above to pass**. This work reran only the grep, not those tests or a verification of their current, provenance-matched results. Report C11's grep component as PASS and the full criterion as conditional/unverified pending valid parity-test evidence; do not claim the full criterion is satisfied from the grep alone. The same qualifier should apply to the summary.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c10-c11-c15-verify-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c10-c11-c15-verify-fix-s24.md` (APPROVED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c10-c11-c15-verify-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c10-c11-c15-verify-fix-s24.md` (APPROVED; cites `work-p5-c10-c11-c15-verify-s23.md`).
+- Lifecycle assessment: potentially resolved only for the exact reviewed report/scope; retain any other unresolved criteria and do not transfer this approval to another report.
+- Full work-report path set referenced/matched: `plans/work-p5-c10-c11-c15-verify-s23.md`.
 
 ### `review-p5-c10-c11-status-recheck-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -160,8 +175,11 @@ For each non-approved review below, the required-change section is copied in ful
 
 Read-only review. No source, test, or evidence files were changed; no tests or benchmarks were run.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c10-c11-status-recheck-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c10-c11-status-recheck-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c10-c11-status-recheck-fix-s24.md`.
 
 ### `review-p5-c10-c11-status-recheck-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -180,22 +198,33 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
    `Exit code: 0 (expected: inverted grep found no matches)` — the *negated* exit, not the raw 1.
    §3's c11 wording ("Recorded: exit 0") is correct; make §2 match it.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c10-c11-status-recheck-s24.md`, `plans/work-p5-c12-toolchain-fix-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-advisory-recheck-s24.md` (APPROVED); `plans/review-p5-c1-c2-rerun-fix2-s24.md` (APPROVED); `plans/review-p5-c3-final-evidence-s24.md` (APPROVED); `plans/review-p5-c3-pairing-recheck-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c10-c11-status-recheck-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c12-toolchain-fix-s24.md`.
+- Subsequent review evidence: `plans/review-p5-advisory-recheck-s24.md` (APPROVED; cites `work-p5-c12-toolchain-fix-s24.md`); `plans/review-p5-c3-pairing-recheck-s24.md` (CHANGES_REQUESTED; cites `work-p5-c12-toolchain-fix-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c10-c11-status-recheck-s24.md`, `plans/work-p5-c12-toolchain-fix-s24.md`.
 
 ### `review-p5-c11-test-evidence-s24.md` — BLOCKED
 **Blocking finding (review has no Required Changes section):** **Verdict: BLOCKED.** The requested `plans/work-p5-c11-test-evidence-s24.md` does not exist in the working tree or anywhere under the repository; it is not a tracked file. The available C10/C11/C15 reports are different artifacts and cannot establish what the requested report claims.  The exact commands, results, and pending-status statements therefore cannot be reviewed. Provide the specified artifact or identify an authoritative replacement, then review its evidence read-only. No source changes, Git mutations, tests, or benchmarks were performed.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c11-test-evidence-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c11-evidence-inventory-s24.md` (APPROVED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c11-test-evidence-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c11-evidence-inventory-s24.md` (APPROVED; cites `work-p5-c11-test-evidence-s24.md`).
+- Lifecycle assessment: potentially resolved only for the exact reviewed report/scope; retain any other unresolved criteria and do not transfer this approval to another report.
+- Full work-report path set referenced/matched: `plans/work-p5-c11-test-evidence-s24.md`.
 
 ### `review-p5-c12-evidence-header-check-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. **Correct file citations and separate the two pinned-toolchain runs** (`plans/work-p5-c12-evidence-header-check-fix-s24.md:21–32,68–86,118–120`). The 07:46 canonical loop explicitly cites `phase5-results/c12-raw-final-s24-fix2/` (`c12-rust-verification-loop.txt:99–100`), whose seven-row `results.tsv` matches that loop. The 07:47 `c12-raw-final-s24-toolchain-fix/` is a separate subsequent capture, not the loop's raw log directory; name both and describe their relationship without implying identical runs. The latter directory has no `chain.log` despite the claim that both directories do. Distinguish individual recorded zero exits from an independently recorded chain exit, and scope the pass to recorded historical runs and inputs rather than implying current-tree validation.
 2. **Correct the S3 header-conformance and replay claims** (`:38–60,137–150`). `plans/phase5-ci-evidence-plan.md:73–75` requires **every evidence file to begin with** command, tool versions, host OS and UTC, not merely that fields be distributed across separate captures; collective availability does not establish that contract. State what each actual header contains and what is missing, distinguishing supporting raw files from the primary evidence. The 07:46 loop additionally declares all commands run from `memdio-rs/` but gives `../.venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py`: that test path exists at repository root, not under `memdio-rs/`. The 07:47 results record a different root-relative invocation. Flag the 07:46 command/working-directory inconsistency and require reliable contemporaneous provenance or corrected evidence before claiming exact replayability; do not infer a test failure from the documentation discrepancy.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c12-evidence-header-check-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c12-evidence-header-check-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c12-evidence-header-check-fix-s24.md`.
 
 ### `review-p5-c12-evidence-header-check-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -218,8 +247,11 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
    `plans/work-p5-c12-evidence-header-check-s24.md`" — that *is* this file. Either expand the file
    with the real detail or drop the line.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c12-evidence-header-check-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c12-evidence-header-check-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c12-evidence-header-check-s24.md`.
 
 ### `review-p5-c12-finish-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -227,8 +259,11 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 2. Freeze and identify the approved input state, resolve lock/advisory drift, and rerun the five C12 checks with complete versioned no-clobber evidence as requested in the prior review. The historical C12 record claims PyO3 0.29.0/serde_json 1.0.157, while the live lock currently has 0.29.3/1.0.154; do not attribute that older PASS to the current state without matching contents and hashes.
 3. Build the native binding from that same frozen snapshot and selected interpreter; record its hash, ABI and build provenance, and rerun the native-required Python byte-parity/authority/ECC tests and affected gates. The supplied checklist includes a future recipe, but its own lines 7–9 say no build or test was performed.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-rerun-checklist-fix2-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: not identified by exact review basename.
+- Follow-up work explicitly cited by this review: `plans/work-p5-rerun-checklist-fix2-s24.md`.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-rerun-checklist-fix2-s24.md`.
 
 ### `review-p5-c12-finish-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -238,15 +273,21 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 
 3. **Prove parity against the rebuilt binding at the reviewed snapshot.** The Rust `cargo test` log includes 72 Rust golden tests, but does not show that the changed PyO3 binding was rebuilt for the selected interpreter and passed the Python/native byte-parity and authority/ECC tests. Build the extension against the frozen dependencies/toolchain; record binary hash, build command and interpreter/ABI, then rerun the native-required parity tests and affected gates without benchmarks. Do not infer cross-language byte parity from historical extension or Rust-only logs.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c12-finish-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c12-finish-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c12-finish-s24.md`.
 
 ### `review-p5-c12-replayability-check-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. **Correct §6's “git at `64fae9b` or …” alternative** (`plans/work-p5-c12-replayability-check-s24.md:59,65–75`). The canonical evidence explicitly describes a **dirty worktree** at HEAD `64fae9b` (`phase5-results/c12-rust-verification-loop.txt:2–3`), so a bare checkout of that commit does not reproduce the measured inputs. I compared the commit with the recorded/live hashes: `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `src/lib.rs`, both Rust test files, and both workflow files all differ; root `deny.toml` is not even present in that commit. Require **HEAD `64fae9b` plus the complete recorded dirty input state**, or another tree proven to match all 12 entries in `c12-raw-final-s24-fix2/input-hashes.txt` (including untracked/root `deny.toml`). Do not present the commit alone as a replayable alternative. The “yes, with conditions” verdict can remain once this restoration condition is stated correctly.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c12-replayability-check-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c12-replayability-check-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c12-replayability-check-s24.md`.
 
 ### `review-p5-c12-versions-reconcile-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -254,8 +295,11 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 2. **Correct version-capture timestamps and run attribution** (`:11–16,20–30,87–89`). `c12-raw-final-s24-fix/versions.txt` has mtime 07:45:19Z, after its 07:43:32–07:44:14Z C12 window; it cannot be asserted to have been captured at that run's start or at 07:43Z. Report mtimes as filesystem metadata, start/end files as run windows, and `utc_start` embedded in the richer file separately. Explicitly flag the mismatch and unknown write/capture time instead of resolving it by assumption. Give a timestamp and exact commands for the present read-only probe itself if recorded.
 3. **Correct scope and missing metadata** (`:11–12,20,48–61,115–123`). Four files are in direct raw-run directories, but recursive search under `phase5-results/` finds eight paths including four byte-identical final-snapshot copies. State both scopes and distinguish copies from distinct live captures. The 195-byte `-fix`/`-fix2` files contain no host/OS fields, so don't claim the same host as a recorded per-file fact; use corroborating context with source and qualification. Keep the reconstructed probe set clearly distinct from a recovered shell command/redirection, and cite source files for both recorded and inferred fields.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c12-versions-reconcile-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c12-versions-reconcile-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c12-versions-reconcile-s24.md`.
 
 ### `review-p5-c13-capture-acceptance-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -263,8 +307,11 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 2. **Specify actual content, workflow and authorization gates** (`:35,41,48,54–57`). Require verification of the fetched workflow-at-SHA's triggers, exact matrix and relevant step commands/conditions, not merely named step conclusions; check the expected per-cell golden, Rust parity and pytest logs, and the conditional red-leg control logs in the applicable cell, rather than accepting any single log. Validate JUnit totals and executed tests (not an all-skipped suite), including the relevant test evidence. Define separately authorized Actions-read credentials and a successful safe download probe, or explicitly block archives and raw job-log capture, without recording secrets. Require safe archive extraction, artifact expiry/availability and request provenance. Distinguish seven-day workflow artifact retention from the evidence plan's unresolved 90-day requirement; recording 7 days is not satisfying that policy.
 3. **Fix time-scoped status** (`:8–12`). Run 49016910869 is an old failed observation, not the latest known parity run. At 2026-12-17 09:20:40Z the read-only workflow runs API showed newest branch run 50018575849 at fba10873a37b queued (nine returned); evidence remains absent. Timestamp observations and require a fresh query before capture; avoid the unqualified assertion that no green run exists.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c13-capture-acceptance-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c13-capture-acceptance-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c13-capture-acceptance-s24.md`.
 
 ### `review-p5-c13-post-push-summary-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -272,8 +319,11 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 2. **Provide concrete, safe and complete capture steps** (`:40–50`). Do not direct execution to `plans/phase5-ci-capture-recipe-fix-s24.md` without noting its CHANGES_REQUESTED review: the selector can accept incomplete/older results and archive downloads lack an authorized credential path. Specify or cite a reviewed, usable alternative with actual read-only API/run-selection commands, bind the latest Parity run/attempt to an independently approved full commit SHA and workflow, require complete 16 unique target cells and relevant successful steps, and stop on queued, failure, missing evidence, truncation or SHA mismatch. Compare a commit SHA with an approved **commit SHA**; the local snapshot manifest/identity digest is a different kind of identity and is not directly comparable to `head_sha`. No unauthorised push, rerun, or token use.
 3. **Inventory all missing capture outputs and authorization blockers** (`:32–36,46–50`). Besides run metadata and full raw jobs JSON, the evidence plan requires the sidecar and actual per-job logs; relevant JUnit artifacts and workflow-at-SHA/attempt and request provenance must be checked to substantiate the matrix/steps. Explain that artifact/log downloads require separately authorized read-only access or remain blocked, that uploads currently retain seven days versus the plan's 90-day requirement, and that validated capture needs hashes/UTC and safe staging without presenting partial evidence as complete. Retain exact missing paths and distinguish raw jobs response from the derived run-and-jobs summary.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c13-post-push-summary-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c13-post-push-summary-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c13-post-push-summary-s24.md`.
 
 ### `review-p5-c13-script-draft-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -325,16 +375,23 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
    draft contradicts the approved recipe unless the operator approves a change;
    otherwise rewrite the checks in python3 (json/re/itertools) as the recipe does.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c13-script-draft-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c13-script-draft-fix-s23.md` (APPROVED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c13-script-draft-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c13-script-draft-fix-s23.md` (APPROVED; cites `work-p5-c13-script-draft-s23.md`).
+- Lifecycle assessment: potentially resolved only for the exact reviewed report/scope; retain any other unresolved criteria and do not transfer this approval to another report.
+- Full work-report path set referenced/matched: `plans/work-p5-c13-script-draft-s23.md`.
 
 ### `review-p5-c13-status-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. **Make the capture/inspection transcript fail closed and internally consistent** (`plans/work-p5-c13-status-fix-s24.md:80–132,170–175`). The `if jq -e 'has("message")' ...` guard treats invalid JSON or a jq type error as if no API error were present. Validate response JSON/object schemas explicitly and stop on parse/type errors, missing or incomplete run/job fields, truncated pages, or mismatched run ID/head. The run-list URLs select the latest run but job URLs are hardcoded to old IDs, so after a new run the script silently pairs different runs; derive job URLs from each fetched run and check identity before drawing conclusions. Make inspection honor `$OUT`, create a unique non-clobber capture directory, and assert all conditions rather than merely printing counts. Preserve raw captured responses or their durable accessible location alongside hashes; a hash alone cannot reproduce tables once the response has been deleted. The promotion procedure must select and validate a specified matching successful run with 16 distinct expected cells, rather than reuse the hardcoded historical run.
 2. **Correct the scope of Rust workflow validation** (`:59–61`). `rust.yml` runs more than cargo tests and wheel builds (including formatting and other Rust-job steps). Say that its success does not establish the separate parity matrix or validate the local tree, without inaccurately narrowing its actual contents.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c13-status-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c13-status-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c13-status-fix-s24.md`.
 
 ### `review-p5-c13-status-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -342,16 +399,23 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 
 2. **Make the exact command transcript self-contained and fail-closed.** Before the first `curl -o /tmp/opencode/p5c13/...`, include `mkdir -p /tmp/opencode/p5c13` (or record the actual setup command used); otherwise the shown commands fail in a clean environment. Preserve the HTTP-status checks and reject non-200/API-error responses before deriving conclusions. Keep the raw responses with the report or record enough immutable response metadata/hashes to audit the quoted tables after `/tmp` is cleaned.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c13-status-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c13-status-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c13-status-s24.md`.
 
 ### `review-p5-c14-command-repro-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. **Make the authoritative check reproducible and describe its scope accurately.** `plans/work-p5-c14-command-check-s23.md:34` describes `/tmp/opencode/c14_check.py` as “CLI + four fixtures” but that script does not execute or assert the CLI check; the CLI was run separately in rows 2–3. Give the complete exact commands and a durable, self-contained script/heredoc (rather than relying on an ephemeral `/tmp` file), capture each exit independently, and label the combined result as such. Preserve the `python`-not-found observation as environment-specific, not as a failure of the fixture assertions.
 2. **Complete the revised checklist CLI assertion before declaring the whole c14 command issue resolved.** Its current `plans/work-p5-rerun-checklist-s23.md:208–216` checks only that help exits 0 and the word `aggregate` is absent; it does not verify the promised supported option list or rule out an undocumented aggregate subcommand. Assert the required option contract and explicitly check that invoking `aggregate` is rejected, with captured exits, while retaining the direct-fixture path and valid JSON. Update the work report to distinguish the fixed nested-path bug from this remaining command-contract gap. When running the body with `python3` rather than `uv run python`, ensure any emitted command metadata records the actual invocation.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-rerun-checklist-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-command-check-s24.md` (APPROVED); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED); `plans/review-p5-rerun-checklist-fix-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: not identified by exact review basename.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-rerun-checklist-s23.md`.
+- Subsequent review evidence: `plans/review-p5-rerun-checklist-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-c14-command-check-s24.md` (APPROVED; cites `work-p5-c14-command-check-s23.md`, `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED; cites `work-p5-c14-command-check-s23.md`, `work-p5-rerun-checklist-s23.md`); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED; cites `work-p5-c14-command-check-s23.md`, `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-c14-command-check-s23.md`, `work-p5-rerun-checklist-s23.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-rerun-checklist-s23.md`.
 
 ### `review-p5-c14-parta-exit-audit-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -359,8 +423,12 @@ Read-only review. No source, test, or evidence files were changed; no tests or b
 
 Read-only review. No source or evidence file changed; no benchmark was run.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c14-parta-exit-audit-s24.md`, `plans/work-p5-c14-repro-recheck-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-hash-audit-s24.md` (APPROVED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c14-parta-exit-audit-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c14-repro-recheck-s24.md`.
+- Subsequent review evidence: `plans/review-p5-c14-hash-audit-s24.md` (APPROVED; cites `work-p5-c14-parta-exit-audit-s24.md`).
+- Lifecycle assessment: potentially resolved only for the exact reviewed report/scope; retain any other unresolved criteria and do not transfer this approval to another report.
+- Full work-report path set referenced/matched: `plans/work-p5-c14-parta-exit-audit-s24.md`, `plans/work-p5-c14-repro-recheck-s24.md`.
 
 ### `review-p5-c14-repro-recheck-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -368,8 +436,12 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 
 2. **Make Part A's process exit reflect the assertions** (§1, lines 29–60). The script accumulates failures and prints `verdict: FAIL` when an assertion fails, but it never calls `sys.exit(1)` for that state. Therefore the following `echo "PART_A_EXIT=$?"` can report 0 despite a failing verdict. Add an explicit nonzero exit when `fail` is nonempty, and verify both the real PASS path and, if practical, a controlled assertion-failure path. The current live values themselves match expectations (`--help` rc 0; `aggregate` rc 2 with the expected rejection; no missing/unexpected options), but the exit is not a trustworthy gate as written.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c14-repro-recheck-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-parta-exit-audit-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c14-repro-recheck-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c14-parta-exit-audit-s24.md` (CHANGES_REQUESTED; cites `work-p5-c14-repro-recheck-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c14-repro-recheck-s24.md`.
 
 ### `review-p5-c16-crosscheck-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -378,8 +450,12 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 3. **Reconcile D1/D4/D5 and H8 status against actual evidence** (`:14,42–54,64–85,180–240,307–322`). The register and later tables contradict one another: the source review retracts D1 and rescinds D4 despite stale headings; D5 is an unfinished source section, not evidence that exports are outside C16. Establish current shipped export/caller scope before classifying D5 or assigning approval needs; do not conclude that an intentional difference is exempt merely because it is not individually forbidden. The exception ledger reports E2 open on a historical “H8 absent” claim, while the live Python and Rust sources contain `sincos_poly`; distinguish stale ledger text from independently verified implementation and required parity evidence rather than asserting H8 is absent or closed. Preserve accurate decision/ruling identifiers and scope.
 4. **Fix numeric and evidentiary inaccuracies** (`:130–150`). For a 960-sample segment at 48 kHz, NumPy rFFT has 481 bins at 50 Hz; Rust's ≥4× next-power-of-two padding yields 4096 points, 2049 nonnegative bins, ~11.71875 Hz spacing—not 1024/46.875 Hz (`memdio-rs/src/dsp.rs:204–222`). Distinguish documented classification from user-approved decision, cite actual current paths/lines, and explicitly note that the underlying C16 review records earlier HEAD `c1ec536` while current HEAD is `64fae9b` with modified Rust files.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c16-crosscheck-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c16-crosscheck-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED; cites `work-p5-c16-crosscheck-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c16-crosscheck-s24.md`.
 
 ### `review-p5-c16-deviation-disposition-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -387,8 +463,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Correct D4's claimed implementation and qualify closure** (`:40,84–97`). Live `memdio_rs/__init__.py` has `_rs_encode`, but no `_rs_decode`: `ecc_decode` is the strip-only loop at 163–178. Also, `memdio/core/multichannel.py:139–154` contains a current `except ImportError` that re-raises rather than silently substituting. Distinguish the removed silent ImportError fallback from existing fail-loud ImportError handling; do not say the historical `except ImportError` allegation means no such current path exists. Ground the historical pre-H8 assertion in a verifiable source or label it as the primary review's unverified historical claim; close only that specific silent-substitution allegation after checking the actual relevant shipped paths.
 3. **Keep D1 and D5 dispositions appropriately scoped** (`:38,41,45–59,100–120`). D1's retraction confirms both code paths contain zlib/RS/framing, not that all bytes and edge cases are equivalent; do not direct “no code change” as a global conclusion before the manual inventory and test evidence are reconciled. For D5, describe the native binding and Rust helper visibility accurately as the report does, but characterize cross-language tests as existing test definitions, not proof of an executed current run. Verify exact helper equivalence, public/loader exposure and current evidence before classifying the surface as internal or closing it.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c16-deviation-disposition-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c16-deviation-disposition-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c16-deviation-disposition-s24.md`.
 
 ### `review-p5-c2-ci-cells-plan-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -402,8 +481,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 
 3. **Correct provenance and unsupported status/retention statements.** `generated_by` names `plans/phase5-ci-capture-recipe.md`, not this procedure; record the actual recipe and command versions used. The claimed latest failed run `49016910869` needs a dated, reproducible API capture or should be labeled unverified/stale. Local files under `phase5-results/` do not acquire a 90-day retention policy from GitHub Actions artifact settings; distinguish workflow artifact retention from repository evidence retention. The next-step commit must remain subject to the repository's user-authorized Git/publishing rules.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c2-ci-cells-plan-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c2-ci-cells-plan-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c2-ci-cells-plan-s24.md`.
 
 ### `review-p5-c3-pairing-recheck-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -411,15 +493,22 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 
 2. **§3 manifest `contents` structure is misdescribed** (`:190-207`). The document says `contents` is "a dict of path -> value, with the native `.so` path as a key", then later "a flat dict of path -> scalar value (int/string)". Both are wrong: `contents` is `{entry_count, tracked_count, untracked_count, venv_binary_count, total_bytes}` - a counters dict, with no `.so` and no `memdio-rs/` path keys. The native artifact is referenced by the manifest's `native` field and by the one `origin="venv-binary"` entry in `files[]`, not by `contents`. Correct the wording and cite `native`/`files[]`; the conclusion that the manifest references the native artifact is true, the stated mechanism is not.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c12-toolchain-fix-s24.md`, `plans/work-p5-c3-pairing-recheck-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-advisory-recheck-s24.md` (APPROVED); `plans/review-p5-c1-c2-rerun-fix2-s24.md` (APPROVED); `plans/review-p5-c10-c11-status-recheck-s24.md` (CHANGES_REQUESTED); `plans/review-p5-c3-final-evidence-s24.md` (APPROVED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c3-pairing-recheck-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c12-toolchain-fix-s24.md`.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c12-toolchain-fix-s24.md`, `plans/work-p5-c3-pairing-recheck-s24.md`.
 
 ### `review-p5-c3-snapshot-evidence-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. Resolve the native-binary/source mismatch before this is used as Criterion 3 acceptance for snapshot s24. The referenced snapshot work report (`plans/work-p5-stable-snapshot-s24.md`, §2) states the captured `.so` was built at 03:38:16Z, before `memdio-rs/src/lib.rs` and `src/dsp.rs` were edited at 04:08Z; it explicitly says the binary does not correspond to snapshot source and must not support a native-parity claim for that source. The C3 work report's statement that the extension hash matches the snapshot copy only proves binary identity, not that it was built from the snapshot source. Either rebuild from the exact snapshot source in an authorized isolated environment, record the new binary provenance/hash, and rerun C3, or label this run as historical/observational and leave C3 acceptance against snapshot s24 open.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c3-snapshot-evidence-s24.md`, `plans/work-p5-stable-snapshot-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED); `plans/review-p5-stable-snapshot-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c3-snapshot-evidence-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-stable-snapshot-s24.md`.
+- Subsequent review evidence: `plans/review-p5-stable-snapshot-s24.md` (CHANGES_REQUESTED; cites `work-p5-stable-snapshot-s24.md`); `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED; cites `work-p5-stable-snapshot-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c3-snapshot-evidence-s24.md`, `plans/work-p5-stable-snapshot-s24.md`.
 
 ### `review-p5-c4-c7-mapping-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -429,8 +518,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 4. **Update current locator and qualify historical run claims.** The current modified `tests/_parity_native.py:117–165` does search the active interpreter's `sys.path` for installed native packages, contrary to `:183–186`; revise to describe the fix and its uncommitted state and require a new CI run on the final committed candidate to prove it works there. The claim “no green run exists” (`:180`) is stronger than a historical observation of one failed run and cannot be independently verified here (`gh` is unavailable). State the observed run ID/SHA and observation time, and treat current run status as unverified until authenticated run/job data is captured.
 5. **Preserve explicit disposition of the two open workflow-policy gaps.** Both artifact upload steps currently retain 7 days versus the plan's 90; immediate extraction mitigates expiry but does not by itself satisfy the stated CI 90-day retention requirement (`:187–188`). Keep the mismatch open pending a workflow fix or authorized equivalent retention policy. The `-k "not test_c6_1mib"` selector is indeed currently a no-op; retain the issue and obtain a decision before any change, then regenerate test IDs/counts and confirm the approved byte-layer/signal-level scope. Treat 39/11/12/4/12 as a source-state-specific observation, not a permanent substitute for expected-ID validation. Do not silently adopt either proposed selector choice.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c4-c7-mapping-s23.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c4-c7-mapping-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c4-c7-mapping-s23.md`.
 
 ### `review-p5-c8-ready-check-fix-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -438,23 +530,32 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Make the optional reproduction safe and accurately described.** `:113–171` calls the block an exact safe recipe and says to capture each exit, but it records none of the exit codes, omits the driver's actual `sys.path` assertion and log/forbidden-pattern checks, and does not reproduce the recorded output. Its `rm -rf` deletes the fixed scratch repository, venv, home and logs from the historical run; all four currently exist and may be needed for review or in concurrent use. Either remove the purported exact recipe and retain the already-correct statement that the transcript is insufficient, or use freshly allocated unique scratch paths, capture/check each command and the expected diagnostic and controls, and accurately describe any remaining differences. Never overwrite historical evidence or a shared fixed scratch path.
 3. **Specify a genuinely identifiable stable snapshot.** `:96–99` treats a full dirty-state inventory alone as an alternative to a committed/archived source tree. A list of modified paths does not identify their content, untracked inputs or submodule state. Require a content-addressed manifest plus preserved exact contents, or a committed/archived complete snapshot, with binary hash and build provenance. Preserve the existing unverified-pairing and final-gate qualifications.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c8-ready-check-fix-s23.md`, `plans/work-p5-c8-ready-check-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c8-ready-check-s23.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c8-ready-check-fix-s23.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c8-ready-check-s23.md`.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c8-ready-check-fix-s23.md`, `plans/work-p5-c8-ready-check-s23.md`.
 
 ### `review-p5-c8-ready-check-fix2-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 - In `plans/work-p5-c8-ready-check-fix2-s24.md:17–32`, explicitly distinguish the **CI red-leg step** from both the historical full-file C8 red run and CI's four-file parity step. `.github/workflows/parity.yml:121–155` runs only `tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5` for the CI red leg, not the entire native test file or either 1 MiB case. State that the full-file observation applies to the historical C8 red run, while the separate CI parity step selects both 1 MiB cases. This was explicitly required by `plans/review-p5-c8-ready-check-fix-s23.md:7`.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c8-ready-check-fix2-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c8-ready-check-fix2-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c8-ready-check-fix2-s24.md`.
 
 ### `review-p5-c8-ready-check-fix3-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. Correct `plans/work-p5-c8-ready-check-fix3-s24.md:29`: snapshot `07a76158` identifies the preserved 04:34 snapshot, not “the current tree.” The live verifier reports drift in Rust inputs and the native extension, among other paths; the 06:51 C3 evidence ran in the live worktree and cites the snapshot without proving that its source bytes matched it. Describe the manifest and `.so` hash as snapshot/historical identities only; do not claim they identify the current tree or establish the C3 execution inputs. Preserve the existing final-acceptance hold and require contemporaneous source and build/binary provenance for both legs.
 2. Separate the historical evidence invocation from the current helper script in §1 row B. The recorded historical C8 run used `/tmp/opencode/p5-c8-rerun-venv` and an isolated copied repo with both a single-test red leg and the full-file red leg; `scripts/phase5_verify.sh:127–154` is a different current implementation, using `.venv-scratch-crit8`. Cite the historical full-file command as the observed run, and discuss the script independently. Both full-file invocations include the native 1 MiB case; do not imply the historical transcript was produced by that script without evidence.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c8-ready-check-fix3-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c8-ready-check-fix3-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c8-ready-check-fix3-s24.md`.
 
 ### `review-p5-c8-ready-check-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -462,8 +563,12 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Qualify source-state and pairing assertions.** `:7–8,24,37–49,59` says both records disclose the same working-tree state and calls c8 bit-reproducible from the recorded hashes. C8 lists only three modified files and four input hashes; c3 lists many other dirty files and source blob identities. Common HEAD, filenames, interpreter and test count do not establish all relevant contents or prove the c8 green loaded the same binary as c3. Two key locator/test hashes can be corroborated against the current c3 blob identities, which strengthens but does not complete the pairing. Report the c8 in-file green control as observed, the c3 timestamp citation as stale, and explicitly mark full shared-snapshot and native binary hash/build identity as unverified for final acceptance. Require an identifiable stable snapshot and extension hash/build provenance when regenerating final paired evidence, consistent with the existing C1–C3 review; keep present artifacts as historical observations.
 3. **Distinguish review readiness from Phase 5 acceptance, and avoid unsupported reproduction claims.** `:12–16` asserts criterion 8 and all review sub-requirements are satisfied while `:60` acknowledges the still-unsafe `run_criterion8_red` path, which accepts arbitrary nonzero errors. The manual evidence may be handed to review, but do not claim the script or final gate is approved; keep its correction and stable-state verification explicitly open. `:61` calls the driver commands fully recorded, but the transcript is output excerpts and does not specify complete exact copy and environment commands for every step. Provide an exact safe reproduction recipe or explicitly say the recorded output is insufficient for bit-for-bit reproduction; do not imply a rerun must fail identically before it is actually tested. Correct the old c3 citation when an authorized evidence owner regenerates or annotates the historical record.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c8-ready-check-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c8-ready-check-fix-s23.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-c8-ready-check-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c8-ready-check-fix-s23.md` (CHANGES_REQUESTED; cites `work-p5-c8-ready-check-s23.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c8-ready-check-s23.md`.
 
 ### `review-p5-ci-capture-recipe-fix2-s24.md` — CHANGES_REQUESTED
 **Required changes:** Review text has no standard required-changes heading; inspect the complete review body directly before disposition. This is a classification note, not a substitute for the review’s contents.
@@ -520,7 +625,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 > *Read-only review: parity.yml, the docs page, both `/tmp/opencode/p5c13fix2` validators re-run,
 > budget re-derived, git history checked; no edits, no git mutations.*
 
-**Current fix mapping:** no exact work report is identified by this review text or exact basename in the present plans directory; disposition remains unresolved/blocked pending an identified artifact.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: not identified by exact review basename.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Remaining action: identify an authorized work artifact or replacement; this review remains unresolved/blocked.
 
 ### `review-p5-citations-noncn-s24.md` — CHANGES_REQUESTED
 **Required changes:** Review text has no standard required-changes heading; inspect the complete review body directly before disposition. This is a classification note, not a substitute for the review’s contents.
@@ -575,8 +684,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 > run_repeats.py, both directory listings diffed live, four fixture JSONs re-grepped, snapshot sha
 > re-hashed; no edits, no git mutations.*
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-citations-noncn-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-citations-noncn-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-citations-noncn-s24.md`.
 
 ### `review-p5-commit-staging-plan-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -592,8 +704,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 
 6. **Re-review and rebucket the current C12 workflow drift rather than merely refreshing hashes.** The generator's C12 hold omits `.github/workflows/rust.yml` and `.github/workflows/parity.yml`, although the C12 review and vote require their toolchain/MSRV changes. At review time `rust.yml` is an unapproved modified file and `parity.yml` has approved-hash drift including the 1.85.0 toolchain change. Add the workflow surfaces to the C12/D hold (or explicitly partition reviewed non-C12 hunks), update the appendices/manifest through a fresh review, and keep all staging stopped while the current preflight FAILs.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-commit-staging-plan-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-commit-staging-plan-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-commit-staging-plan-fix-s24.md`.
 
 ### `review-p5-commit-staging-plan-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -602,16 +717,22 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 3. **Provide executable, safe regeneration and pre-staging verification** (`:7,181–207`). Section 7 only describes a Python walk; it does not provide the promised generator. The sample hashes cover only a subset of §2, none of the §5 evidence, and none of the 198 appendix documents; it does not verify the index is clean or compare approved bytes immediately before `git add`. Provide a concrete read-only generator and explicit path lists with hashes for all intended files (including plans), compare filesystem and staged/index state, stop on additions, missing paths, hash drift, existing staged work, or unresolved ownership/review holds, and re-review regenerated lists before any authorized staging. Avoid broad directory staging in the concurrent worktree.
 4. **Correct the status classification** (`:96–98`): the paragraph labelled “outside `plans/`, `phase5-results/`, `deny.toml`” lists only Phase 5 results paths. Recompute that category with a reproducible command or state there are none at capture, separately showing explicitly unbucketed plans. Preserve timestamped counts as historical where the shared tree has moved.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-commit-staging-plan-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-commit-staging-plan-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-commit-staging-plan-s24.md`.
 
 ### `review-p5-evidence-c123-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. **Re-establish criterion 1 on the source revision to be accepted.** The c1 record explicitly used an uncommitted generator with `stable_document()`, but the current `memdio-rs/tests/gen_parity_goldens.py` no longer has that fix and matches HEAD. Independent recheck on 2026-12-16: `uv run python memdio-rs/tests/gen_parity_goldens.py --check` exits **1** with `DRIFT: tests/parity_vectors/codec_vectors.json`. File mtimes show the generator and other scoped files changed at 18:50:04Z, after the recorded 18:47–18:48 runs. Treat the old PASS as historical only, not a current Phase 5 criterion-1 PASS. Restore/land the reviewed golden fix as appropriate, then rerun on the intended final source and record the output and exit status.
 2. **Make all three results reproducible against one identifiable, stable source state.** C1, C2 and C3 ran against different uncommitted edits in a shared worktree; these edits are no longer present, and `64fae9b` alone does not identify them. Capture and preserve the exact source snapshot (prefer an isolated clean checkout of the intended commit) and run all three commands against it, without concurrent edits; record full commit SHA, clean status or a recoverable patch and relevant untracked inputs, and ensure the state remains unchanged through all runs. Rebuild the native extension from that same snapshot and record the actual extension path selected by `tests._parity_native.find_extension()` (plus its hash/build provenance) so c3 cannot accidentally attest a stale binary. Preserve full command output and exits and label results for the exact state tested; retain the original records as historical evidence if useful.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-evidence-c123-s23.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-evidence-c123-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-evidence-c123-s23.md`.
 
 ### `review-p5-evidence-file-audit-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -619,8 +740,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Correct recorded versus inferred result metadata** (`:93–98`). The final C3 output records `11 passed`, not explicit `0 skipped` / `0 errors`; distinguish literal output from any inference and note the missing explicit counters. The superseded C12 file records a separate first `cargo deny` invocation from the repository root that exited **1**, before its five successful correctly scoped steps and successful chain. Include that historical failed attempt and its working-directory explanation instead of summarizing every recorded result as exit 0. Keep this distinct from the ultimately passing historical chain.
 3. **State all material provenance and header gaps precisely** (`:53–79,95–97`). The earlier snapshot amendment explicitly says `lib.rs` and `dsp.rs` were modified between the old native build and snapshot, so the snapshot inputs differ from the historical build inputs in at least those files; unknown exact build bytes are not the whole finding. Also record that C7's relative command lacks an explicit working directory, and C5 states a snapshot path and digest but not the snapshot ID or identity digest. Retain the existing warning that hashes alone do not bind execution to snapshot inputs.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-evidence-file-audit-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-evidence-file-audit-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-evidence-file-audit-fix-s24.md`.
 
 ### `review-p5-evidence-file-audit-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -628,16 +752,22 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Correct and verify snapshot identities.** `c1-goldens-check-s24.txt` cites the earlier `source-snapshot-s24/manifest.json`, SHA-256 `dbaf5a1d4f64b6e7f6b83588ea549fa0f49d7a9a402a2ca83fce0d6db1a5cd91`; `c1-goldens-check-final-s24.txt` cites `source-snapshot-final-s24/manifest.json`, SHA-256 `b3944c7e104ee8cce409534b268f9e3b1b907e71b4f2b302c378eb11dc435808`. Both files exist and their digests reproduce read-only. Compare each evidence header with its own referenced manifest and identity, not with a different freeze.
 3. **Document substantive provenance and header limitations.** A matching cited digest identifies a snapshot but does not prove the live-run inputs matched it; distinguish pre-freeze and final evidence, historic native hash/build provenance and final rebuilt binary, current tree drift, and unavailable or non-contemporaneous fields. Carry the verifier missing-checksum/live-drift caveats and the earlier provenance amendment where relevant. Do not silently infer missing header fields or claim a cross-file metadata audit from two samples.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-evidence-file-audit-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-evidence-file-audit-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-evidence-file-audit-s24.md`.
 
 ### `review-p5-evidence-header-audit-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
 1. **Account for every snapshot path and its own disposition** (`plans/work-p5-evidence-header-audit-s24.md:12–16,134–146`). The 697 snapshot files are summarized by category, not included in the requested table of files and missing fields. Supply a reproducible, compact per-path inventory or an accompanying manifest/table with explicit N/A classifications for source/binary/metadata and per-file header statuses for the 22 copied `phase5-results` files. The snapshot `c12-rust-verification-loop.txt` differs from the live file (it records the earlier FAIL), so assess it separately; do not inherit its live status. Keep the snapshot untouched.
 2. **Separate observed header presence from policy exemptions** (`:27–35,51–60,93–96`). Section 3 says every evidence file must begin with the specified fields and also lists raw CI logs; it does not establish the report's categorical rule that supporting raw C12 logs need no S3 header. The task explicitly asks for all files and missing fields. Retain the existing per-file raw-log observations, but report their actual missing fields and header conformance separately from any proposed non-standalone/exemption interpretation, identifying that interpretation as unapproved unless an authoritative exception is cited. Distinguish fields present in the leading header from exit codes merely present in output footers, rather than calling the combined 15-file count unqualified S3-header completeness.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-evidence-header-audit-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-evidence-header-audit-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-evidence-header-audit-s24.md`.
 
 ### `review-p5-final-evidence-citation-check-fix-s24.md` — CHANGES_REQUESTED
 **Required changes:** Review text has no standard required-changes heading; inspect the complete review body directly before disposition. This is a classification note, not a substitute for the review’s contents.
@@ -704,8 +834,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 > the c14-command-check line cites resolved; ls probes for the missing C2/C13/C14 artifacts; no
 > edits, no git mutations.*
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-c2-macos-run-s23.md`, `plans/work-p5-final-evidence-citation-check-fix-s24.md`, `plans/work-p5-rerun-checklist-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-command-check-s24.md` (APPROVED); `plans/review-p5-c14-command-repro-s23.md` (CHANGES_REQUESTED); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED); `plans/review-p5-rerun-checklist-fix-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-final-evidence-citation-check-fix-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-rerun-checklist-s23.md`.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-final-evidence-citation-check-fix-s24.md`, `plans/work-p5-rerun-checklist-s23.md`.
 
 ### `review-p5-final-evidence-citation-check-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -713,8 +846,12 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Fix the fabricated C14 hash mismatch and metadata assessment** (`:42,99–100`). The `1b37e275…` digest is the SHA-256 of `plans/work-p5-rerun-checklist-s23.md` itself, not a fixture digest recorded in that checklist (`plans/work-p5-c14-command-check-s23.md:211–214`); the evidence JSON hashes to `8828a0f0…`. These are different files, so comparing the hashes is not evidence of a mismatch. The JSON records fixture paths and PASS values, but lacks the full command/tool/host/UTC evidence header claimed by the gap tables; check for a separate sidecar and qualify the claim. Separately note that the recorded reaggregation verdicts exist, without treating their presence as independent proof of present input identity.
 3. **Expand and qualify citation/claim coverage** (`:18–25,49–90,102–109`). The `cN` token-only extraction cannot support “every evidence path” and misses non-`cN` paths such as the four explicitly named Phase 4 aggregate fixtures and their round documents in criterion 14; verify them separately with an explicit scope, existence, and results. Treat a named missing path differently from an explicitly acknowledged historical/nonexistent reference (fix2's missing review reference is expressly disclaimed). Report existing stale evidence as historical results, not automatically valid for the final freeze: C1/C2/C3 generic runs predate the cited snapshot and headers citing a new manifest do not by themselves prove run-input identity. Preserve original/fix header inaccuracies rather than treating fix2 corrections as if all variants were consistent.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-final-evidence-citation-check-s24.md`, `plans/work-p5-rerun-checklist-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-command-check-s24.md` (APPROVED); `plans/review-p5-c14-command-repro-s23.md` (CHANGES_REQUESTED); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED); `plans/review-p5-rerun-checklist-fix-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-final-evidence-citation-check-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-rerun-checklist-s23.md`.
+- Subsequent review evidence: `plans/review-p5-c14-hash-audit-s24.md` (APPROVED; cites `work-p5-c14-command-check-s23.md`, `work-p5-final-evidence-citation-check-s24.md`, `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-c14-command-check-s23.md`, `work-p5-rerun-checklist-s23.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c14-command-check-s23.md`, `plans/work-p5-final-evidence-citation-check-s24.md`, `plans/work-p5-rerun-checklist-s23.md`.
 
 ### `review-p5-final-freeze-audit-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -722,8 +859,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Correct stronger-verifier availability and guarantees** (`:68,122–131`). `phase5-results/source-snapshot-s24-verify-v2.py` defaults to the older snapshot but supports `--snapshot`; using it with the final directory and `--expected-manifest-sha256 b3944c7e104ee8cce409534b268f9e3b1b907e71b4f2b302c378eb11dc435808 --json` returned PASS and checked all 1542 files. Distinguish this usable integrity mode from a final-specific, fully validated strict live comparison: its live exclusions are hardcoded for the older snapshot and support-file hashes are reported, not authenticated against trusted expected values. Do not say the in-snapshot verifier is itself covered by the manifest; it is an unverified top-level support file, as §2.2 F3 correctly states.
 3. **Narrow the build-input and tamper claims** (`:18–21,74–78,146–150`). Equal pre/post hashes establish matching endpoints for the eight listed inputs, not absence of all input drift during the build or completeness of the build inputs; they do not independently prove the compiler or binary was produced from those bytes. Keep the existing missing-log and non-reproducibility caveats prominent. Also distinguish tested content corruption from adversarial or manifest-plus-checksum tampering, which the report correctly says can pass.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-final-freeze-audit-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-final-freeze-audit-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-final-freeze-audit-s24.md`.
 
 ### `review-p5-final-freeze-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -731,8 +871,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 2. **Correct verifier availability and snapshot scope** (`:24–34,68–70`). `phase5-results/source-snapshot-s24-verify-v2.py` defaults to the older snapshot but accepts `--snapshot phase5-results/source-snapshot-final-s24` with `--expected-manifest-sha256 b3944c7e104ee8cce409534b268f9e3b1b907e71b4f2b302c378eb11dc435808`; its integrity mode returned PASS for this final snapshot. Qualify that the digest needs an external trusted source, top-level hashes are reported rather than authenticated, and its strict live exclusions target the older snapshot. State the snapshot is selected content, not a complete reproducible environment: excluded venv/dependencies, ignored inputs and `.git` are not established irrelevant; the README's restore recipe uses current HEAD rather than the captured commit.
 3. **Qualify binary build provenance** (`:46–51,69`). Identical pre/post hashes establish matching endpoints for the eight recorded files, not “no drift during the build” across all inputs, nor independent proof that the recorded compiler or source produced this binary. Keep the missing raw log caveat, and correct “only” the summary is preserved: the pre/post hash records and results TSV are also included in the snapshot.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-final-freeze-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-final-freeze-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-final-freeze-s24.md`.
 
 ### `review-p5-gap-table-fix-s24.md` — CHANGES_REQUESTED
 **Required changes:** Review text has no standard required-changes heading; inspect the complete review body directly before disposition. This is a classification note, not a substitute for the review’s contents.
@@ -810,8 +953,12 @@ Read-only review. No source or evidence file changed; no benchmark was run.
 > 
 > *Read-only review; no edits, no Git mutations, no benchmarks; evidence files re-read live.*
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-gap-table-fix-s24.md`, `plans/work-p5-gap-table-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-gap-table-fix-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-gap-table-s24.md`.
+- Subsequent review evidence: `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED; cites `work-p5-gap-table-fix-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-gap-table-fix-s24.md`, `plans/work-p5-gap-table-s24.md`.
 
 ### `review-p5-index-audit-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -853,8 +1000,12 @@ Read-only review. No source or evidence file changed; no benchmark was run.
   D1–D5 verdicts at HEAD `c1ec536` (older than current `64fae9b`) is never discussed; §6 has no
   c16 update and the Supporting Files section does not include it.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-index-audit-fix-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-index-update-proposal-a7cccead-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-index-audit-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-index-update-proposal-a7cccead-s24.md` (CHANGES_REQUESTED; cites `work-p5-index-audit-fix-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-index-audit-fix-s24.md`.
 
 ### `review-p5-index-audit-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -870,8 +1021,11 @@ Read-only review. No source or evidence file changed; no benchmark was run.
    C12-VERDICT=PASS; c9/c10/c11/c15 header claims; c16 PENDING vs the existing 243-line review at
    an older HEAD; c5/c6/c7 matrix-name mismatch) rather than declaring them "not verifiable".
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-index-audit-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-index-audit-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-index-audit-s24.md`.
 
 ### `review-p5-index-update-proposal-a7cccead-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -879,8 +1033,12 @@ Provide the P5 INDEX update proposal for review: compare `phase5-results/INDEX.m
 
 A separate `plans/work-p5-index-update-proposal-fix-s24.md` exists, but it was not identified as this developer's deliverable. Its existence is not evidence that the submitted C6 checklist fulfills the P5 task. No INDEX or source file was edited and no Git mutation or benchmark was run during this review.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-index-audit-fix-s24.md`, `plans/work-p5-index-update-proposal-fix-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-index-update-proposal-fix-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: not identified by exact review basename.
+- Follow-up work explicitly cited by this review: `plans/work-p5-index-audit-fix-s24.md`, `plans/work-p5-index-update-proposal-fix-s24.md`.
+- Subsequent review evidence: `plans/review-p5-index-update-proposal-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-index-update-proposal-fix-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-index-audit-fix-s24.md`, `plans/work-p5-index-update-proposal-fix-s24.md`.
 
 ### `review-p5-index-update-proposal-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -889,8 +1047,11 @@ A separate `plans/work-p5-index-update-proposal-fix-s24.md` exists, but it was n
 3. **Fix inaccurate evidence and provenance assertions in the exact proposed rows** (`:245–247,259–260`). The original C1 file is a 03:23 run on a dirty worktree, not a demonstrated canonical final-freeze run; the final C1/C2/C3 headers cite the snapshot but citation alone does not prove the live-run input state matched it. Both the original and final C3 outputs report `11 passed` without explicit zero-skip counters; do not attribute `0 skipped` to every run. The C14 JSON has fixture checks/verdicts but lacks the full command/tool/host/UTC header claimed in the untouched row. Preserve recorded results as historical, state provenance limits and fix the C14 header claim. Retain C12's recorded cargo-deny warnings rather than implying warning-free verification.
 4. **Correct snapshot inventory descriptions** (`:166–175,274–282,380–382`). The snapshot manifests contain 691 and 1,542 entries respectively, including one native binary each; do not assert the remaining 690/1,541 are necessarily files physically under `tree/` without enumerating their actual snapshot paths. Cite per-snapshot manifest digests and clarify that directory counts include support files and are capture-time counts; do not prohibit future indexing of source copies as though that were an approved policy.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-index-update-proposal-fix-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-index-update-proposal-a7cccead-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-index-update-proposal-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-index-update-proposal-fix-s24.md`.
 
 ### `review-p5-index-update-proposal-retry-s24.md` — CHANGES_REQUESTED
 **Required changes:** Review text has no standard required-changes heading; inspect the complete review body directly before disposition. This is a classification note, not a substitute for the review’s contents.
@@ -960,8 +1121,11 @@ A separate `plans/work-p5-index-update-proposal-fix-s24.md` exists, but it was n
 > git ls-files/status re-checked; every row claim resolved against its evidence file; the audit and
 > the fix proposal re-read; git status checked; no edits, no git mutations.*
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-index-update-proposal-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: not identified by exact review basename.
+- Follow-up work explicitly cited by this review: `plans/work-p5-index-update-proposal-s24.md`.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-index-update-proposal-s24.md`.
 
 ### `review-p5-open-review-triage-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -972,8 +1136,11 @@ A separate `plans/work-p5-index-update-proposal-fix-s24.md` exists, but it was n
 
 Read-only review; no source files or evidence were changed and no tests/benchmarks were run.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-open-review-triage-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-open-review-triage-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-open-review-triage-fix-s24.md`.
 
 ### `review-p5-open-review-triage-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -981,8 +1148,11 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 2. **Correct the existence and lifecycle mapping** (`:55–77,127–153`). `plans/work-p5-c1-snapshot-evidence-s24.md`, `plans/work-p5-gap-table-fix-s24.md`, `plans/work-p5-stable-snapshot-s24.md`, and `plans/work-p5-c16-crosscheck-s24.md` all existed before the triage was written; they are reviewed originals, not missing fixes. Distinguish original reviewed work, actual subsequent fix, and subsequent review. Do not call a fix “awaiting re-review” when the cited review already reviews that same fix; trace newer artifacts and their verdicts explicitly. Avoid reversed “supersedes” relationships. The later approved `review-p5-c1-snapshot-evidence-fix-s24.md` must be considered in a refreshed triage.
 3. **Give each non-approved review its actual complete action summary, not a substitute task** (`:55–77,127–174`). For example, the stable-snapshot review requires correcting binary provenance, fail-closed verification/live-drift semantics and completeness/restore claims; the C1 snapshot review requires truthful live-vs-snapshot attribution; the C16 crosscheck requires D3 control flow, exception authority, D1/D4/D5 status and numeric corrections; the commit-staging fix has six concrete required changes, not the unrelated three listed. Read all numbered and singular required-change sections, including reviews whose verdict has Markdown formatting or spaces. Cite exact follow-up work/review and distinguish claimed fix from approved resolution; do not infer closure from filenames alone.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c1-snapshot-evidence-s24.md`, `plans/work-p5-c16-crosscheck-s24.md`, `plans/work-p5-gap-table-fix-s24.md`, `plans/work-p5-open-review-triage-s24.md`, `plans/work-p5-stable-snapshot-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c1-snapshot-evidence-fix-s24.md` (APPROVED); `plans/review-p5-c1-snapshot-evidence-s24.md` (CHANGES_REQUESTED); `plans/review-p5-c16-crosscheck-s24.md` (CHANGES_REQUESTED); `plans/review-p5-c3-snapshot-evidence-s24.md` (CHANGES_REQUESTED); `plans/review-p5-stable-snapshot-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-open-review-triage-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c1-snapshot-evidence-s24.md`, `plans/work-p5-c16-crosscheck-s24.md`, `plans/work-p5-gap-table-fix-s24.md`, `plans/work-p5-stable-snapshot-s24.md`.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-c1-snapshot-evidence-s24.md`, `plans/work-p5-c16-crosscheck-s24.md`, `plans/work-p5-gap-table-fix-s24.md`, `plans/work-p5-open-review-triage-s24.md`, `plans/work-p5-stable-snapshot-s24.md`.
 
 ### `review-p5-rerun-checklist-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -996,8 +1166,12 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 
 5. **Harden evidence capture and c13 verification** (`:40–65,145–162`). The sample fails to reliably capture a failing command if invoked with inherited `set -e`; explicitly disable/handle errexit around the command, capture the exit and restore shell state. Add required metadata before the no-clobber publication, and provide actual no-clobber JSON/stdout/stderr capture with correct exits. For c13 supply executable validation of run conclusion, exact 16 target job identities/statuses, attempts and relevant guard/red-leg logs, plus non-overwriting artifact download commands. `gh run download` retrieves uploaded artifacts, not general job logs; fetch job logs separately when required. Missing CLI/auth/artifacts must remain BLOCKED.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-rerun-checklist-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-command-check-s24.md` (APPROVED); `plans/review-p5-c14-command-repro-s23.md` (CHANGES_REQUESTED); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: not identified by exact review basename.
+- Follow-up work explicitly cited by this review: `plans/work-p5-rerun-checklist-s23.md`.
+- Subsequent review evidence: `plans/review-p5-c14-command-check-s24.md` (APPROVED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-rerun-checklist-s23.md`.
 
 ### `review-p5-rerun-checklist-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1008,8 +1182,12 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 5. **Correct c4–c7 execution/evidence and invalid assumptions.** One local `.venv` run cannot establish 16 OS/Python/opt-in cells (`:193–199`), and c4–c6 commands do not set `MEMDIO_USE_RUST` or select an OS/Python matrix. Distinguish the local criterion proofs from CI matrix evidence, give per-cell environment/interpreter commands or reference authenticated CI job artifacts, and avoid asserting target coverage from local output. For c7, opt-out does not imply no native extension is used anywhere: direct native parity tests may load it independently; prove loader fallback where applicable. Specify skips, exit capture and expected evidence without inferring backend from environment alone.
 6. **Fix dependent reruns and evidence-writing instructions.** The source-change table (`:449–461`) incorrectly says a Rust source change only requires c12 and a determinism test change only c5; changes can invalidate native byte parity, loader, golden, matrix, c7/c8 and c13 evidence as applicable. Provide a conservative dependency map or require reassessment and rerun of all affected criteria, including rebuilt native and a fresh matching CI run. Give exact output/exit capture commands that preserve failures, avoid overwriting prior evidence, and update the index only after review. Distinguish read-only source review from commands that build/install, write evidence, create/delete scratch data or require authorization; don't assert evidence is already committed (`:473–474`). Preserve c1–c3 actual outputs rather than hard-coding test counts as enduring acceptance criteria.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-rerun-checklist-s23.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c14-command-check-s24.md` (APPROVED); `plans/review-p5-c14-command-repro-s23.md` (CHANGES_REQUESTED); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED); `plans/review-p5-rerun-checklist-fix-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-rerun-checklist-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: `plans/review-p5-c14-command-repro-s23.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-rerun-checklist-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-c14-command-check-s24.md` (APPROVED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-s24.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-c14-hash-audit-s24.md` (APPROVED; cites `work-p5-rerun-checklist-s23.md`); `plans/review-p5-final-evidence-citation-check-fix-s24.md` (CHANGES_REQUESTED; cites `work-p5-rerun-checklist-s23.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-rerun-checklist-s23.md`.
 
 ### `review-p5-s24-approved-ledger-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1017,8 +1195,11 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 2. **Correct staleness semantics and substantiate lineage** (`:21–23,38,76–117,143–153,166–167`). An approval still applies to the reviewed version; it does not automatically become invalid because another document is newer. Flag coverage of the successor as unreviewed/changed rather than calling the original approval STALE unless a review was actually superseded or underlying claims became stale. In particular, the C14 recheck explicitly confirms the original approved reproduction rather than superseding it; the C6 fix2 explicitly supersedes the approved artifact. Identify the C6 fix2's stated reliance on a CHANGES_REQUESTED review at a path now APPROVED as a provenance conflict, not a resolved chain. Clarify why the newer C10/C11 status report supersedes claims but is not counted as a stale-claim flag, and distinguish rechecks, rework, actual supersession and historical snapshots consistently.
 3. **Update successor review status or preserve historical qualifications** (`:93–106,132–137,166–167`). C6 fix2 was later APPROVED at 08:59:55Z and C7 fix3 later received CHANGES_REQUESTED (`plans/review-phase6-c7-deferred-plan-fix3-s24.md`); a separate inventory fix has also since been approved by report. If using a refreshed census, capture these outcomes with paths and times; otherwise state expressly these statuses held only at the historical capture, not as present-tense facts. Never infer lack of review solely from absence of a conventionally named review file or from filesystem mtimes.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-s24-approved-ledger-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-s24-approved-ledger-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-s24-approved-ledger-s24.md`.
 
 ### `review-p5-snapshot-final-integrity-fix-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1026,8 +1207,11 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 2. **Qualify v2 strict live matching and verifier scope** (`:84–86,98–108,186–198,298`). Both verifiers check for extra files under `tree/` and `native/`, not merely listed entries; explain that the unverified completeness gap is outside those trees and in excluded capture inputs. V2's strict live check examines manifest paths, the native binary and new **untracked** paths; it does not enumerate newly tracked paths absent from the manifest, ignores excluded/ignored files, and silently proceeds if `git status` fails (`phase5-results/source-snapshot-s24-verify-v2.py:163–198`). Thus strict mode does not fail on *any* live drift or establish exact worktree parity, even with the older-directory exclusion. Qualify its guarantees and note that compare/strict cannot authenticate unmanifested live inputs. Distinguish these limits from the manifest-digest integrity mode, which can still be run without live strict mode.
 3. **Clarify independent trust and report the correct deliverable** (`:67–83`). A review or prior report is only an external-to-snapshot citation, not automatically an independently trusted anchor; explicitly condition authentication on the expected digest having been trusted and bound to the intended capture before verification. Report the snapshot integrity fix path rather than the unrelated C13 post-push status artifact.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-snapshot-final-integrity-fix-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-snapshot-final-integrity-fix-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-snapshot-final-integrity-fix-s24.md`.
 
 ### `review-p5-snapshot-final-integrity-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1035,8 +1219,11 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 2. **Report live drift and fail-open semantics accurately** (`:61–75,108–119`). Timestamp the recorded `--repo` result as a historical capture, not a current fact: at review time HEAD is `dfdef82` and the same command returns exit 1, with 2,674 tracked paths absent from the manifest after the index expanded; three captured-entry content differences and native hash still reproduce. This does not itself mean the snapshot is corrupt. Even in the historical exit-0 run, content drift is warning-only; the script also warns rather than fails on changed native binary. Do not label differences benign or assert `source_matches_build_inputs` proves snapshot-time identity without contemporaneous complete input evidence. Record the live result and clarify that `--repo` PASS does not mean exact worktree parity.
 3. **Qualify the fail-open and output claims** (`:18–25,27–30,77–87,115–119`). The missing checksum reproduced in an isolated copy as WARN + PASS exit 0; this is not the only limitation. Verifier checks only listed entries, does not authenticate support files or excluded inputs, and has warning-only live drift; an independent `sha256sum` is useful only when compared with an externally trusted expected digest. C4 (`sha256sum -c`) does depend on the checksum file, contrary to the text grouping it with the independent hash. Provide capture time and label shortened C6/C7 output as excerpts rather than “full outputs.”
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-snapshot-final-integrity-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-snapshot-final-integrity-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-snapshot-final-integrity-s24.md`.
 
 ### `review-p5-stable-snapshot-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1044,8 +1231,12 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 2. **Make verification contract fail closed and distinguish live drift from snapshot integrity** (`verify_snapshot.py:55–69,136–195`, work report `:112–134`). A missing `manifest.sha256` only warns and returns PASS; independently reproduced in an isolated copy. `--repo` reports changed source/binary bytes as WARN and still returns PASS (currently observed), despite its docstring saying it verifies the live checkout matches. Require a trusted externally recorded manifest digest and an explicit strict live-match mode that fails on content/missing/new relevant untracked inputs and native drift, or clearly separate the integrity-only PASS from a non-matching/unknown live comparison with a machine-readable result and never present it as equality. Validate missing checksum, missing/altered/extra entries and live drift with isolated fixtures; retain the immutable original verifier alongside any corrected replacement.
 3. **Narrow completeness and restoration claims** (`work report :29–30,61–73,143–161`, snapshot README exclusions). The archive excludes the venv (other than the binary), external Python/Rust dependencies, ignored files and `.git`; the assertion that excluded files are not relevant is not established for all execution environments, and the restore command depends on a live repo's current `HEAD`, not the recorded SHA. Describe it as a preserved selected-file content snapshot, not a complete reproducible execution environment, document exactly what is needed to restore or rebuild, and use the captured commit identity (or restore from the preserved tree alone) without claiming independence from Git when using `git archive`. Record whether excluded ignored inputs, tool versions and runtime dependencies were checked or remain unknown.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-c3-rerun-s23.md`, `plans/work-p5-stable-snapshot-s24.md`.
-**Other reviews citing these exact work reports:** `plans/review-p5-c3-rerun-s23.md` (APPROVED); `plans/review-p5-c3-snapshot-evidence-s24.md` (CHANGES_REQUESTED); `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED).
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-stable-snapshot-s24.md`.
+- Follow-up work explicitly cited by this review: `plans/work-p5-c3-rerun-s23.md`.
+- Subsequent review evidence: `plans/review-p5-open-review-triage-s24.md` (CHANGES_REQUESTED; cites `work-p5-stable-snapshot-s24.md`).
+- Lifecycle assessment: PENDING REVISION / RE-REVIEW for the cited follow-up; do not count it as resolved.
+- Full work-report path set referenced/matched: `plans/work-p5-c3-rerun-s23.md`, `plans/work-p5-stable-snapshot-s24.md`.
 
 ### `review-p5-tool-versions-audit-s24.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1072,8 +1263,11 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
    three ⚠️ rows as "expected absent from uv.lock; verified in Cargo.lock/workflows" so the summary
    stops counting them as unresolved gaps.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-tool-versions-audit-s24.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-tool-versions-audit-s24.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-tool-versions-audit-s24.md`.
 
 ### `review-p5-untracked-classification-s23.md` — CHANGES_REQUESTED
 **Complete required changes:**
@@ -1082,8 +1276,11 @@ Read-only review; no source files or evidence were changed and no tests/benchmar
 3. **Qualify the secret and current-state assertions.** A filename/pattern scan is not proof of “No secrets” (`:16–19`); report scan scope and limitations, quarantine uncertain paths without printing contents, and require an appropriately authorized final secret review before staging. Refresh the cited `deny.toml`, c12 and index status before making current claims: these are shared, changing files, and the recorded SPDX defect and run-3 failure are historical unless independently rechecked. Avoid claiming an individual cargo-deny failure means a failure on every future run after the configuration changes.
 4. **Reconcile index and report state without altering evidence.** The current `phase5-results/INDEX.md` claims it is tracked although `git ls-files` shows it is untracked; its c2/c12 statuses also require current evidence review. Flag the inconsistency for its owner and ensure the eventually committed index accurately describes actual files and gate status, without relabeling a Debian capture as Ubuntu. A Phase 5 commit/push must remain blocked on the relevant unresolved evidence and authorization, not just the existence of files.
 
-**Work-report paths cited or exact-stem matches:** `plans/work-p5-untracked-classification-s23.md`.
-**Subsequent review:** no other review in this census explicitly cites the listed work report; lifecycle remains unverified/pending review, not closed.
+**Current fix mapping (artifact-level; not closure by filename):**
+- Original corresponding work: `plans/work-p5-untracked-classification-s23.md`.
+- Follow-up work explicitly cited by this review: none; no follow-up fix is explicitly cited in this review.
+- Subsequent review evidence: none found in this census explicitly reviewing these work-report paths after this review file. Lifecycle remains UNRESOLVED or PENDING REVIEW as appropriate; filename similarity is not closure.
+- Full work-report path set referenced/matched: `plans/work-p5-untracked-classification-s23.md`.
 
 ## 3. Required example lifecycle corrections
 
