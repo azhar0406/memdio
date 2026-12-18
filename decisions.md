@@ -204,3 +204,41 @@ Reason: Vote 7 A vs 2 C (one deleted voter abstains): pyo3 0.29 required for RUS
 
 ## Phase 5 C12 MSRV exception (approved 2026-12-17; vote v1797491336 Decision A)
 The project Rust toolchain/MSRV is pinned to **Rust 1.85.0**: `memdio-rs/rust-toolchain.toml` (`channel = "1.85.0"`), `memdio-rs/Cargo.toml` (`rust-version = "1.85"`), and both `.github/workflows/rust.yml` and `.github/workflows/parity.yml` (`toolchain: "1.85.0"`). This is an approved exception to the former Rust 1.79 requirement in `rust-ai-tooling.md`, required because pyo3 0.29 (the fix for RUSTSEC-2026-0176/0177) requires rustc >= 1.83. The revert-to-pyo3-0.26 option was rejected. Any future toolchain/MSRV change requires a new recorded decision.
+
+## v1797565949 2026-12-18: C3 L30-L54 byte offsets: accept developer re-measure (L30 starts 2,386; L54 ends 4,228; LF 4,229) or uphold reviewer claim (2,358/4,200/4,201)?
+Options: A: accept developer 2,386/4,228/4,229|B: uphold reviewer 2,358/4,200/4,201
+Votes:
+- 4d732835: A: accept developer 2,386/4,228/4,229 (Live byte offsets in c3 final file: L30 starts at 0-based 2386; L54 last byte index 4228 with LF at 4229.)
+- 56e3ec27: A: accept developer 2,386/4,228/4,229 (Accept the developer's re-measured byte offsets.)
+- 57867990: A: accept developer 2,386/4,228/4,229 (Live re-measure of c3-native-python-byte-parity-final-s24.txt gives L30 starting at 2,386 and L54's last byte at 4,228 with its LF at 4,229 (0-based); the reviewer's 2,358/4,200/4,201 is 28 bytes short.)
+- 613678de: A: accept developer 2,386/4,228/4,229 (Live C3 bytes place L55 at 4,230, so L54 ends at 4,228 and its LF is 4,229.)
+- 81e15559: A: accept developer 2,386/4,228/4,229 (Trust the direct re-measure against the live C3 artifact; byte offsets should be validated from the file, not upheld from a conflicting reviewer claim.)
+- 85b7cbc7: A: accept developer 2,386/4,228/4,229 (re-cast per instruction; developer figures are the only internally consistent set against the live 5,516B artifact)
+- b0f5e226: A: accept developer 2,386/4,228/4,229 (Recomputed byte offsets from the file start confirm L30 starts at 2,386 and L54 ends at 4,228; its LF is byte 4,229.)
+- be0da66a: A: accept developer 2,386/4,228/4,229 (Verified raw bytes: c3-native-python-byte-parity-final-s24.txt L30 starts at 0-based offset 2,386; L54 ends 4,228 inclusive with LF at 4,229. Reviewer's 2,358 falls inside L29 (2302-2385); developer re-measure is correct.)
+- e026df7b: A: accept developer 2,386/4,228/4,229 (Live re-measure after the review is the later evidence; both sides agree the span is 1,843 B, so the 28 B delta is a pre-L30 edit, not an offset error.)
+Decision: A: accept developer 2,386/4,228/4,229
+Reason: Unanimous 9-0 after live byte verification; reviewer's 2,358/4,200 claim was 28 bytes short. Fix report plans/work-p5-c3-l30-54-bb-fix-s26.md retains correct offsets and is queued for re-review.
+
+## v1797581928 2026-12-18: Phase 5 C16 D3-ECC shipped divergence: memdio_rs fallback ecc_decode returns raw partial blocks and does no ECC correction while native Rust strips parity and corrects up to 16 symbols; PARITY.md S4/S7/N2 require exact equality. Which route should close D3-ECC?
+Options: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception|B: record a user-approved exception in decisions.md accepting the fallback strip-only/no-correction behavior (requires user ruling)|C: defer D3-ECC and keep C16 PENDING
+Votes:
+- 2441e95b: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception (Align Python fallback with native Rust ECC semantics per PARITY S4/S7/N2; B needs a user ruling and C leaves C16 unresolved)
+- 92a9ff44: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception (Spec-compliant engineering fix: approved PARITY.md S4/S7/N2 and Ruling B require exact byte equality; the fallback ecc_decode is a shipped helper with a demonstrated divergence, and no exception should be needed. Fixing it removes the divergence without a user exception.)
+- a43584f8: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception (PARITY S4/S7/N2 already mandate exact equality, so fixing the fallback in code closes D3-ECC without needing a new user ruling)
+- b6f8cc8c: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception (The fallback must match native Rust correction and parity handling to preserve approved exact-equality requirements.)
+- cf29fd6c: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception (PARITY S4/S7/N2 mandate exact equality; fix closes D3-ECC without exceptions or deferral)
+Decision: A: implement code fix in memdio_rs/__init__.py aligning fallback ecc_decode (and decode error fallback) with native Rust semantics per approved PARITY S4/S7/N2, no new exception
+Reason: Option A chosen: approved PARITY.md S4/S7/N2 and Ruling B mandate exact byte parity; the fallback showed a demonstrated divergence; the code fix removes it without a user exception. Fix implemented in worktree; probes and tests in review.
+
+## v1797597553 2026-12-18: Phase 5 C16 D5 export/surface asymmetry: are the native-only exports harness utilities or shipped public API? Choose declaration D5-h harness-only internal surface (outside shipped contract) | D5-s shipped public API requiring surface-specific equivalence/contract evidence | D5-e shipped with an authorized documented scope decision
+Options: D5-h|D5-s|D5-e
+Votes:
+- 1248e897: D5-h (native-only exports are harness utilities outside the shipped contract, not public API)
+- 586bd96e: D5-h (Native-only exports are FFI plumbing exercised by the harness, not promised to downstream users; keeping them outside the shipped contract avoids forcing surface-specific equivalence evidence for what is internal wiring)
+- 86204a9f: D5-h (Native-only names (encode_to_signal_py, decode_from_signal_py, mc3m_encode_py/decode_py, MultiChannelEncoder, MC3M_*/DSP_* constants) are not bound by memdio_rs/_loader.py (the shipped import point); the only consumers are parity/cross-language tests via tests/_parity_native.py, and README states the public memdio API is unchanged.)
+- 87f4b723: D5-h (The env probe and export-scope fix verify: memdio_rs_native is installed only in the controlled venv (system python3 find_spec None); encode_to_signal_py/decode_from_signal_py are harness/test-only consumers, and mc3m_bytes_to_slots/mc3m_slots_to_bytes are not PyO3-exported at all. The only shared public loader contract (13 names incl. ecc_decode/encode/decode) is already byte-parity fixed. So D5 is the harness-only internal surface D5-h, not a shipped divergence.)
+- af727e53: D5-h (Native-only exports are harness-only internal surface, not shipped public API)
+- c2219056: D5-h (The native-only exports are harness utilities outside the shipped contract, so they should remain internal.)
+Decision: D5-h: harness-only internal surface
+Reason: 6 of 9 voted D5-h (4 high-tier/dev+reviewers + supervisor; 3 silent abstain). Evidence: export-scope-fix and env probe verify memdio_rs_native is installed only in the controlled venv (system python3 find_spec None); native-only exports encode_to_signal_py/decode_from_signal_py/mc3m_encode_py/mc3m_decode_py are harness/test-only consumers, not bound by _loader.py shipped contract; mc3m_bytes_to_slots/mc3m_slots_to_bytes are not PyO3-exported. D5 is not a shipped divergence and needs no exception entry.

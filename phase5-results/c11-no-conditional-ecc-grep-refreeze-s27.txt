@@ -1,0 +1,26 @@
+# CRITERION 11 — NO CONDITIONAL ECC IMPORT (REFREEZE s27)
+# Repo: /home/node/work/memdio
+# Branch: phase5-parity
+# HEAD: e1b9066412d4eb7e9ed3dc483d6f527803f186cb (e1b9066)
+# Host: Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+# OS: Debian GNU/Linux 12 (bookworm), Linux 7.0.0-38-generic x86_64
+# UTC evidence header captured: 2026-12-18T14:28:59Z
+# Trigger: Phase 5 refreeze evidence re-execution per plans/work-p5-refreeze-plan-s27.md (section 2) and plans/work-p5-remaining-gate-s30.md
+# Tool versions: Python 3.11.2 (.venv/bin/python -> /usr/bin/python3); grep (GNU grep) 3.8; GNU bash 5.2.15(1)-release (x86_64-pc-linux-gnu)
+# git status --porcelain -uno at capture (tracked modifications; source unmodified by this evidence run):
+#    M PARITY.md
+#    M decisions.md
+#    M memdio-issues.md
+#    M memdio-rs/README.md
+#    M memdio_rs/__init__.py
+#    M plans/phase5-exception-ledger.md
+#    M status.md
+# Command (exact): ! grep -n "except ImportError" memdio/core/encoder.py
+# Note: encoder.py is clean at HEAD and in the working tree; the s24 artifact
+#       c11-no-conditional-ecc-grep.txt (2026-12-16T18:45:09Z) remains reproducible.
+# Scope caveat (unchanged from s24): encoder-only grep; multichannel re-raise is
+#       memdio/core/multichannel.py:150-152 (verified in the C16 review set).
+
+Exit code: 0 (expected: 0 — inverted grep found no matches)
+Output:
+    (no output — empty match set)

@@ -151,6 +151,7 @@ The following test files define the parity test suite:
 - `tests/test_codec_parity_matrix.py`
 - `tests/test_loader_pipeline_parity.py`
 - `tests/test_parity_native_locator.py`
+- `tests/test_ecc_decode_contract.py`
 
 ## §5 Evidence and Decision Register
 

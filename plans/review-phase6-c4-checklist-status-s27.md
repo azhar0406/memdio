@@ -1,0 +1,11 @@
+# Review — Phase 6 C4 checklist status (s27)
+
+**Verdict: CHANGES_REQUESTED**
+
+The artifact chronology and hashes are accurate: rewrite-fix2 is the newest **reviewed** execution-checklist rewrite (CHANGES_REQUESTED), rewrite-fix3 is newer and unreviewed, and fix-s24 is approved only for its own content. C4 remains blocked. The requested latest-fix work is nevertheless incomplete.
+
+## Required changes
+
+1. **Produce the requested C4 execution-checklist fix for the unreviewed latest artifact.** `plans/phase6-c4-checklist-status-s27.md:32` acknowledges that an unreviewed latest artifact triggers the task, but `:33-38` substitutes the separate validator-route draft and writes no checklist fix. That route draft has a different target and governing review; its §6.5 expressly says rewrite-fix3 has no review and may not be relied on (`plans/phase6-c4-validator-route-draft-fix-s27.md:223-238`). It therefore neither reviews rewrite-fix3 nor supplies the requested checklist successor. Review rewrite-fix3 against `plans/review-phase6-c4-execution-checklist-rewrite-fix2-s24.md:12-14` and write the new checklist fix, carrying forward verified content and correcting any remaining defects while keeping C4 blocked.
+
+2. **Correct the open-required-change accounting and acceptance-authority framing.** The P7 whole-file predicate and five-command pre-execution re-grep listed as open at `plans/phase6-c4-checklist-status-s27.md:42-49` belong to the original s24 checklist; the status note itself confirms that the APPROVED fix-s24 closes them. Mark them closed/historical, not currently open. Conversely, explicitly track the fix2 link-gate RC and fix3's **unreviewed** proposed disposition. The new fix must also incorporate `plans/review-work-p6-c4-checklist-status-fix-s24.md:7-9`: do not claim formal RC1 closure, and distinguish the approved fix-s24's record-only link bullet and the execution plan's non-strict `missing=0` wording from the later strict-pass/zero-warning interpretation. That precedence/acceptance conflict requires an authorized decision; strict-pass must not be presented as already-approved checklist authority. Preserve the separate D5, addendum, role, validator-route, and execution holds.

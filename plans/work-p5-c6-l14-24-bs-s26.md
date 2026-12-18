@@ -1,0 +1,41 @@
+# P5-C6-L14-24-BS-S26 — L14-24 of `c6-loader-pipeline-parity-s24.txt`
+
+**Task:** quote lines 14-24 verbatim of `phase5-results/c6-loader-pipeline-parity-s24.txt`.
+**Mode:** READ-ONLY. Only this report was written. No source, plan, decision or evidence file edited; no Git mutation; no benchmark.
+**Capture:** 2026-12-17, `/home/node/work/memdio`, branch `phase5-parity`, HEAD `e1b9066412d4eb7e9ed3dc483d6f527803f186cb` (`e1b9066`).
+
+## File identity
+
+| Item | Live value |
+|---|---|
+| Path | `phase5-results/c6-loader-pipeline-parity-s24.txt` |
+| Size / lines | 1,895 B / 24 lines |
+| SHA-256 | `f157e6541edecdf0cd75516fb6ad121728e03898fd8b3810f996a781800c08c0` |
+
+## L14-24 (verbatim)
+
+```
+
+============================= FULL TEST OUTPUT =============================
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly to avoid unexpected behavior in future versions. Valid fixture loop scopes are: "function", "class", "module", "package", "session".
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+............                                                             [100%]
+12 passed in 11.59s
+=========================== END FULL TEST OUTPUT ===========================
+
+Exit code: 0
+Skip/failure check       : 0 skipped, 0 failed
+```
+
+L14 and L22 are empty; L24 aligns its value with spaces after `Skip/failure check`. All lines end with a single LF.
+
+## Result
+
+L14-24 quoted above: the FULL TEST OUTPUT block (pytest-asyncio warning, 12 dots, `12 passed in 11.59s`, end banner) and the summary (`Exit code: 0`, `0 skipped, 0 failed`). Whole file: 1,895 B, 24 lines, SHA-256 `f157e654…08c0`.
+
+## Files
+
+| Path | Status |
+|---|---|
+| `plans/work-p5-c6-l14-24-bs-s26.md` | created (this report) |

@@ -1,0 +1,49 @@
+# P5-C8-RED-L1-19-CE-S26 — L1-19 of `c8-red-leg-scratch-venv.txt`
+
+**Task:** quote lines 1-19 verbatim of `phase5-results/c8-red-leg-scratch-venv.txt`.
+**Mode:** READ-ONLY. Only this report was written. No source, plan, decision or evidence file edited; no Git mutation; no benchmark.
+**Capture:** 2026-12-17, `/home/node/work/memdio`, branch `phase5-parity`, HEAD `e1b9066412d4eb7e9ed3dc483d6f527803f186cb` (`e1b9066`).
+
+## File identity
+
+| Item | Live value |
+|---|---|
+| Path | `phase5-results/c8-red-leg-scratch-venv.txt` |
+| Size / lines | 35,134 B / 634 lines |
+| SHA-256 | `c2c29cfbe7b89724b70e5a36ddc44f41a2494ee746c1207aa61af39276697a46` |
+
+## L1-19 (verbatim)
+
+```
+#UTC 2026-12-17T03:44:22Z (controlled run start 2026-12-17T03:39:13Z; setup+execution finished 03:44:23Z)
+# CRITERION 8 RED-LEG EVIDENCE — P5-C8-RERUN (current source/locator)
+# Evidence file: phase5-results/c8-red-leg-scratch-venv.txt
+# CMD (red leg, identified native-dependent test): MEMDIO_PARITY_REQUIRE=1 /tmp/opencode/p5-c8-rerun-venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5
+# CMD (red leg, whole file, verbatim criterion-8 test file): MEMDIO_PARITY_REQUIRE=1 /tmp/opencode/p5-c8-rerun-venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py
+# CMD (negative control, flag unset): /tmp/opencode/p5-c8-rerun-venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py::test_zlib_stream_c0_c5
+# CMD (paired green control / c3): MEMDIO_PARITY_REQUIRE=1 /home/node/work/memdio/.venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py
+# --- scratch venv setup ---
+scratch repo            : /tmp/opencode/p5-c8-rerun-repo
+scratch repo contents   : memdio memdio_rs pyproject.toml tests (no .venv, no memdio-rs/target, no *.so, no memdio_rs_native package)
+scratch venv            : /tmp/opencode/p5-c8-rerun-venv
+scratch HOME            : /tmp/opencode/p5-c8-rerun-home
+setup command           : python3 -m venv --clear /tmp/opencode/p5-c8-rerun-venv && /tmp/opencode/p5-c8-rerun-venv/bin/pip install -q pytest numpy reedsolo
+setup exit              : 0 (venv rc=0, pip rc=0)
+isolation environment   : env -u PYTHONPATH -u VIRTUAL_ENV -u CONDA_PREFIX -u PYTHONHOME -u MEMDIO_PARITY_REQUIRE HOME=/tmp/opencode/p5-c8-rerun-home PYTHONNOUSERSITE=1 (MEMDIO_PARITY_REQUIRE=1 added for red/green legs; unset for negative control)
+working directory       : /tmp/opencode/p5-c8-rerun-repo (copy; repository .venv and memdio-rs/target/wheels are not in this tree and are not on sys.path)
+# --- host / source / tool versions ---
+Host OS                 : Debian GNU/Linux 12 (bookworm), Linux 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC x86_64
+Repository              : /home/node/work/memdio · branch phase5-parity · HEAD 64fae9be3e4e729893fcbe87dc66d3e42e71062e
+```
+
+No line in L1-19 is empty. L2 contains an em dash (`—`); L19 a middle dot (`·`). All lines end with a single LF.
+
+## Result
+
+L1-19 quoted above: the run timestamp line, the four CMD lines (identified native-dependent test, whole file, negative control, paired green control), the scratch-venv setup block (repo copy, contents, venv, HOME, setup command, exit 0, isolation environment, working directory) and the host/source/tool version header lines. Whole file: 35,134 B, 634 lines, SHA-256 `c2c29cfb…7a46`.
+
+## Files
+
+| Path | Status |
+|---|---|
+| `plans/work-p5-c8-red-l1-19-ce-s26.md` | created (this report) |

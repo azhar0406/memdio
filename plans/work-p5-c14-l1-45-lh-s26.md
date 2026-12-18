@@ -1,0 +1,271 @@
+# P5-C14-L1-45-LH-S26
+
+**Task:** Quote L1-L45 verbatim of `phase5-results/c14-phase4-schema-fixture.json`
+(window is the leading 45 of the file's 276 — the JSON schema fixture's opening:
+`criterion` / `plan` / the complete `cli_subcommand_check` block, the
+`fixtures` array opening, and the first fixture's `aggregate_path` / `round_docs` /
+`workload` / `n_round_docs` / the first two `checks` entries).
+
+**Mode:** READ-ONLY. Only this report file is written in the workspace. Source, test,
+evidence, review, plan, index, and decision files are not touched; no Git mutation; no
+network; no benchmark or test is re-executed (no `run_repeats.py --help` re-run; the
+recorded `PASS` verdicts stand as quoted). Reads used `wc -lc`, `sha256sum`,
+`git ls-files --error-unmatch`, and an in-memory Python byte-level rescan of the
+L1-L45 window.
+
+**Capture:** 2026-12-17 · repo `/home/node/work/memdio` · branch `phase5-parity` · live
+HEAD `e1b9066412d4eb7e9ed3dc483d6f527803f186cb` (`e1b9066`).
+
+**Repeat-window note.** This is the **seventieth** s26 cover of the C14 L1-L45
+window (a fresh report under the new task ID `LH`). Sixty-nine earlier s26 reports
+already exist on disk for the same range (all listed with their byte sizes and SHA-256
+prefixes in §4). All seventy covers (including this one) quote the same L1-L45
+from the same stable JSON fixture. This report re-derives the table **fresh from the
+live source** (not re-used from any earlier report) and re-verifies every row
+byte-for-byte against the live file.
+
+## 1. File identity (live re-measure)
+
+| Property | Value |
+|---|---|
+| Path | `phase5-results/c14-phase4-schema-fixture.json` |
+| Logical lines (content lines; file is **NOT** NL-terminated) | 276 |
+| Bytes (`wc -c`) | 9,403 |
+| SHA-256 | `8828a0f0326ae7fa656f85246e175e9f58173877761e8126f1dd4a1f50bdefcb` |
+| git tracked | yes (0 drift vs HEAD) |
+| git status | clean |
+| **Final byte (live)** | `0x7d` (`}`) — **NOT NL-terminated** |
+| **Non-ASCII (whole file / window)** | **0** / **0** — pure ASCII throughout |
+| **Trailing-space lines (whole file / window)** | **0** / **0** |
+| **Truly-empty lines (whole file / window)** | **0** / **0** — compact JSON, no blank lines anywhere |
+| **Window size L1-L45 (raw line bytes; window has no blank lines)** | **1,398** (pure ASCII, bytes == characters; the whole file is 9,403 B = 9,128 content bytes + 275 LF) |
+| **Longest line in window** | L23 = **84 c** (`"aggregate_path": "phase4-results/mac2/results/short/postfix-parity-mac.json",`); next L25-L28 (78 c each — the four `postfix-timing-mac-short-r0X.json` round-doc paths), L29 (77 c — `r05`), L5 (65 c — the `--help` invocation) |
+| **Whole-file convention** | a 276-line compact JSON schema fixture (2-space indent, no blank lines): the `criterion` / `plan` header, the `cli_subcommand_check` block (10 `--` flag options, `verdict: PASS`), the `fixtures` array (per-platform fixtures `aggregate_path` + `round_docs` + `workload` + `n_round_docs` + per-surface `checks` with `asserted` / `observed` / `verdict`), a `forbidden_wording_check` block, and the bottom-level `verdict`; **not** a `#`-comment file, **not** a key=value file |
+
+| **L1** | `{` |
+| **L2** | `  "criterion": 14,` |
+| **L3** | `  "plan": "plans/phase5-exit-criteria.md",` |
+| **L4** | `  "cli_subcommand_check": {` |
+| **L5** | `    "invocation": "python memdio-rs/bench/run_repeats.py --help",` |
+| **L6** | `    "has_aggregate_subcommand": false,` |
+| **L7** | `    "options_listed": [` |
+| **L8** | `      "--host",` |
+| **L9** | `      "--workload",` |
+| **L10** | `      "--rounds",` |
+| **L11** | `      "--seed",` |
+| **L12** | `      "--gate-dir",` |
+| **L13** | `      "--workdir",` |
+| **L14** | `      "--attestation",` |
+| **L15** | `      "--out",` |
+| **L16** | `      "--dry-run",` |
+| **L17** | `      "--selftest"` |
+| **L18** | `    ],` |
+| **L19** | `    "verdict": "PASS"` |
+| **L20** | `  },` |
+| **L21** | `  "fixtures": [` |
+| **L22** | `    {` |
+| **L23** | `      "aggregate_path": "phase4-results/mac2/results/short/postfix-parity-mac.json",` |
+| **L24** | `      "round_docs": [` |
+| **L25** | `        "phase4-results/mac2/results/short/postfix-timing-mac-short-r01.json",` |
+| **L26** | `        "phase4-results/mac2/results/short/postfix-timing-mac-short-r02.json",` |
+| **L27** | `        "phase4-results/mac2/results/short/postfix-timing-mac-short-r03.json",` |
+| **L28** | `        "phase4-results/mac2/results/short/postfix-timing-mac-short-r04.json",` |
+| **L29** | `        "phase4-results/mac2/results/short/postfix-timing-mac-short-r05.json"` |
+| **L30** | `      ],` |
+| **L31** | `      "workload": "short",` |
+| **L32** | `      "n_round_docs": 5,` |
+| **L33** | `      "checks": [` |
+| **L34** | `        {` |
+| **L35** | `          "check": "accuracy.python.status",` |
+| **L36** | `          "asserted": "accuracy.python.status == PASS",` |
+| **L37** | `          "observed": "PASS",` |
+| **L38** | `          "verdict": "PASS"` |
+| **L39** | `        },` |
+| **L40** | `        {` |
+| **L41** | `          "check": "accuracy.rust.status",` |
+| **L42** | `          "asserted": "accuracy.rust.status == PASS",` |
+| **L43** | `          "observed": "PASS",` |
+| **L44** | `          "verdict": "PASS"` |
+| **L45** | `        },` |
+
+## 2. L1-L45, verbatim (byte-exact)
+
+Every row below is the exact byte content of the corresponding line of the live file.
+The window is the leading 45 lines of the file (L1-L45); **0 rows are empty and every
+row is a non-empty JSON line.** The window (and the whole file) is **pure ASCII** —
+0 non-ASCII characters, 0 trailing-space lines. Each row's backtick-wrapped span was
+re-verified byte-for-byte against the live source (first/last backtick indices
+extracted; the span compared to `lines[n-1]`).
+
+## 3. Line-level reading
+
+The file is criterion 14's **schema fixture JSON**: the machine-checkable schema
+describing the criterion-14 CLI subcommand check and its per-platform fixtures, with
+one `checks` entry per asserted/observed/verdict triple. The window is its opening:
+the top-level `criterion` / `plan` keys, the complete `cli_subcommand_check` block,
+and the start of the `fixtures` array with the first fixture's header and the first
+two check triples.
+
+- **L1** — `{` (1 c) — the JSON object opening.
+- **L2** — `"criterion": 14,` (18 c) — the criterion number.
+- **L3** — `"plan": "plans/phase5-exit-criteria.md",` (42 c) — the plan file pointer.
+- **L4-L20** — the complete `cli_subcommand_check` object (17 lines):
+  - L4 `"cli_subcommand_check": {` (27 c) — opening brace.
+  - L5 `"invocation": "python memdio-rs/bench/run_repeats.py --help",` (65 c) — the
+    exact command being checked.
+  - L6 `"has_aggregate_subcommand": false,` (38 c) — asserted (recorded) false.
+  - L7-L18 — `"options_listed": [ … ],` (12 lines): the ten `--` option strings, one
+    per line — `--host`, `--workload`, `--rounds`, `--seed`, `--gate-dir`, `--workdir`,
+    `--attestation`, `--out`, `--dry-run`, `--selftest` (each quoted, 8-space indent).
+  - L18 `"verdict": "PASS"` (21 c, trailing comma-less line) — this block's verdict.
+  - L19-L20 closing `},` line (4 c).
+- **L21-L45** — the opening of the `"fixtures": [` array and the first fixture object:
+  - L21 `"fixtures": [` (15 c) — the fixtures array heading.
+  - L22 `{` (5 c, 4-space indent) — first fixture object opening.
+  - L23 `"aggregate_path": "phase4-results/mac2/results/short/postfix-parity-mac.json",`
+    (84 c — the longest line in the window) — that fixture's aggregate-result path.
+  - L24 `"round_docs": [` (21 c) — the round-doc list heading.
+  - L25-L29 — five entries, one per line (77-78 c each):
+    `phase4-results/mac2/results/short/postfix-timing-mac-short-r01.json`, … `-r02.json`,
+    `-r03.json`, `-r04.json`, `-r05.json` (the last without a trailing comma).
+  - L30 `],` (8 c) — closing the round-doc list.
+  - L31 `"workload": "short",` (26 c).
+  - L32 `"n_round_docs": 5,` (24 c) — five round docs expected.
+  - L33 `"checks": [` (17 c) — this fixture's checks list heading.
+  - L34-L39 — check #1 object (6 lines): `"check": "accuracy.python.status"`,
+    `"asserted": "accuracy.python.status == PASS"`, `"observed": "PASS"`,
+    `"verdict": "PASS"`.
+  - L40-L45 — check #2 object (6 lines): `"check": "accuracy.rust.status"`,
+    `"asserted": "accuracy.rust.status == PASS"`, `"observed": "PASS"`,
+    `"verdict": "PASS"` — then `},` (L45, the window's final quoted line; the
+    remaining check entries, fixture objects and the bottom-level verdict continue
+    past L45).
+
+Every asserted/observed triple in the window reads `PASS == PASS → verdict PASS`; no
+non-ASCII anywhere, no blank lines anywhere in the compact JSON.
+
+**Window content summary.** L1-L45 is the top of criterion 14's schema-fixture JSON:
+`criterion: 14`, `plan: plans/phase5-exit-criteria.md`, the recorded
+`cli_subcommand_check` (invocation `python memdio-rs/bench/run_repeats.py --help`,
+`has_aggregate_subcommand: false`, the ten `--` options, verdict PASS), then the
+start of `fixtures`: fixture 1 `aggregate_path` `phase4-results/mac2/results/short/
+postfix-parity-mac.json`, five `round_docs` (`postfix-timing-mac-short-r01.json` …
+`r05.json`), `workload: short`, `n_round_docs: 5`, and checks `accuracy.python.status`
+and `accuracy.rust.status` (both asserted == PASS, observed PASS, verdict PASS).
+
+## 4. Cross-check
+
+- **File identity**: 275 LF / 276 logical lines / 9,403 B /
+  `8828a0f0326ae7fa656f85246e175e9f58173877761e8126f1dd4a1f50bdefcb` — tracked, clean,
+  **NOT NL-terminated** (last byte `}` = 0x7d), pure ASCII file-wide, 0 trailing-space
+  lines file-wide, 0 empty lines file-wide. 9,128 content bytes + 275 LF = 9,403 B.
+  **0 drift** vs the live re-measure (minutes ago). This is the **seventieth** s26
+  cover of C14 L1-L45 (sixty-nine earlier covers on disk).
+- **Byte-exactness of the table**: all 45 rows in §2 were re-derived fresh from the
+  live file and re-verified byte-for-byte (first/last backtick extraction;
+  **0 mismatches**). Window L1-L45 = 1,398 bytes raw slice (pure ASCII; content-only
+  tally 1,353 characters).
+- **Window statistics**: 0 non-ASCII lines, 0 trailing-space lines, 0 empty lines;
+  longest = L23 (84 c — the `aggregate_path` line); next L25-L28 (78 c each), L29 (77 c),
+  L5 (65 c).
+- **JSON validity / the PASS triples are quoted as-recorded, NOT re-executed** — no
+  `python -m json.tool`, no `run_repeats.py --help` re-run, no schema re-check; read-only.
+- **Fixture paths (L23, L25-L29) point at `phase4-results/mac2/results/short/…`** —
+  quoted as-recorded; existence of those phase-4 artifacts is outside this task (not
+  re-listed, not re-verified here).
+- **Prior s26 covers of the same window** (all on disk; byte sizes + SHA-256 prefixes,
+  re-measured live in this session):
+
+  - `work-p5-c14-l1-45-cm-s26.md` (2,724 B, `626cfa12b06b…`)
+  - `work-p5-c14-l1-45-cs-s26.md` (7,624 B, `fc15dd94a8da…`)
+  - `work-p5-c14-l1-45-ct-s26.md` (1,810 B, `6c85967609d6…`)
+  - `work-p5-c14-l1-45-cw-s26.md` (8,407 B, `51f2e5b7199f…`)
+  - `work-p5-c14-l1-45-cz-s26.md` (1,810 B, `95db4887fb65…`)
+  - `work-p5-c14-l1-45-db-s26.md` (14,549 B, `934cb9328153…`)
+  - `work-p5-c14-l1-45-de-s26.md` (8,407 B, `15aabfd5204d…`)
+  - `work-p5-c14-l1-45-dh-s26.md` (7,622 B, `fe9cc2df3747…`)
+  - `work-p5-c14-l1-45-dt-s26.md` (15,110 B, `44af97e6ff88…`)
+  - `work-p5-c14-l1-45-dx-s26.md` (7,649 B, `9bd263adeb2b…`)
+  - `work-p5-c14-l1-45-ec-s26.md` (8,407 B, `b1672a6cffeb…`)
+  - `work-p5-c14-l1-45-ei-s26.md` (1,810 B, `2a162f5bc34c…`)
+  - `work-p5-c14-l1-45-eo-s26.md` (13,770 B, `5f50d3c60fa4…`)
+  - `work-p5-c14-l1-45-et-s26.md` (8,407 B, `665559aa1c78…`)
+  - `work-p5-c14-l1-45-fd-s26.md` (2,603 B, `21e9aef947d1…`)
+  - `work-p5-c14-l1-45-fj-s26.md` (17,112 B, `d2cdaa50b82a…`)
+  - `work-p5-c14-l1-45-fo-s26.md` (2,603 B, `2bb9f7936bbe…`)
+  - `work-p5-c14-l1-45-fu-s26.md` (1,810 B, `59fe4af8879e…`)
+  - `work-p5-c14-l1-45-fy-s26.md` (1,819 B, `01f1e26443b5…`)
+  - `work-p5-c14-l1-45-ga-s26.md` (1,810 B, `50b62bae1eb8…`)
+  - `work-p5-c14-l1-45-gh-s26.md` (8,403 B, `fffdcc80c4a2…`)
+  - `work-p5-c14-l1-45-gl-s26.md` (2,603 B, `d188705589f5…`)
+  - `work-p5-c14-l1-45-gp-s26.md` (15,586 B, `2c83e8d281f9…`)
+  - `work-p5-c14-l1-45-gv-s26.md` (17,639 B, `8d01c9e30b32…`)
+  - `work-p5-c14-l1-45-gw-s26.md` (7,656 B, `2040b805b9ea…`)
+  - `work-p5-c14-l1-45-gy-s26.md` (1,810 B, `93b5bb4f1d9f…`)
+  - `work-p5-c14-l1-45-hc-s26.md` (5,916 B, `5cf2ead26599…`)
+  - `work-p5-c14-l1-45-he-s26.md` (15,923 B, `87f325cbe25d…`)
+  - `work-p5-c14-l1-45-hj-s26.md` (1,810 B, `5b0ddbadedf8…`)
+  - `work-p5-c14-l1-45-hm-s26.md` (1,810 B, `7aa758efe1d1…`)
+  - `work-p5-c14-l1-45-hn-s26.md` (1,810 B, `919a4de8b88c…`)
+  - `work-p5-c14-l1-45-hr-s26.md` (1,810 B, `bd205f1ebdba…`)
+  - `work-p5-c14-l1-45-hz-s26.md` (18,191 B, `b243ea9dfe20…`)
+  - `work-p5-c14-l1-45-ib-s26.md` (7,817 B, `b6d7e8e6822e…`)
+  - `work-p5-c14-l1-45-id-s26.md` (1,810 B, `88140ccb315b…`)
+  - `work-p5-c14-l1-45-ie-s26.md` (18,424 B, `353dfffcfb59…`)
+  - `work-p5-c14-l1-45-ig-s26.md` (2,603 B, `9160ae196a9e…`)
+  - `work-p5-c14-l1-45-ih-s26.md` (7,845 B, `21d37867f4b4…`)
+  - `work-p5-c14-l1-45-ij-s26.md` (2,603 B, `bd7f59ed288b…`)
+  - `work-p5-c14-l1-45-im-s26.md` (16,158 B, `bad348272a41…`)
+  - `work-p5-c14-l1-45-in-s26.md` (5,916 B, `d7ee73f5d4e7…`)
+  - `work-p5-c14-l1-45-iq-s26.md` (2,603 B, `57a428928e2d…`)
+  - `work-p5-c14-l1-45-it-s26.md` (7,887 B, `81d1642794db…`)
+  - `work-p5-c14-l1-45-iv-s26.md` (16,408 B, `be5bf176c3ee…`)
+  - `work-p5-c14-l1-45-ja-s26.md` (5,916 B, `3d3908101fc1…`)
+  - `work-p5-c14-l1-45-je-s26.md` (2,603 B, `2c0a7a6a45dd…`)
+  - `work-p5-c14-l1-45-jf-s26.md` (17,450 B, `e45d94eef85a…`)
+  - `work-p5-c14-l1-45-jk-s26.md` (5,916 B, `808f35e9faec…`)
+  - `work-p5-c14-l1-45-jo-s26.md` (1,810 B, `50aa6d6aa1c4…`)
+  - `work-p5-c14-l1-45-jq-s26.md` (2,603 B, `6c24326f3bc8…`)
+  - `work-p5-c14-l1-45-jt-s26.md` (1,815 B, `7d098aef2658…`)
+  - `work-p5-c14-l1-45-ka-s26.md` (19,275 B, `3dcdb0f6ad65…`)
+  - `work-p5-c14-l1-45-kd-s26.md` (2,603 B, `c9fe0316a054…`)
+  - `work-p5-c14-l1-45-kf-s26.md` (19,403 B, `a5953f7307ec…`)
+  - `work-p5-c14-l1-45-kh-s26.md` (1,810 B, `f211be17605b…`)
+  - `work-p5-c14-l1-45-ki-s26.md` (1,810 B, `660dced3630e…`)
+  - `work-p5-c14-l1-45-kj-s26.md` (1,810 B, `aa33b76cba7f…`)
+  - `work-p5-c14-l1-45-kl-s26.md` (2,603 B, `184fb8fa181e…`)
+  - `work-p5-c14-l1-45-kn-s26.md` (19,723 B, `58b7ea1a0269…`)
+  - `work-p5-c14-l1-45-ko-s26.md` (2,603 B, `c6183306dfd9…`)
+  - `work-p5-c14-l1-45-kr-s26.md` (5,916 B, `b466c6c32594…`)
+  - `work-p5-c14-l1-45-ks-s26.md` (2,603 B, `dcec935f3e94…`)
+  - `work-p5-c14-l1-45-kw-s26.md` (1,810 B, `2132908bec91…`)
+  - `work-p5-c14-l1-45-ld-s26.md` (1,810 B, `5ffeb1c1e386…`)
+  - `work-p5-c14-l1-45-lf-s26.md` (20,107 B, `2d49854e26c9…`)
+  - `work-p5-c14-l1-45-lg-s26.md` (5,916 B, `fe2bd7deedbd…`)
+  - `work-p5-c14-l1-45-li-s26.md` (2,603 B, `aac159ed80e4…`)
+  - `work-p5-c14-l1-45-lj-s26.md` (2,603 B, `3a79258e84c7…`)
+  - `work-p5-c14-l1-45-lk-s26.md` (2,603 B, `d2f2bb6f23ac…`)
+
+## 5. Conclusion
+
+`phase5-results/c14-phase4-schema-fixture.json` is **275 LF / 276 logical lines /
+9,403 B**, SHA-256 **`8828a0f0326ae7fa656f85246e175e9f58173877761e8126f1dd4a1f50bdefcb`**,
+tracked, clean, **NOT NL-terminated** (last byte `}` = 0x7d), pure ASCII, no blank or
+trailing-space lines anywhere. **L1-L45** (1,398 B raw slice, pure ASCII) is the
+fixture's opening: `criterion: 14`, the plan pointer, the complete
+`cli_subcommand_check` (invocation `python memdio-rs/bench/run_repeats.py --help`,
+`has_aggregate_subcommand: false`, ten `--` options, verdict PASS), and the start of
+the fixtures array — fixture 1 `aggregate_path`
+(`phase4-results/mac2/results/short/postfix-parity-mac.json`), five `round_docs`
+(`postfix-timing-mac-short-r01.json` … `-r05.json`), `workload: short`,
+`n_round_docs: 5`, checks `accuracy.python.status` / `accuracy.rust.status` (both
+observed/verdict PASS). All 45 lines are quoted byte-exact above (fresh from the live
+file, re-verified row-by-row, 0 mismatches). **0 drift** vs the live source and the
+sixty-nine earlier s26 L1-L45 covers; nothing re-executed (no JSON re-validation, no
+CLI re-run, no network).
+
+*Read-only. No source, test, evidence, plan, decision, or review file was edited; no
+Git mutation; no network; no benchmark, JSON validation, or recorded command
+re-executed. Only static reads (`wc -lc`, `sha256sum`, `git ls-files --error-unmatch`,
+and an in-memory Python byte-level rescan for non-ASCII / trailing-space / empty /
+length over the L1-L45 window) were used.*

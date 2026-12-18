@@ -9,13 +9,21 @@ with a safe pure-Python fallback.
 
 - `memdio-rs/src/lib.rs` — Rust crate source. Pure Rust reimplementation of the
   memdio codecs (no external audio stack; uses `flate2` for zlib and
-  `reed-solomon-erasure` for RS(255, 223) ECC). Exposes a PyO3 module
-  `memdio_rs` with the same function names as the pure-Python fallback.
+  `reed-solomon-erasure` for RS(255, 223) ECC). Exposes a PyO3 module named
+  `memdio_rs_native` (the `[lib] name` in `memdio-rs/Cargo.toml`; renamed from
+  `memdio_rs` so the extension can never shadow the Python package below).
 - `memdio-rs/bench/benchmark.rs` — Criterion benchmarks (encode/decode/roundtrip
   latency, throughput, zlib/ECC/crc32 microbenchmarks).
 - `memdio_rs/` (Python package, at repo root) — dependency-light pure-Python
   reference implementation used when the compiled extension is unavailable or
-  `MEMDIO_USE_RUST` is unset. Same public API as the Rust extension.
+  `MEMDIO_USE_RUST` is unset. Not the same public API: the native module is a
+  strict superset (adds `mc3m_*`, `dsp_*`, `encode_to_signal_py` /
+  `decode_from_signal_py`, `MultiChannelEncoder`, `MC3M_*` / `DSP_*` constants
+  and `*_py` aliases — see the `#[pymodule]` body in `memdio-rs/src/lib.rs`),
+  while this fallback mirrors only the codec subset that `memdio_rs/_loader.py`
+  binds (`zlib_compress`/`zlib_decompress`, `ecc_encode`/`ecc_decode`, `crc32`,
+  `encode`/`decode`, `extension_version`, `header_magic`, `HEADER_MAGIC`,
+  `HEADER_SIZE`, `SAMPLE_RATE`, `SEGMENT_LENGTH`).
 - `memdio_rs/_loader.py` — single import point: picks the compiled extension
   under the `MEMDIO_USE_RUST=1` opt-in, otherwise the pure-Python fallback.
 - `memdio_rs/benchmark.py` — codec round-trip benchmark (latency/throughput/peak
@@ -31,6 +39,8 @@ Requires Rust (rustc/cargo) and maturin.
 ```bash
 cd memdio-rs
 maturin build --release        # produces target/wheels/memdio_rs-*.whl
+                               # (wheel name derives from [package] name = "memdio-rs";
+                               # the import module is memdio_rs_native via [lib] name)
 maturin develop --release      # install into the active venv (editable)
 ```
 
