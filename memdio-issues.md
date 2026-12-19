@@ -6,3 +6,5 @@
 - Multiple workers reported `memdio decode` failing with CRC errors on stored records during task handoff (e.g., `e11d383d`, `5b7b0b83` notes: "Memo decode CRC-failed (not used)"). Reports continued; not a blocker for verification tasks. Flagged for store-integrity follow-up.
 ## 2026-12-18 (session 30)
 - Many workers reported memdio encode failing/timeout with SQLite "database is locked" (da3db066, 2217a608, c7bea748, 9ed88568). No data loss: findings are in files and status.md; encode notes may be missing.
+## 2026-12-18 (session 31)
+- Supervisor `memdio encode` timed out (exit 124 after 25s) on the session-31 summary; no error text returned. Findings remain in status.md and files.

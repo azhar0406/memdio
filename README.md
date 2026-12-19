@@ -17,6 +17,8 @@ Everything lives in one SQLite database per user. No external services, no separ
 
 ## Performance
 
+> **UNVERIFIED — needs Phase 4 benchmark data confirmed.**
+
 | Operation | Time |
 |-----------|------|
 | Store memory | 67ms¹ |

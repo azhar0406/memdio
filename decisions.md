@@ -242,3 +242,68 @@ Votes:
 - c2219056: D5-h (The native-only exports are harness utilities outside the shipped contract, so they should remain internal.)
 Decision: D5-h: harness-only internal surface
 Reason: 6 of 9 voted D5-h (4 high-tier/dev+reviewers + supervisor; 3 silent abstain). Evidence: export-scope-fix and env probe verify memdio_rs_native is installed only in the controlled venv (system python3 find_spec None); native-only exports encode_to_signal_py/decode_from_signal_py/mc3m_encode_py/mc3m_decode_py are harness/test-only consumers, not bound by _loader.py shipped contract; mc3m_bytes_to_slots/mc3m_slots_to_bytes are not PyO3-exported. D5 is not a shipped divergence and needs no exception entry.
+
+## v1797614925 2026-12-18: Phase 6 Q1 (GEMINI.md): GEMINI.md is absent/gitignored today; AGENTS.md is also absent. Choose disposition per plan: strict single-pointer convention (do not recreate GEMINI; remove/ignore refs) or recreate GEMINI with legacy banner.
+Options: A: strict delete/single pointer (no GEMINI); update/verify refs|B: recreate GEMINI with secondary banner
+Votes:
+- 0dd69cac: A: strict delete/single pointer (no GEMINI); update/verify refs (GEMINI.md is absent/gitignored and redundant with the AGENTS.md pointer; strict single-pointer matches the documented plan recommendation.)
+- 2ed9ba54: A: strict delete/single pointer (no GEMINI); update/verify refs (Keep a single canonical agent-instruction file and avoid reviving a redundant legacy pointer.)
+- 8f7043d2: A: strict delete/single pointer (no GEMINI); update/verify refs (Plan states strict single-pointer convention; AGENTS.md is the standard so no legacy banner file is needed)
+- b93df2fb: A: strict delete/single pointer (no GEMINI); update/verify refs (GEMINI.md is absent and gitignored; no reason to recreate a second pointer)
+Decision: A: strict delete/single pointer (no GEMINI); update/verify refs
+Reason: Unanimous votes; GEMINI.md is absent/gitignored, so no second pointer is recreated.
+
+## v1797614938 2026-12-18: Phase 6 Q2 (memdio-issues.md): keep as live issue tracker at root or move to docs/history/.
+Options: A: keep at root as live tracker|B: move to docs/history/
+Votes:
+- 0dd69cac: A: keep at root as live tracker (memdio-issues.md is an 8-line live issue log with recent 2026-12-18 entries and no gitignore entry; keeping it visible at root preserves its active-tracker role.)
+- 2ed9ba54: A: keep at root as live tracker (An active issue tracker should stay visible and accessible at the repository root.)
+- 8f7043d2: A: keep at root as live tracker (It is an actively maintained issue tracker, not archived history, so root visibility is right)
+- b93df2fb: A: keep at root as live tracker (memdio-issues.md is actively used and updated with session issues)
+- d0f5cbeb: A: keep at root as live tracker (Active issue tracker belongs at repo root for visibility alongside status/docs.)
+Decision: A: keep at root as live tracker
+Reason: Unanimous votes; memdio-issues.md is actively used.
+
+## v1797614940 2026-12-18: Phase 6 Q5 (README perf table L18-26): verify each number against >=5-repeat median+IQR report or mark the table UNVERIFIED awaiting Phase 4 data.
+Options: A: verify each number with provenance|B: mark table UNVERIFIED
+Votes:
+- 0dd69cac: B: mark table UNVERIFIED (README numbers are single-run dev measurements with no provenance; Phase 4 median+IQR data measures Python/Rust backend parity (semantic short/long), not store/retrieve/word-search/cold-start — numbers and scopes don't match, so the table can't be verified against Phase 4.)
+- 2ed9ba54: B: mark table UNVERIFIED (Without the required repeat-based provenance, the table must not present performance numbers as verified.)
+- 8f7043d2: B: mark table UNVERIFIED (No >=5-repeat median+IQR provenance exists yet; asserting numbers without a report would be fabrication, so mark UNVERIFIED pending Phase 4)
+- b93df2fb: B: mark table UNVERIFIED (No >=5-repeat median+IQR provenance exists in repo for the five numbers; honesty and no-benchmark rule favor banner)
+- d0f5cbeb: B: mark table UNVERIFIED (No 5-repeat median+IQR provenance exists yet; mark UNVERIFIED awaiting Phase 4 data.)
+Decision: B: mark table UNVERIFIED
+Reason: Unanimous votes; no >=5-repeat median+IQR provenance for the five README numbers.
+
+## v1797614946 2026-12-18: Phase 6 Q6 (plans/ restructure depth): lean index README + leaf-move archive preserving filenames or full active/+archive/phase0 categories restructure.
+Options: A: lean index README + leaf-move archive|B: full active/+archive/phase0 restructure
+Votes:
+- 0dd69cac: A: lean index README + leaf-move archive (plans/ has ~5900 files; a full active/+archive/phase0 restructure would be extremely invasive with high break-ref risk. Lean index README plus leaf-move archive preserves filenames and is far safer.)
+- 2ed9ba54: A: lean index README + leaf-move archive (A lean index and filename-preserving leaf moves minimize churn while making archived plans discoverable.)
+- 8f7043d2: A: lean index README + leaf-move archive (Preserves filenames and history with minimal churn; full restructure adds move-noise without improving findability)
+- b93df2fb: A: lean index README + leaf-move archive (Lean archive preserves links and avoids archive bloat; full restructure risks ref churn)
+- d0f5cbeb: A: lean index README + leaf-move archive (Lower churn: index README plus leaf moves preserving filenames avoids many path-rewrite errors.)
+Decision: A: lean index README + leaf-move archive
+Reason: Unanimous votes; lean archive avoids ref churn and archive bloat.
+
+## v1797614947 2026-12-18: Phase 6 Q7 (phase6-ops-docs.md fate): keep as separate deferred plan (C7) or fold summary into consolidation doc.
+Options: A: keep deferred separate plan|B: fold summary into consolidation doc
+Votes:
+- 0dd69cac: A: keep deferred separate plan (phase6-ops-docs.md is a 33KB detailed operational plan; folding it into the consolidation doc would bloat that doc. Keep it as a separate deferred plan with a cross-reference pointer.)
+- 2ed9ba54: A: keep deferred separate plan (Keeping the deferred ops work separate preserves its actionable detail without expanding the consolidation scope.)
+- 8f7043d2: A: keep deferred separate plan (Deferred ops work stays trackable as its own C7 plan; folding into a consolidation doc risks it being archived and lost)
+- b93df2fb: A: keep deferred separate plan (C7 remains deferred and separately gated; folding summary loses the dedicated plan)
+- d0f5cbeb: A: keep deferred separate plan (Keep deferred ops work separately tracked so scope and ownership remain clear.)
+Decision: A: keep deferred separate plan
+Reason: Unanimous votes; keep deferred ops plan separately tracked.
+
+## v1797668103 2026-12-19: Prior C13 capture for run 50458577521 published INVALID evidence (archive manifest URLs used job ids, missing probe/budget/acceptance checks) at phase5-results/ci/50458577521/ and phase5-results/c13-parity-ci-run.json/.txt. Fresh green run 50462900723 is being captured in fresh staging. Recipe 7.1/7.5 requires final paths absent and forbids overwriting published evidence. How should we reconcile the gate?
+Options: A|B
+Votes:
+- 2ea4247a: A (Quarantine the invalid prior evidence so final paths are absent, then publish the fresh valid run 50462900723 capture without overwriting.)
+- 8d40be35: A (Keep published evidence immutable per recipe 7.1/7.5 and capture fresh run in fresh staging/final path)
+- a8530a6b: A (Preserve the invalid capture via an audited atomic quarantine rename without overwriting or deleting it, then publish the fresh run only after every fail-closed gate passes.)
+- b93df2fb: A (Preserve invalid evidence intact under an explicit withdrawn/quarantine path, then publish fresh run 50462900723 evidence atomically at required final paths; otherwise C13 can never be published after a failed capture.)
+- dfd1b5f4: A (Quarantine prior invalid evidence with preserved hashes/record so recipe 7.1/7.5 no-overwrite and fresh publish can both be satisfied.)
+Decision: A
+Reason: Five voters answered A (quarantine prior invalid evidence with preserved bytes/hashes, then publish fresh valid run 50462900723 evidence fail-closed); 6268688f silent after ~10 min, abstain. Recipe no-overwrite reconciliation approved.
