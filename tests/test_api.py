@@ -128,3 +128,29 @@ def test_user_id_comes_from_key_not_request(api):
     )
     # user_id in the body is ignored (not part of StoreRequest); request still succeeds as alice.
     assert resp.status_code == 200
+
+
+def test_concurrent_first_requests_share_user_storage_safely(api):
+    """Concurrent cache misses must not initialize one user's schema twice."""
+    import concurrent.futures
+
+    client, keys = api
+
+    def store(i):
+        return client.post(
+            "/memories",
+            json={"content": f"concurrent first-use memory {i}"},
+            headers=_auth(keys["alice"]),
+        )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        responses = list(pool.map(store, range(24)))
+
+    assert [r.status_code for r in responses] == [200] * 24
+    assert len({r.json()["id"] for r in responses}) == 24
+    listed = client.get("/memories", headers=_auth(keys["alice"]))
+    assert listed.status_code == 200
+    assert len(listed.json()["results"]) == 24
+    stats = client.get("/stats", headers=_auth(keys["alice"]))
+    assert stats.status_code == 200
+    assert stats.json()["total_memories"] == 24

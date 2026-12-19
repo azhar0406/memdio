@@ -13,11 +13,13 @@ No FAISS. No separate index files. One .db file per user.
 """
 
 import io
+import functools
 import json
 import logging
 import os
 import re
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timedelta
 
@@ -44,6 +46,49 @@ MODEL_DIMS = {
 SIMILARITY_THRESHOLD_CONTRADICTION = 0.85
 # Relation detection — similarity in this range = extends
 SIMILARITY_THRESHOLD_EXTENDS = 0.50
+
+# Serializes schema initialization across StorageManager instances *within this
+# process*. _init_db() runs on every __init__ and, when several instances are
+# created concurrently on the same database (e.g. many API worker threads, or
+# repeated first-use), independent connections race to switch to WAL and create
+# tables. Without serialization SQLite raises "database is locked". This is
+# process-local; cross-process init for the API server is already excluded by
+# the single-instance guard, and busy_timeout covers the CLI's best effort.
+_INIT_LOCK = threading.Lock()
+
+
+def _locked(method):
+    """Serialize a StorageManager method on a per-instance RLock.
+
+    The API server caches one StorageManager (and therefore one SQLite
+    connection) per user and serves many concurrent requests against it.
+    This guarantees the shared connection is never used by two threads at
+    once, which would otherwise surface as "database is locked". The lock is
+    re-entrant so methods that call other public methods (e.g. remember ->
+    store) do not deadlock.
+    """
+
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        lock = getattr(self, "_lock", None)
+        if lock is None:
+            # Preserve support for StorageManager-like test doubles used with
+            # unbound methods; real instances always initialize the RLock.
+            return method(self, *args, **kwargs)
+        with lock:
+            try:
+                return method(self, *args, **kwargs)
+            except BaseException:
+                # Never leave a failed write transaction holding SQLite locks.
+                conn = self._conn
+                if conn is not None and conn.in_transaction:
+                    try:
+                        conn.rollback()
+                    except sqlite3.Error:
+                        logger.exception("SQLite rollback failed")
+                raise
+
+    return wrapper
 
 
 def _signal_to_flac_blob(signal: np.ndarray, sample_rate: int) -> bytes:
@@ -196,6 +241,10 @@ class StorageManager:
     """SQLite + FLAC + FTS5 + sqlite-vector — one DB, zero external files."""
 
     def __init__(self, base_path=None):
+        # Serialize all access to the single shared connection so concurrent
+        # API requests against one user's SQLite file never raise
+        # "database is locked". Re-entrant (RLock) for chained method calls.
+        self._lock = threading.RLock()
         global VECTOR_DIM
         if base_path is None:
             base_path = os.path.expanduser("~/memdio")
@@ -207,16 +256,35 @@ class StorageManager:
 
         os.makedirs(base_path, exist_ok=True)
 
-        self._conn = sqlite3.connect(self.db_path, timeout=10)
-        self._conn.execute("PRAGMA journal_mode=WAL")
-        self._conn.execute("PRAGMA synchronous=NORMAL")
-        self._conn.execute("PRAGMA cache_size=-8000")
-        self._conn.execute("PRAGMA mmap_size=67108864")
-        self._conn.execute("PRAGMA foreign_keys=ON")
+        # Hold the process-wide init lock across connection creation, the
+        # busy_timeout/WAL setup and schema creation. Concurrent StorageManager
+        # instances on the same database (many API worker threads, or repeated
+        # first-use) otherwise race to open the file and switch to WAL, and the
+        # WAL-mode switch raises "database is locked". Once the first instance
+        # switches the file to WAL and it persists, later instances opening the
+        # same file inherit WAL without contention.
+        with _INIT_LOCK:
+            # check_same_thread=False lets uvicorn worker threads reuse this
+            # shared connection; the per-instance RLock in _locked serializes its
+            # actual use during request handling.
+            self._conn = sqlite3.connect(self.db_path, timeout=30, check_same_thread=False)
+            # Wait for a competing writer (up to 30s) instead of failing with
+            # "database is locked". Set this before WAL initialization.
+            self._conn.execute("PRAGMA busy_timeout=30000")
+            self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.execute("PRAGMA synchronous=NORMAL")
+            self._conn.execute("PRAGMA cache_size=-8000")
+            self._conn.execute("PRAGMA mmap_size=67108864")
+            self._conn.execute("PRAGMA foreign_keys=ON")
 
-        self._has_vector = _load_vector_extension(self._conn)
-        self._embedder = None
-        self._init_db()
+            self._embedder = None
+            self._has_vector = _load_vector_extension(self._conn)
+            try:
+                self._init_db()
+            except BaseException:
+                self._conn.close()
+                self._conn = None
+                raise
 
     def _init_db(self):
         c = self._conn.cursor()
@@ -273,8 +341,15 @@ class StorageManager:
                 c.execute("ALTER TABLE memories_new RENAME TO memories")
                 logger.info("Migrated: rebuilt table, dropped filename column")
         else:
+            # IF NOT EXISTS: a fresh database can be initialized by several
+            # StorageManager instances at once. Within one process this is
+            # now serialized by the module-level _INIT_LOCK held across the
+            # whole __init__, but cross-process init on a fresh DB is still
+            # possible; a bare CREATE here would raise "table memories already
+            # exists". Every other table/index below already uses IF NOT EXISTS,
+            # so this one must too.
             c.execute(f"""
-                CREATE TABLE memories (
+                CREATE TABLE IF NOT EXISTS memories (
                     id TEXT PRIMARY KEY,
                     content TEXT NOT NULL,
                     tags TEXT,
@@ -415,11 +490,13 @@ class StorageManager:
                     (new_id, mem["id"]),
                 )
 
+    @_locked
     def close(self):
         if self._conn:
             self._conn.close()
             self._conn = None
 
+    @_locked
     def store(self, content, tags=None, encoder_version=3, document_date=None, event_date=None, detect=True):
         """Store content as FLAC audio blob + embedding + relations.
 
@@ -488,6 +565,7 @@ class StorageManager:
         logger.info("Stored memory %s (%d bytes text, %d bytes FLAC)", mem_id, len(content), len(flac_blob))
         return mem_id
 
+    @_locked
     def retrieve(self, mem_id):
         """Retrieve and decode by PRIMARY KEY — O(1)."""
         mem_id = validate_memory_id(mem_id)
@@ -518,6 +596,7 @@ class StorageManager:
 
         return encoder.decode(signal)
 
+    @_locked
     def search(self, query, include_superseded=False):
         """FTS5 word search — matches any word from the query in content AND tags."""
         query = validate_query(query)
@@ -536,6 +615,7 @@ class StorageManager:
         return [{"id": r[0], "content": r[1], "created_at": r[2], "tags": r[3],
                  "event_date": r[4], "document_date": r[5]} for r in rows]
 
+    @_locked
     def search_by_tag(self, tag):
         """Search memories by exact tag match. Uses idx_memories_tags index."""
         tag = validate_query(tag).strip().lower()
@@ -545,6 +625,7 @@ class StorageManager:
         ).fetchall()
         return [{"id": r[0], "content": r[1], "created_at": r[2], "tags": r[3]} for r in rows]
 
+    @_locked
     def temporal_search(self, start_date: str, end_date: str, top_k: int = 10) -> list[dict]:
         """Search memories by event_date range (YYYY-MM-DD)."""
         rows = self._conn.execute(
@@ -559,6 +640,7 @@ class StorageManager:
             for r in rows
         ]
 
+    @_locked
     def get_related_memories(self, memory_ids: list[str], max_depth: int = 1) -> list[dict]:
         """Get memories related to the given IDs (one-hop graph expansion)."""
         if not memory_ids:
@@ -583,6 +665,7 @@ class StorageManager:
             for r in rows
         ]
 
+    @_locked
     def list_all(self, limit=100, offset=0):
         """List with pagination — uses idx_memories_created."""
         rows = self._conn.execute(
@@ -591,6 +674,7 @@ class StorageManager:
         ).fetchall()
         return [{"id": r[0], "content": r[1], "created_at": r[2]} for r in rows]
 
+    @_locked
     def delete(self, mem_id):
         """Delete by PRIMARY KEY — O(1)."""
         mem_id = validate_memory_id(mem_id)
@@ -609,6 +693,7 @@ class StorageManager:
         logger.info("Deleted memory %s", mem_id)
         return True
 
+    @_locked
     def get_info(self, mem_id):
         """Get metadata by PRIMARY KEY — O(1)."""
         mem_id = validate_memory_id(mem_id)
@@ -634,6 +719,7 @@ class StorageManager:
             "event_date": row[9],
         }
 
+    @_locked
     def export_flac(self, mem_id, output_path=None):
         """Export a memory as a FLAC file."""
         mem_id = validate_memory_id(mem_id)
@@ -649,6 +735,7 @@ class StorageManager:
             f.write(row[0])
         return output_path
 
+    @_locked
     def export_wav(self, mem_id, output_path=None):
         """Export a memory as a WAV file."""
         import soundfile as sf
@@ -667,6 +754,7 @@ class StorageManager:
         sf.write(output_path, signal, sample_rate, format="WAV", subtype="FLOAT")
         return output_path
 
+    @_locked
     def semantic_search(self, query: str, top_k: int = 5, include_superseded: bool = False) -> list[dict]:
         """Semantic search using sqlite-vector (no FAISS, no sync bugs)."""
         query = validate_query(query)
@@ -688,7 +776,7 @@ class StorageManager:
         needs_reembed = False
 
         if not meta_table:
-            self._conn.execute("CREATE TABLE memdio_meta (key TEXT PRIMARY KEY, value TEXT)")
+            self._conn.execute("CREATE TABLE IF NOT EXISTS memdio_meta (key TEXT PRIMARY KEY, value TEXT)")
             self._conn.execute("INSERT INTO memdio_meta VALUES ('embed_model', ?)", (current_model,))
             self._conn.commit()
             needs_reembed = True
@@ -734,6 +822,7 @@ class StorageManager:
 
         return results
 
+    @_locked
     def remember(self, content, llm=None, tags=None, document_date=None):
         """Store a memory, plus its extracted atomic facts when an LLM is provided.
 
@@ -751,6 +840,7 @@ class StorageManager:
                 self.store(fact, tags="fact", document_date=document_date, detect=False)
         return mem_id
 
+    @_locked
     def recall(self, query, top_k=10, route=True):
         """Query-routed hybrid retrieval (the 72.9%-on-LongMemEval strategy).
 
@@ -840,6 +930,7 @@ class StorageManager:
         final_k = 30 if fact_only else top_k
         return [results[d] for d in fused if d in results][:final_k]
 
+    @_locked
     def stats(self):
         """Aggregate stats — single query."""
         row = self._conn.execute(

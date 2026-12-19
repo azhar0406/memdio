@@ -1,3 +1,4 @@
+import os
 import typer
 from typing import Optional
 
@@ -255,11 +256,35 @@ def serve(
     host: str = typer.Option("0.0.0.0", help="Host to bind"),
     port: int = typer.Option(8000, help="Port to bind"),
 ):
-    """Start REST API server"""
+    """Start REST API server (single-instance protected)
+
+    Only one memdio API server may run at a time. If another instance already
+    holds the single-instance lock this command prints a clear message and
+    exits cleanly instead of opening the database a second time (the direct
+    cause of the "database is locked" failures).
+    """
     import uvicorn
+    from memdio.api.lock import SingleInstance, SingleInstanceError
     from memdio.api.server import app as api_app
-    typer.echo(f"Starting memdio API on {host}:{port}")
-    uvicorn.run(api_app, host=host, port=port, log_level="info")
+
+    try:
+        si = SingleInstance()
+        si.acquire()
+    except SingleInstanceError as e:
+        typer.echo(f"ERROR: {e}", err=True)
+        typer.echo(
+            "Only one memdio API server instance may run at a time. Stop the "
+            "existing process (e.g. `ps aux | grep uvicorn`) or set MEMDIO_SERVE_LOCK "
+            "to a different lockfile, then retry.",
+            err=True,
+        )
+        raise typer.Exit(code=3)
+
+    try:
+        typer.echo(f"Starting memdio API on {host}:{port} (single instance, pid {os.getpid()})")
+        uvicorn.run(api_app, host=host, port=port, log_level="info")
+    finally:
+        si.release()
 
 
 @app.command(name="create-key")
