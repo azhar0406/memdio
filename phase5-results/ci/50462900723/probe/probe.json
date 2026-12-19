@@ -1,0 +1,16 @@
+{
+ "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17299109229/zip",
+ "artifact_id": 17299109229,
+ "artifact_name": "junit-macos-latest-py3.11-rust0",
+ "timestamp_utc": "2026-12-19T08:19:42Z",
+ "http_status": 200,
+ "hops": [
+  302,
+  200
+ ],
+ "body_bytes": 3560,
+ "body_sha256": "bd3ae07953ac4d0b4234ddd77f6b1dc39181e51f43ca3d2cbcfdf62b98a85e15",
+ "content_type": "application/zip",
+ "zip_valid": true,
+ "headers_file": "headers/probe.headers"
+}

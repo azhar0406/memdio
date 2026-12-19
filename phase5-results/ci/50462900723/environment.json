@@ -1,0 +1,19 @@
+{
+  "captured_start_utc": "2026-12-19T08:17:34Z",
+  "repository": "azhar0406/memdio",
+  "branch": "phase5-parity",
+  "expected_head_sha": "161747cc944f5c0fe5433ec53ba77c6623f98fac",
+  "approved_sha_record": "plans/work-p5-c13-expected-sha-50462900723-s33.md",
+  "approved_sha_record_sha256": "e896a54e2ab817c831341d8f3192b2342b2cb669bbacf7dddd138cc29df3b7b8",
+  "host_platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.36",
+  "host_kernel": "7.0.0-38-generic",
+  "python_version": "3.11.2",
+  "curl_version": "curl 7.88.1 (x86_64-pc-linux-gnu) libcurl/7.88.1 OpenSSL/3.0.22 zlib/1.2.13 brotli/1.0.9 zstd/1.5.4 libidn2/2.3.3 libpsl/0.21.2 (+libidn2/2.3.3) libssh2/1.10.0 nghttp2/1.52.0 librtmp/2.3 OpenLDAP/2.5.13",
+  "gh_version": "absent:Command 'gh --version' returned non-zero exit status 127.",
+  "stage": "phase5-results/ci/.staging-50462900723",
+  "credential_handling": "read-only token loaded in memory from /home/node/tmp/opencode/.gh_token_memdio via GH_TOKEN env; Authorization only on original api.github.com request, stripped on redirects; never saved",
+  "stage_a_requests": "unauthenticated public GitHub API (rate_limit, runs, workflow, jobs, artifacts)",
+  "stage_b_requests": "authenticated GET archive_download_url + raw job log endpoints; auth-free headers saved",
+  "artifact_retention_days": 7,
+  "ninety_day_gap": "open; not resolved by capture"
+}

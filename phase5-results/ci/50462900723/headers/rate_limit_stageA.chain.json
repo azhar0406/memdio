@@ -1,0 +1,14 @@
+{
+  "key": "rate_limit_stageA",
+  "hops": [
+    {
+      "hop": 0,
+      "request_url_redacted": "https://api.github.com/rate_limit",
+      "status": 200,
+      "timestamp_utc": "2026-12-19T08:17:34Z",
+      "headers": "HTTP 200 OK\nServer: fasthttp\nDate: Sat, 19 Dec 2026 08:17:36 GMT\nContent-Type: application/json; charset=utf-8\nContent-Length: 424\nX-RateLimit-Limit: 60\nX-RateLimit-Remaining: 60\nX-RateLimit-Used: 0\nX-RateLimit-Resource: core\nX-RateLimit-Reset: 1797671857\nAccess-Control-Allow-Origin: *\nAccess-Control-Expose-Headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, Deprecation, Sunset\nCache-Control: no-cache\nContent-Security-Policy: default-src 'none'\nReferrer-Policy: origin-when-cross-origin, strict-origin-when-cross-origin\nX-Content-Type-Options: nosniff\nX-Frame-Options: deny\nX-GitHub-Media-Type: github.v3; format=json\nX-XSS-Protection: 1; mode=block\nX-GitHub-Request-Id: CA14:BFF51:E470FB:1766ADE:6B263DA0\nx-github-edge-region: centralindia\n"
+    }
+  ],
+  "final_status": 200,
+  "final_url_redacted": "https://api.github.com/rate_limit"
+}

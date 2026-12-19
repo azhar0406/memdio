@@ -1,0 +1,1234 @@
+{
+  "archives": [
+    {
+      "name": "junit-macos-latest-py3.11-rust0",
+      "job_id": 17297523402,
+      "archive_file": "_archives/junit-macos-latest-py3.11-rust0.zip",
+      "archive_sha256": "f41a89dde65a107f522fa50a272dc008c410f296723adec8a54843886b213fd2",
+      "archive_bytes": 3551,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.11-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust0/junit.xml",
+          "size": 4667,
+          "sha256": "c0b6af90ab1c0bc7faae65cf61d735cf07c95c1a81484f1518e7c928c33eda1d"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust0/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "c712761e0ed2d49af0dc2e80dda52c821b8861e23927fb2e8bdb9656097ac720"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "47a40d96558ba9c2038c671b55bddc52e249c64f2938315e9183d1297c23012c"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.11-rust1",
+      "job_id": 17297787223,
+      "archive_file": "_archives/junit-macos-latest-py3.11-rust1.zip",
+      "archive_sha256": "803c7003a8c26b53b2b743e81a2194a6842bcc5f5acb48f46f31d65c65bfd80d",
+      "archive_bytes": 3549,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.11-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust1/junit.xml",
+          "size": 4666,
+          "sha256": "c7fe757f1ebde6129fd85fdda9a1ef0ea87e08c4cf624ab5c247e284c81710f1"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust1/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "22dd9078040dc4d86b839a75c6e353e43449c660ad0389a23afe6fb314df717d"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.11-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "8ff0730ba3d03418beef42678435367b47db72a303c8760bf6088e700289c478"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.12-rust0",
+      "job_id": 17297721744,
+      "archive_file": "_archives/junit-macos-latest-py3.12-rust0.zip",
+      "archive_sha256": "7eed2acd630ad8d4f22ca56b14dc0538d06ca424aff37686e457b3d1d52cfd63",
+      "archive_bytes": 3566,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.12-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust0/junit.xml",
+          "size": 4667,
+          "sha256": "34e0a27eeeb4778a5e64bb3cae08232a542a143f2cddd5cf8e74e589957e2bcb"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust0/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "76340d208c805ae465f9a13e6035155193b614940e4dbd0f696322d2f0110f6e"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "12a2bb8db2a809eb7d1a3d9e461e64efd374c95eb888516d698ff9de16790d9a"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.12-rust1",
+      "job_id": 17298515567,
+      "archive_file": "_archives/junit-macos-latest-py3.12-rust1.zip",
+      "archive_sha256": "3e546177e0b45f960b3a5ab6324184aa63cc68b5e180bcbe8f7fe7d26dbd406a",
+      "archive_bytes": 3541,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.12-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust1/junit.xml",
+          "size": 4666,
+          "sha256": "468af993f8d1e5784fd8b59e5b3dac85e2cad222c6fef3e0af9b040f2d6c70e1"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust1/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "888d490b2c1f8f8a93ecd86057e2c42c47b88a2934102ed4ef0b810632ab9769"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.12-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "8a163a28dae463a906c1308acaeb29810c27df599011c42c0f779fabf3649648"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.13-rust0",
+      "job_id": 17298241389,
+      "archive_file": "_archives/junit-macos-latest-py3.13-rust0.zip",
+      "archive_sha256": "82e579089bbf29b2644ef23f71fab837b6e9ac733fe4e834b52fb4b52259a5e7",
+      "archive_bytes": 3550,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.13-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust0/junit.xml",
+          "size": 4666,
+          "sha256": "e5cc4cba4c5ecd0d3fa849c704aed25f8bbe6148129acb26b4cb3805306219e3"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust0/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "44dea5ba354e136177ddc14f29e0b11ecdaa188e651df9986e18b180ba293f5f"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "a9fe5d487e8ec16533a49962f825d6d36b108cc4613d9755bf8de4ec5fabb43a"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.13-rust1",
+      "job_id": 17297532712,
+      "archive_file": "_archives/junit-macos-latest-py3.13-rust1.zip",
+      "archive_sha256": "1b498da395b236cc706ae012ab3c7a06d7518d62b212a34f1d87d0aa00d67548",
+      "archive_bytes": 3554,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.13-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust1/junit.xml",
+          "size": 4666,
+          "sha256": "5e9a37b7ba1a36c0059afa9140f26cdb4bd2365c4b487a3c8ea6f271dd13c28a"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust1/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "025376175fa26ce02040f8b944e00ec5cf782a93490e0639ecf0a81ed9c989f1"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.13-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "9a66a2320289ce8fa7aad5338a7997ddcd8f6e6dbae7c27cbdfff853a0f4e59d"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.14-rust0",
+      "job_id": 17297866604,
+      "archive_file": "_archives/junit-macos-latest-py3.14-rust0.zip",
+      "archive_sha256": "598d1efac1a2764d200d52cfd4a2cddc0f79d6849786ddf7e62b3d05f1155ca3",
+      "archive_bytes": 3555,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.14-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust0/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "efe71efd6798c11a2e65b3f198741cafaef096769f27559754e5fa1bc8a75ed7"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust0/junit.xml",
+          "size": 4666,
+          "sha256": "5a54723c0f3c502cb1b47f1ec55fb149612bd822b47726c02412be4cf3db3b96"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "9a98bc45b3c43248739da5e1ccd932916cc56b0fbf49607d08cff584e1fa8222"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-macos-latest-py3.14-rust1",
+      "job_id": 17297124708,
+      "archive_file": "_archives/junit-macos-latest-py3.14-rust1.zip",
+      "archive_sha256": "ba9c2514d67b206fddbb902fd66269e4dc5c17f44750d744416bcad51c85b689",
+      "archive_bytes": 3567,
+      "extracted_dir": "artifacts/junit-macos-latest-py3.14-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust1/pytest-logs/parity-pytest.log",
+          "size": 816,
+          "sha256": "486084614ef0d08acf6bdea0e8bc08ed5021953c3b4d7894e1950c366e1b99e1"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust1/junit.xml",
+          "size": 4666,
+          "sha256": "90976f46c3ccd6a4e80c25b257e5446eda409f04dee214cd8de4294188d52e66"
+        },
+        {
+          "path": "artifacts/junit-macos-latest-py3.14-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6119,
+          "sha256": "9cbb4d6dda98d8effe63575b15f2b86be1cdfd68f461d154483130ba2b281b0c"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.11-rust0",
+      "job_id": 17297651924,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.11-rust0.zip",
+      "archive_sha256": "06cd7f606a6f38efbe5e146dab579c835f943929a94c191349968ffae3d22345",
+      "archive_bytes": 6836,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.11-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/junit.xml",
+          "size": 4612,
+          "sha256": "06af7c5bfd20eea6b4bc86e8fd72a3a5e2f5572ff8928428b5f5e564389de804"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "2fa14fe9cfb0285737d5e0ddf4cac9a4895f8ab2a500697d1451ee06cebf3f52"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/red-leg-junit.xml",
+          "size": 2173,
+          "sha256": "5438633f39fb7fef97177491156eccb21d3f2d54b802d54cd1551fffcb9d6761"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/red-leg-locator.log",
+          "size": 42,
+          "sha256": "a4aed52f899c5211291b30e87b6e4395b56705607c0d43ecabd412a056d1f68a"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/red-leg-negative-control.log",
+          "size": 590,
+          "sha256": "3a95a445a7e64c04a9cef2de33e5cbd47089b77afd824d9a5bfa66146d2ee881"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/red-leg-positive-control.log",
+          "size": 846,
+          "sha256": "3cf92adff1e837d44a3155d9b4ba9a466a0c52188cccee2320c5aafc7e4621aa"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/red-leg.log",
+          "size": 2639,
+          "sha256": "594df496237e97b4c8d467a577ac5da0bba8c23bdcd14d5e5161192380d9ea0d"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "20552a6bd87d0c53191a354bc2a2c3e99fde5dac5fe6cc93083a4fed56d56076"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 1,
+          "failures": 0,
+          "errors": 1,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 8
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.11-rust1",
+      "job_id": 17297359978,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.11-rust1.zip",
+      "archive_sha256": "31672264212960ccbe872c49d76f616419dcd71fca557ccfaa1e4cfcb2365134",
+      "archive_bytes": 3503,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.11-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust1/junit.xml",
+          "size": 4612,
+          "sha256": "f7dfec9244cf885c8254decdc68ee127e8bb74fa36547ca177ac85aff5c75b44"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust1/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "6241981140226b596ab257bad38b23c2553ba271cdc9add1f51791ced7794f18"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.11-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "0f8d4beb25ac52175c5f445789b26caf01095db67f30a001cbf798911a5fc4dd"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.12-rust0",
+      "job_id": 17297532386,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.12-rust0.zip",
+      "archive_sha256": "d8038101528512e36349def5294290b09a60a08f5118da50f5c7c6bab627eab2",
+      "archive_bytes": 3503,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.12-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust0/junit.xml",
+          "size": 4612,
+          "sha256": "b22bf5ee9f752b7b7937952e454a56bab692ea5719addb9228a95a8db3e1403a"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust0/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "08ff0a39c8fb30ec67dfd4b187930057dd47e8e5208c587f1cb91a67f394fc75"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "d966a754ba77c1dcb064487db82e96d3bbba0236d98191c5c9a0d5017925c286"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.12-rust1",
+      "job_id": 17298335835,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.12-rust1.zip",
+      "archive_sha256": "aefdf5ae6ced1169f3ae7ebe8ada4087fa7f3e898fd81769af5e9272538a5985",
+      "archive_bytes": 3504,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.12-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust1/junit.xml",
+          "size": 4612,
+          "sha256": "b43a36b1f972370fe7733ece78ef60585b05ecfbc4dc086400e31a93f489e5fa"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust1/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "2788553946e38adc0f751ab05a17fd7aa639b50a25c142b17e3370b3927e0fba"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.12-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "8cd9a094c6b0d4c92a381c27167db374b77dc6cd8474e9687518b5c70cc3edbe"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.13-rust0",
+      "job_id": 17297991747,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.13-rust0.zip",
+      "archive_sha256": "08971c62f2a908ab2626dc123bcc656fb9eb8f7c55be8368a59a18e02712f79b",
+      "archive_bytes": 3506,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.13-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust0/junit.xml",
+          "size": 4612,
+          "sha256": "378c0072c7a92d7fdb7958060033a904e7b190ec2afcc38c16bfbacf33eb55ee"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust0/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "74bd785d45d8520514b92d1cf850e8d5bd959f6b60b1544788cb27d952c74a3d"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "a022d9dee9efcc858cf1fdecdb272d3653c1270173fe1fe647b739466bbdea19"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.13-rust1",
+      "job_id": 17297329581,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.13-rust1.zip",
+      "archive_sha256": "76a1dc3660567043bb436bf905c026b62cd34a9d4123b344943c39984ddca32e",
+      "archive_bytes": 3502,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.13-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust1/junit.xml",
+          "size": 4612,
+          "sha256": "22701cf19ac104c03815c320c2c016a6fa1a30615ee727decd5fe48acecdc3be"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust1/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "c04d518f5df1b4fe80945285892f291378adda89b0d48b70536b1990cd30f2f6"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.13-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "3a6c3f425d0e9f2e33ea9e4024ab00fc17a05688eac1922e72217d0554e774ab"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.14-rust0",
+      "job_id": 17298045922,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.14-rust0.zip",
+      "archive_sha256": "6cb0d416e528f3cc712ac6b01b72c04172b5457ca3ea0db705bb20587fe19425",
+      "archive_bytes": 3503,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.14-rust0/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust0/junit.xml",
+          "size": 4612,
+          "sha256": "ea2ba5a209c64229782d243d66e21d2824e54daa2643edbad1dbc90905a3814d"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust0/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust0/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "9d75aee17a62b34ef17aaba6aac6dea1c9a61560677e3160f2f5c12ad63949b9"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust0/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "4ba3337fad3f35cd94c728dbc689a29e7f249c14553ad2dd69420dd6f1435225"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    },
+    {
+      "name": "junit-ubuntu-latest-py3.14-rust1",
+      "job_id": 17297946155,
+      "archive_file": "_archives/junit-ubuntu-latest-py3.14-rust1.zip",
+      "archive_sha256": "8854f4cb4a2b8c20be97a5364d9a4fb0a74c9c5e606387e2e2cfe1257414492c",
+      "archive_bytes": 3501,
+      "extracted_dir": "artifacts/junit-ubuntu-latest-py3.14-rust1/",
+      "extracted_files": [
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust1/junit.xml",
+          "size": 4614,
+          "sha256": "6b8d587dd907c2fa3722397406287084a9c3717daefeee7c8ec6d65c8a6eda84"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust1/pytest-logs/golden-check.log",
+          "size": 21,
+          "sha256": "1b89c10d1fc87b54334eb37112d97dcd71dcefbfa566dbefee4bd93e071718fc"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust1/pytest-logs/parity-pytest.log",
+          "size": 805,
+          "sha256": "3d726e1c53d0e2dc372e13d5493525685eedfb26c17214f4f6a09e45caf57692"
+        },
+        {
+          "path": "artifacts/junit-ubuntu-latest-py3.14-rust1/pytest-logs/rust-byte-parity.log",
+          "size": 6118,
+          "sha256": "1de4e9b38a6373e8a827565e7ffa82ebe6bc07ab1a561b6a1f0ebf6d1b60c92d"
+        }
+      ],
+      "junit_found": true,
+      "junit": [
+        {
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        true
+      ],
+      "pytest_logs_nonempty": 3
+    }
+  ],
+  "job_logs": [
+    {
+      "display_name": "ubuntu-latest py3.13 rust=0",
+      "job_id": 155692650777,
+      "file": "job-logs/ubuntu-latest-py3.13-rust0.log",
+      "body_bytes": 92235,
+      "sha256": "bc0ae262aff59e19e356608ea94121a627ae04270eefe812d58cef5b96d277f2",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.13 rust=1",
+      "job_id": 155692650892,
+      "file": "job-logs/ubuntu-latest-py3.13-rust1.log",
+      "body_bytes": 92228,
+      "sha256": "e77cddfe9f6b876514d9a0d92d63800edd6c55543168e44251e1df2f7b9b9c20",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.12 rust=0",
+      "job_id": 155692650936,
+      "file": "job-logs/ubuntu-latest-py3.12-rust0.log",
+      "body_bytes": 92239,
+      "sha256": "0c48a4bd5115cc853ac262095ece58e18599340fa77c1b15dac16bacbf09a533",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.11 rust=1",
+      "job_id": 155692650939,
+      "file": "job-logs/macos-latest-py3.11-rust1.log",
+      "body_bytes": 93088,
+      "sha256": "eae83973ad565e4071ad3f2680c47894cd1411e113bdf9606577d7f4f30454ec",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.11 rust=1",
+      "job_id": 155692650967,
+      "file": "job-logs/ubuntu-latest-py3.11-rust1.log",
+      "body_bytes": 92238,
+      "sha256": "51b6d5f8d266499d36cdcf81c137a60ed00aa657c92dc2bd77b9c054121fffbe",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.12 rust=1",
+      "job_id": 155692650968,
+      "file": "job-logs/macos-latest-py3.12-rust1.log",
+      "body_bytes": 94304,
+      "sha256": "36b52b285203f07abc9a379ee7e6f115d792419ef5dd050fc5e20a995eaa6923",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.11 rust=0",
+      "job_id": 155692651009,
+      "file": "job-logs/ubuntu-latest-py3.11-rust0.log",
+      "body_bytes": 105423,
+      "sha256": "44e32c08da817588da016daf364ba95c84983beb1cec01f789f438bdcbfa88c3",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.12 rust=1",
+      "job_id": 155692651022,
+      "file": "job-logs/ubuntu-latest-py3.12-rust1.log",
+      "body_bytes": 92236,
+      "sha256": "05d71368e2c79c49db4d5617399d138994d40fa8e79c010a7a766f521fe8207e",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.14 rust=0",
+      "job_id": 155692651025,
+      "file": "job-logs/macos-latest-py3.14-rust0.log",
+      "body_bytes": 94367,
+      "sha256": "870b2401442966ac339fd0c2d0b1146acebd540b4049b3431bce0ea5244e3219",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.11 rust=0",
+      "job_id": 155692651048,
+      "file": "job-logs/macos-latest-py3.11-rust0.log",
+      "body_bytes": 92712,
+      "sha256": "1d0a28402b5e1e9c5c3f210c2f7ef9f5e98f1a9f2006bb2a467d9cc3c374b7c9",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.14 rust=0",
+      "job_id": 155692651067,
+      "file": "job-logs/ubuntu-latest-py3.14-rust0.log",
+      "body_bytes": 92234,
+      "sha256": "5cedf9c44ea9825ddd905eb9b8da2e9ebb4076e16eca76d0edc820cd23a3289e",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.12 rust=0",
+      "job_id": 155692651076,
+      "file": "job-logs/macos-latest-py3.12-rust0.log",
+      "body_bytes": 93749,
+      "sha256": "5db6841aaecb7f52e1369a67ac19525478fa9790788151c4c93c0af1547f95d0",
+      "status": 200
+    },
+    {
+      "display_name": "ubuntu-latest py3.14 rust=1",
+      "job_id": 155692651102,
+      "file": "job-logs/ubuntu-latest-py3.14-rust1.log",
+      "body_bytes": 92237,
+      "sha256": "37bea29ce0f3627fdbc8ad369fef2f3856f8b30ed41039df4188298e2cdbaaf5",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.13 rust=1",
+      "job_id": 155692651116,
+      "file": "job-logs/macos-latest-py3.13-rust1.log",
+      "body_bytes": 96442,
+      "sha256": "5a8ca2bd717f256708a3506e25f6a6ad53726d84c702b2d2b752ae9d50ae663a",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.13 rust=0",
+      "job_id": 155692651230,
+      "file": "job-logs/macos-latest-py3.13-rust0.log",
+      "body_bytes": 94302,
+      "sha256": "0c71daf44450bc472b9c86e4d35cf48ba683908c406d5032eee8154b756b5a15",
+      "status": 200
+    },
+    {
+      "display_name": "macos-latest py3.14 rust=1",
+      "job_id": 155692651248,
+      "file": "job-logs/macos-latest-py3.14-rust1.log",
+      "body_bytes": 95081,
+      "sha256": "675f2618b6c08b2d6e9e46d65df7e98d8c31eff6dceee38fd8390f9abc0db92d",
+      "status": 200
+    }
+  ],
+  "all_requests": [
+    {
+      "key": "junit-macos-latest-py3.11-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297523402/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297523402/zip",
+      "timestamp_utc": "2026-12-19T07:47:44Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.11-rust0.archive.headers",
+      "body_file": "junit-macos-latest-py3.11-rust0.archive.body",
+      "body_bytes": 3551,
+      "body_sha256": "f41a89dde65a107f522fa50a272dc008c410f296723adec8a54843886b213fd2",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.11-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297787223/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297787223/zip",
+      "timestamp_utc": "2026-12-19T07:47:45Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.11-rust1.archive.headers",
+      "body_file": "junit-macos-latest-py3.11-rust1.archive.body",
+      "body_bytes": 3549,
+      "body_sha256": "803c7003a8c26b53b2b743e81a2194a6842bcc5f5acb48f46f31d65c65bfd80d",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.12-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297721744/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297721744/zip",
+      "timestamp_utc": "2026-12-19T07:47:46Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.12-rust0.archive.headers",
+      "body_file": "junit-macos-latest-py3.12-rust0.archive.body",
+      "body_bytes": 3566,
+      "body_sha256": "7eed2acd630ad8d4f22ca56b14dc0538d06ca424aff37686e457b3d1d52cfd63",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.12-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298515567/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298515567/zip",
+      "timestamp_utc": "2026-12-19T07:47:48Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.12-rust1.archive.headers",
+      "body_file": "junit-macos-latest-py3.12-rust1.archive.body",
+      "body_bytes": 3541,
+      "body_sha256": "3e546177e0b45f960b3a5ab6324184aa63cc68b5e180bcbe8f7fe7d26dbd406a",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.13-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298241389/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298241389/zip",
+      "timestamp_utc": "2026-12-19T07:47:49Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.13-rust0.archive.headers",
+      "body_file": "junit-macos-latest-py3.13-rust0.archive.body",
+      "body_bytes": 3550,
+      "body_sha256": "82e579089bbf29b2644ef23f71fab837b6e9ac733fe4e834b52fb4b52259a5e7",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.13-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297532712/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297532712/zip",
+      "timestamp_utc": "2026-12-19T07:47:51Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.13-rust1.archive.headers",
+      "body_file": "junit-macos-latest-py3.13-rust1.archive.body",
+      "body_bytes": 3554,
+      "body_sha256": "1b498da395b236cc706ae012ab3c7a06d7518d62b212a34f1d87d0aa00d67548",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.14-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297866604/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297866604/zip",
+      "timestamp_utc": "2026-12-19T07:47:52Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.14-rust0.archive.headers",
+      "body_file": "junit-macos-latest-py3.14-rust0.archive.body",
+      "body_bytes": 3555,
+      "body_sha256": "598d1efac1a2764d200d52cfd4a2cddc0f79d6849786ddf7e62b3d05f1155ca3",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-macos-latest-py3.14-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297124708/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297124708/zip",
+      "timestamp_utc": "2026-12-19T07:47:53Z",
+      "http_status": 200,
+      "headers_file": "junit-macos-latest-py3.14-rust1.archive.headers",
+      "body_file": "junit-macos-latest-py3.14-rust1.archive.body",
+      "body_bytes": 3567,
+      "body_sha256": "ba9c2514d67b206fddbb902fd66269e4dc5c17f44750d744416bcad51c85b689",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.11-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297651924/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297651924/zip",
+      "timestamp_utc": "2026-12-19T07:47:55Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.11-rust0.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.11-rust0.archive.body",
+      "body_bytes": 6836,
+      "body_sha256": "06cd7f606a6f38efbe5e146dab579c835f943929a94c191349968ffae3d22345",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.11-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297359978/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297359978/zip",
+      "timestamp_utc": "2026-12-19T07:47:56Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.11-rust1.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.11-rust1.archive.body",
+      "body_bytes": 3503,
+      "body_sha256": "31672264212960ccbe872c49d76f616419dcd71fca557ccfaa1e4cfcb2365134",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.12-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297532386/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297532386/zip",
+      "timestamp_utc": "2026-12-19T07:47:57Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.12-rust0.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.12-rust0.archive.body",
+      "body_bytes": 3503,
+      "body_sha256": "d8038101528512e36349def5294290b09a60a08f5118da50f5c7c6bab627eab2",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.12-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298335835/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298335835/zip",
+      "timestamp_utc": "2026-12-19T07:47:59Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.12-rust1.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.12-rust1.archive.body",
+      "body_bytes": 3504,
+      "body_sha256": "aefdf5ae6ced1169f3ae7ebe8ada4087fa7f3e898fd81769af5e9272538a5985",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.13-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297991747/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297991747/zip",
+      "timestamp_utc": "2026-12-19T07:48:00Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.13-rust0.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.13-rust0.archive.body",
+      "body_bytes": 3506,
+      "body_sha256": "08971c62f2a908ab2626dc123bcc656fb9eb8f7c55be8368a59a18e02712f79b",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.13-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297329581/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297329581/zip",
+      "timestamp_utc": "2026-12-19T07:48:01Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.13-rust1.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.13-rust1.archive.body",
+      "body_bytes": 3502,
+      "body_sha256": "76a1dc3660567043bb436bf905c026b62cd34a9d4123b344943c39984ddca32e",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.14-rust0.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298045922/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17298045922/zip",
+      "timestamp_utc": "2026-12-19T07:48:03Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.14-rust0.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.14-rust0.archive.body",
+      "body_bytes": 3503,
+      "body_sha256": "6cb0d416e528f3cc712ac6b01b72c04172b5457ca3ea0db705bb20587fe19425",
+      "note": "archive download"
+    },
+    {
+      "key": "junit-ubuntu-latest-py3.14-rust1.archive",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297946155/zip",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/artifacts/17297946155/zip",
+      "timestamp_utc": "2026-12-19T07:48:04Z",
+      "http_status": 200,
+      "headers_file": "junit-ubuntu-latest-py3.14-rust1.archive.headers",
+      "body_file": "junit-ubuntu-latest-py3.14-rust1.archive.body",
+      "body_bytes": 3501,
+      "body_sha256": "8854f4cb4a2b8c20be97a5364d9a4fb0a74c9c5e606387e2e2cfe1257414492c",
+      "note": "archive download"
+    },
+    {
+      "key": "ubuntu-latest-py3.13-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650777/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650777/logs",
+      "timestamp_utc": "2026-12-19T07:48:06Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.13-rust0.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.13-rust0.log",
+      "body_bytes": 92235,
+      "body_sha256": "bc0ae262aff59e19e356608ea94121a627ae04270eefe812d58cef5b96d277f2",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.13-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650892/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650892/logs",
+      "timestamp_utc": "2026-12-19T07:48:08Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.13-rust1.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.13-rust1.log",
+      "body_bytes": 92228,
+      "body_sha256": "e77cddfe9f6b876514d9a0d92d63800edd6c55543168e44251e1df2f7b9b9c20",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.12-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650936/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650936/logs",
+      "timestamp_utc": "2026-12-19T07:48:10Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.12-rust0.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.12-rust0.log",
+      "body_bytes": 92239,
+      "body_sha256": "0c48a4bd5115cc853ac262095ece58e18599340fa77c1b15dac16bacbf09a533",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.11-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650939/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650939/logs",
+      "timestamp_utc": "2026-12-19T07:48:11Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.11-rust1.log.headers",
+      "body_file": "job-logs/macos-latest-py3.11-rust1.log",
+      "body_bytes": 93088,
+      "body_sha256": "eae83973ad565e4071ad3f2680c47894cd1411e113bdf9606577d7f4f30454ec",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.11-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650967/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650967/logs",
+      "timestamp_utc": "2026-12-19T07:48:13Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.11-rust1.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.11-rust1.log",
+      "body_bytes": 92238,
+      "body_sha256": "51b6d5f8d266499d36cdcf81c137a60ed00aa657c92dc2bd77b9c054121fffbe",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.12-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650968/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692650968/logs",
+      "timestamp_utc": "2026-12-19T07:48:15Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.12-rust1.log.headers",
+      "body_file": "job-logs/macos-latest-py3.12-rust1.log",
+      "body_bytes": 94304,
+      "body_sha256": "36b52b285203f07abc9a379ee7e6f115d792419ef5dd050fc5e20a995eaa6923",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.11-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651009/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651009/logs",
+      "timestamp_utc": "2026-12-19T07:48:17Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.11-rust0.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.11-rust0.log",
+      "body_bytes": 105423,
+      "body_sha256": "44e32c08da817588da016daf364ba95c84983beb1cec01f789f438bdcbfa88c3",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.12-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651022/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651022/logs",
+      "timestamp_utc": "2026-12-19T07:48:19Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.12-rust1.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.12-rust1.log",
+      "body_bytes": 92236,
+      "body_sha256": "05d71368e2c79c49db4d5617399d138994d40fa8e79c010a7a766f521fe8207e",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.14-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651025/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651025/logs",
+      "timestamp_utc": "2026-12-19T07:48:20Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.14-rust0.log.headers",
+      "body_file": "job-logs/macos-latest-py3.14-rust0.log",
+      "body_bytes": 94367,
+      "body_sha256": "870b2401442966ac339fd0c2d0b1146acebd540b4049b3431bce0ea5244e3219",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.11-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651048/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651048/logs",
+      "timestamp_utc": "2026-12-19T07:48:22Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.11-rust0.log.headers",
+      "body_file": "job-logs/macos-latest-py3.11-rust0.log",
+      "body_bytes": 92712,
+      "body_sha256": "1d0a28402b5e1e9c5c3f210c2f7ef9f5e98f1a9f2006bb2a467d9cc3c374b7c9",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.14-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651067/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651067/logs",
+      "timestamp_utc": "2026-12-19T07:48:24Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.14-rust0.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.14-rust0.log",
+      "body_bytes": 92234,
+      "body_sha256": "5cedf9c44ea9825ddd905eb9b8da2e9ebb4076e16eca76d0edc820cd23a3289e",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.12-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651076/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651076/logs",
+      "timestamp_utc": "2026-12-19T07:48:26Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.12-rust0.log.headers",
+      "body_file": "job-logs/macos-latest-py3.12-rust0.log",
+      "body_bytes": 93749,
+      "body_sha256": "5db6841aaecb7f52e1369a67ac19525478fa9790788151c4c93c0af1547f95d0",
+      "note": "raw job log"
+    },
+    {
+      "key": "ubuntu-latest-py3.14-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651102/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651102/logs",
+      "timestamp_utc": "2026-12-19T07:48:27Z",
+      "http_status": 200,
+      "headers_file": "ubuntu-latest-py3.14-rust1.log.headers",
+      "body_file": "job-logs/ubuntu-latest-py3.14-rust1.log",
+      "body_bytes": 92237,
+      "body_sha256": "37bea29ce0f3627fdbc8ad369fef2f3856f8b30ed41039df4188298e2cdbaaf5",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.13-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651116/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651116/logs",
+      "timestamp_utc": "2026-12-19T07:48:29Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.13-rust1.log.headers",
+      "body_file": "job-logs/macos-latest-py3.13-rust1.log",
+      "body_bytes": 96442,
+      "body_sha256": "5a8ca2bd717f256708a3506e25f6a6ad53726d84c702b2d2b752ae9d50ae663a",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.13-rust0.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651230/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651230/logs",
+      "timestamp_utc": "2026-12-19T07:48:31Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.13-rust0.log.headers",
+      "body_file": "job-logs/macos-latest-py3.13-rust0.log",
+      "body_bytes": 94302,
+      "body_sha256": "0c71daf44450bc472b9c86e4d35cf48ba683908c406d5032eee8154b756b5a15",
+      "note": "raw job log"
+    },
+    {
+      "key": "macos-latest-py3.14-rust1.log",
+      "method": "GET",
+      "url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651248/logs",
+      "redacted_url": "https://api.github.com/repos/azhar0406/memdio/actions/jobs/155692651248/logs",
+      "timestamp_utc": "2026-12-19T07:48:32Z",
+      "http_status": 200,
+      "headers_file": "macos-latest-py3.14-rust1.log.headers",
+      "body_file": "job-logs/macos-latest-py3.14-rust1.log",
+      "body_bytes": 95081,
+      "body_sha256": "675f2618b6c08b2d6e9e46d65df7e98d8c31eff6dceee38fd8390f9abc0db92d",
+      "note": "raw job log"
+    }
+  ],
+  "checks": {}
+}

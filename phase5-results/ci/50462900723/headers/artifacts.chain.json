@@ -1,0 +1,14 @@
+{
+  "key": "artifacts",
+  "hops": [
+    {
+      "hop": 0,
+      "request_url_redacted": "https://api.github.com/repos/azhar0406/memdio/actions/runs/50462900723/artifacts?REDACTED",
+      "status": 200,
+      "timestamp_utc": "2026-12-19T08:17:37Z",
+      "headers": "HTTP 200 OK\nDate: Sat, 19 Dec 2026 08:17:40 GMT\nContent-Type: application/json; charset=utf-8\nCache-Control: public, max-age=60, s-maxage=60\nVary: Accept,Accept-Encoding, Accept, X-Requested-With\nETag: W/\"4b5467f7031e1d47c0e6a83cf45f98f9dd4019327633813b9093515270c27406\"\nX-GitHub-Media-Type: github.v3; format=json\nx-github-api-version-selected: 2022-11-28\nAccess-Control-Expose-Headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning\nAccess-Control-Allow-Origin: *\nStrict-Transport-Security: max-age=31536000; includeSubdomains; preload\nX-Frame-Options: deny\nX-Content-Type-Options: nosniff\nX-XSS-Protection: 0\nReferrer-Policy: origin-when-cross-origin, strict-origin-when-cross-origin\nContent-Security-Policy: default-src 'none'\nServer: github.com\nAccept-Ranges: bytes\nX-RateLimit-Limit: 60\nX-RateLimit-Remaining: 56\nX-RateLimit-Used: 4\nX-RateLimit-Resource: core\nX-RateLimit-Reset: 1797671857\nContent-Length: 11224\nX-GitHub-Request-Id: CA44:2C5E5E:E3AA7C:17572FF:6B263DA4\nx-github-edge-region: centralindia\n"
+    }
+  ],
+  "final_status": 200,
+  "final_url_redacted": "https://api.github.com/repos/azhar0406/memdio/actions/runs/50462900723/artifacts?REDACTED"
+}

@@ -1,0 +1,20 @@
+content-length: 3549
+content-type: application/zip
+last-modified: Sat, 19 Dec 2026 07:15:29 GMT
+accept-ranges: bytes
+etag: "0x8DF5D9FDCA0F1D8"
+server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
+x-ms-request-id: eb2bd35a-001e-0090-498d-8f947a000000
+x-ms-version: 2025-11-05
+x-ms-creation-time: Sat, 19 Dec 2026 07:15:29 GMT
+x-ms-lease-status: unlocked
+x-ms-lease-state: available
+x-ms-blob-type: BlockBlob
+content-disposition: attachment; filename="junit-macos-latest-py3.11-rust1.zip"
+x-ms-server-encrypted: true
+x-ms-access-tier: Hot
+x-ms-access-tier-inferred: true
+x-ms-last-access-time: Sat, 19 Dec 2026 07:30:11 GMT
+access-control-expose-headers: x-ms-request-id,Server,x-ms-version,Content-Type,ETag,Last-Modified,x-ms-creation-time,x-ms-lease-status,x-ms-lease-state,x-ms-blob-type,Content-Disposition,x-ms-server-encrypted,x-ms-access-tier,x-ms-access-tier-inferred,Accept-Ranges,x-ms-last-access-time,Content-Length,Date,Transfer-Encoding
+access-control-allow-origin: *
+date: Sat, 19 Dec 2026 07:47:48 GMT

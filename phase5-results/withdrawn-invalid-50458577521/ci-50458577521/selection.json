@@ -1,0 +1,21 @@
+{
+  "expected_head_sha": "788ce2c4bcb543b22ade3d06d7262cb0febc92bd",
+  "selected_run_id": 50458577521,
+  "run_attempt": 1,
+  "head_sha": "788ce2c4bcb543b22ade3d06d7262cb0febc92bd",
+  "status": "completed",
+  "conclusion": "success",
+  "event": "push",
+  "head_branch": "phase5-parity",
+  "workflow_path": ".github/workflows/parity.yml",
+  "workflow_name": "Parity",
+  "total_count": 34,
+  "runs_fetched": 34,
+  "selected_index": 0,
+  "source_endpoint": "https://api.github.com/repos/azhar0406/memdio/actions/workflows/parity.yml/runs?branch=phase5-parity&per_page=100",
+  "runs_page_sha256": "44ec247a4d9baafc2226ecc93e9301806c006608a1d761fb85faaa26e295b2d6",
+  "matrix_jobs_sha256": "e1e874377a2463d96a2694bb728ce54b0ed39ab21bee63fce66d1fb9389c3024",
+  "artifacts_sha256": "bb76b96e86d4fc1f61ef59a4592fecc46f58cd4dc62651f0cd6e1d333f659460",
+  "workflow_at_sha_sha256": "1f46e54350659e919f4e705b18b1c1a29f529953b1b71f77625be0934dfdffbb",
+  "captured_utc": "2026-12-19T07:27:20Z"
+}

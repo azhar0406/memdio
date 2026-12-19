@@ -1,0 +1,14 @@
+{
+  "key": "workflow_at_sha",
+  "hops": [
+    {
+      "hop": 0,
+      "request_url_redacted": "https://raw.githubusercontent.com/azhar0406/memdio/161747cc944f5c0fe5433ec53ba77c6623f98fac/.github/workflows/parity.yml",
+      "status": 200,
+      "timestamp_utc": "2026-12-19T08:17:35Z",
+      "headers": "HTTP 200 OK\nConnection: keep-alive\nContent-Length: 8744\nCache-Control: max-age=300\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox\nContent-Type: text/plain; charset=utf-8\nETag: \"ff4dc28f880ddab7d2930b94319d81b45f1973682fa631a3f9a261750b50b97b\"\nStrict-Transport-Security: max-age=31536000\nX-Content-Type-Options: nosniff\nX-Frame-Options: deny\nX-XSS-Protection: 1; mode=block\nX-GitHub-Request-Id: 6DF0:2C5F67:DFF87:152B10:6B263DA1\nx-github-edge-region: centralindia\nAccept-Ranges: bytes\nDate: Sat, 19 Dec 2026 08:17:38 GMT\nVia: 1.1 varnish\nX-Served-By: cache-bom-vanm7210022-BOM\nX-Cache: MISS\nX-Cache-Hits: 0\nX-Timer: S1797668258.983260,VS0,VE304\nVary: Authorization,Accept-Encoding\nAccess-Control-Allow-Origin: *\nCross-Origin-Resource-Policy: cross-origin\nX-Fastly-Request-ID: 1b50029de2cd945210b6c067bcf20c654690cdbf\nExpires: Sat, 19 Dec 2026 08:22:38 GMT\nSource-Age: 0\n"
+    }
+  ],
+  "final_status": 200,
+  "final_url_redacted": "https://raw.githubusercontent.com/azhar0406/memdio/161747cc944f5c0fe5433ec53ba77c6623f98fac/.github/workflows/parity.yml"
+}
