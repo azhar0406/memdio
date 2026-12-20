@@ -334,3 +334,7 @@ Reason: Five voters answered A (quarantine prior invalid evidence with preserved
 - USER SIGNED manifest `plans/c3-archive-manifest.json` SHA-256 `bfa34125ea1b9e21083403c1a03da0902408e7b64243cfb276558dd0c805f1ab` (6034 rows; KEEP 2717 / ARCHIVE 3308 / DEFER 9).
 - Before any move: search every ARCHIVE row's path and basename in phase5-results/, scripts/, tests/, memdio-rs/, docs/ and all root *.md. Any ARCHIVE row found there is NOT to be moved; list all found rows for the user.
 - Execute remaining archive moves on a LOCAL branch `phase6-archive`; pilot of 100 files first; then run scripts/phase5_verify.sh and the link checker; FAIL=0 on live docs. No push until the user sees the diff stat.
+
+## 2026-12-20 user "go" — C3 post-move README refresh (s39)
+- User said go after commit/push e6e42d8 to start with plans/README.md post-move refresh (developer + reviewer) before touching C4-C7.
+- Scope kept to the C3 doc-fix only; C4-C7 untouched and still blocked/user-gated. Refresh APPROVED (plans/review-p6-c3-readme-refresh-s39-r2.md); code/tests/scripts unchanged.

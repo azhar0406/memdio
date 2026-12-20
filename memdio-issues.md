@@ -11,3 +11,4 @@
 - 2026-12-19 (session 33)
 - Reviewer `memdio encode` timed out after 60s (task tooling issue); non-secret review note later found via memdio search. No blocker.
 - 2026-12-19 s38: memdio encode timed out at 60s with no output; continued without it.
+- 2026-12-20 Session-39: `memdio encode` timed out after 60s with no memory ID; reviewer reported `memdio search` fails with "database is locked". Verdicts based on direct repo/command evidence.
