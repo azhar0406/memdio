@@ -6,13 +6,14 @@ an identity; a content-addressed manifest plus preserved exact contents is).
 
 | Field | Value |
 |---|---|
-| Snapshot ID | `p5-stable-s24-20261217T043400Z-07a76158` |
-| Identity digest | `07a761583aa39d6cdc0e06b89557b7a8f6b97242bb36e16f115bbb68f2015a55` |
+| Snapshot ID | `p5-stable-s24-regen-20261220T180108Z-67cfc8aa` |
+| Identity digest | `67cfc8aaa8d230ee7350e652f7a24bf5af12e69c4c3567bd7b42768c9876abca` |
 | Captured (UTC) | 2026-12-17T04:34:00Z |
+| Regenerated (UTC) | 2026-12-20T18:01:08Z |
 | Branch / HEAD | `phase5-parity` / `64fae9be3e4e729893fcbe87dc66d3e42e71062e` (`64fae9b`) |
 | Entries | 691 (527 tracked incl. 19 with uncommitted edits, 163 untracked, 1 native `.so`) |
-| Total content bytes | 18,850,739 |
-| `manifest.json` sha256 | `dbaf5a1d4f64b6e7f6b83588ea549fa0f49d7a9a402a2ca83fce0d6db1a5cd91` |
+| Total content bytes | 18,853,372 |
+| `manifest.json` sha256 | `f29161984b8d089843fe969f40af1878def4c612d4e1bc967e534fff6263efb9` |
 | Native extension sha256 | `9db3e0596a52c9b1815061acbc41d8a2c94c009f9d2bb25c8a46bb7d73b78ce3` (8,983,984 B, built 2026-12-17T03:38:16Z) |
 
 ## Layout
@@ -93,7 +94,7 @@ rebuild is not guaranteed.
 ```bash
 # 1. Self-check: manifest checksum, all 691 copies, extra-file scan, identity digest.
 python3 phase5-results/source-snapshot-s24/verify_snapshot.py
-# expected: "RESULT: PASS", identity 07a761583aa39d6cdc0e06b89557b7a8f6b97242bb36e16f115bbb68f2015a55
+# expected: "RESULT: PASS", identity 67cfc8aaa8d230ee7350e652f7a24bf5af12e69c4c3567bd7b42768c9876abca
 
 # 2. Additionally compare against a live checkout of the worktree.
 python3 phase5-results/source-snapshot-s24/verify_snapshot.py --repo /home/node/work/memdio
@@ -101,7 +102,7 @@ python3 phase5-results/source-snapshot-s24/verify_snapshot.py --repo /home/node/
 # edited after 04:34Z (a shared worktree keeps moving), never a snapshot-internal FAIL.
 
 # 3. Spot-check with plain tools.
-sha256sum phase5-results/source-snapshot-s24/manifest.json        # dbaf5a1d4f64b6e7f6b83588ea549fa0f49d7a9a402a2ca83fce0d6db1a5cd91
+sha256sum phase5-results/source-snapshot-s24/manifest.json        # f29161984b8d089843fe969f40af1878def4c612d4e1bc967e534fff6263efb9
 sha256sum phase5-results/source-snapshot-s24/tree/memdio-rs/src/lib.rs
 sha256sum phase5-results/source-snapshot-s24/native/*.so          # 9db3e059...78ce3
 ```
@@ -124,3 +125,15 @@ regenerated against this snapshot**, the c8/c3 historical timestamps are untouch
 remain as recorded, and final acceptance still requires a reviewer to re-establish pairing, rebuild
 the extension if binary parity is claimed, and run the final gate. The snapshot is evidence of
 *content*, not of *test outcome*.
+
+## Regeneration (provenance)
+
+**Regenerated `2026-12-20T18:01:08Z`** from the repaired live working tree per closed vote **v1797789084 A**
+(C6 group G2-b). The s24 snapshot had been narrowed by G2-a1 to only the 7 finding-owning leaf copies
+(21 paths across SNAP/FINAL/NESTED), which left 9 broken links
+(`review-phase3-ci-matrix-analysis-20261212.md:7`, `phase4-orchestration-spec.md:555`,
+`phase4-runbook-mac.md:24` in each of SNAP/FINAL/NESTED). This regeneration restored those 7 leaf copies
+(7x3 trees) from the repaired live originals so every snapshot leaf matches the repaired live original
+byte-for-byte and the 9 links resolve again. `identity_digest`, `contents.total_bytes` and
+`manifest.json` sha256 were recomputed; the original 2026-12-17 capture identity (`07a76158…`) is
+preserved in git history. `verify_snapshot.py` (default) now PASSES.

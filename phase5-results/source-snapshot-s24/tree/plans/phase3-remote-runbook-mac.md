@@ -24,9 +24,9 @@ preconditions and the toolchain-bootstrap wording. Process registration: none st
   run, any release upload, any source edit.
 - **Companions:** [wheel matrix](phase3-wheel-matrix.md) ·
   [Phase 3 CI analysis](phase3-ci-matrix-analysis.md) ·
-  [E4 build runbook](../.cao-tasks/20261205-phase0-resume/e4-wheel-rebuild-runbook.md) ·
+  `E4 build runbook` (`../.cao-tasks/20261205-phase0-resume/e4-wheel-rebuild-runbook.md`, transient session artifact) ·
   [E6 Mac verification](e6-verify-mac.md) ·
-  [source hash manifest](../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt).
+  `source hash manifest` (`../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt`, transient session artifact).
 
 ## 0. Authorization gates — nothing runs before these
 

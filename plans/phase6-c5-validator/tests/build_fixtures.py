@@ -1,13 +1,34 @@
 #!/usr/bin/env python3
-"""Build isolated fixtures for C5 validator V1-V7 tests (revision 3).
+"""Build isolated fixtures for C5 validator V1-V7 tests (revision 4).
 
 All Git fixtures use hermetic `git init` in a temp dir so tests run without
 parent Git metadata. Covers all R2 correction groups 3-10.
+
+Fixture root is EXTERNAL to the repository scanned scope (closed vote
+v1797787142 B): `C5_FIXTURE_ROOT` if set, else `$TMPDIR` (respecting the
+environment), else `/home/node/tmp/opencode`; the generated tree lands in
+`<root>/c5-validator-fixtures-s40`. A root inside the repository fails closed
+at import so fixtures can never be re-scanned by the strict link gate.
 """
 import hashlib, json, os, shutil, subprocess
 from pathlib import Path
 
-FIXTURES = Path(__file__).parent / "fixtures"
+def _repo_root() -> Path | None:
+    p = Path(__file__).resolve()
+    for anc in [p.parent, *p.parents]:
+        if (anc / ".git").exists():
+            return anc
+    return None
+
+def _fixture_root() -> Path:
+    base = os.environ.get("C5_FIXTURE_ROOT") or os.environ.get("TMPDIR") or "/home/node/tmp/opencode"
+    root = Path(base) / "c5-validator-fixtures-s40"
+    repo = _repo_root()
+    if repo is not None and root.resolve() != repo and repo in root.resolve().parents:
+        raise RuntimeError(f"fixture root {root} is inside repository scope {repo}")
+    return root
+
+FIXTURES = _fixture_root()
 SCOPE_VOCAB = ["review","evidence","analysis","verification","gates","phase-plans","phase-specific","workflows","addenda","work","legacy-roadmap"]
 
 def sha256_text(t): return hashlib.sha256(t.encode("utf-8")).hexdigest()

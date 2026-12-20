@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "snapshot_id": "p5-stable-s24-20261217T043400Z-07a76158",
-  "identity_digest": "07a761583aa39d6cdc0e06b89557b7a8f6b97242bb36e16f115bbb68f2015a55",
+  "snapshot_id": "p5-stable-s24-regen-2026-12-20T180108Z-67cfc8aa",
+  "identity_digest": "67cfc8aaa8d230ee7350e652f7a24bf5af12e69c4c3567bd7b42768c9876abca",
   "identity_recipe": "sha256 over sorted lines '<repo-relative path>\\t<file sha256>\\n' for every entry in files[] (native binary included)",
   "captured_at_utc": "2026-12-17T04:34:00Z",
   "repo": {
@@ -22,7 +22,7 @@
     "tracked_count": 527,
     "untracked_count": 163,
     "venv_binary_count": 1,
-    "total_bytes": 18850739
+    "total_bytes": 18853372
   },
   "include_policy": [
     "All files tracked by git at HEAD 64fae9b, including uncommitted working-tree edits (content copied from the worktree, not the HEAD blobs).",
@@ -2596,8 +2596,8 @@
       "path": "plans/e6-acceptance-checklist.md",
       "snapshot_path": "tree/plans/e6-acceptance-checklist.md",
       "origin": "tracked",
-      "size": 9758,
-      "sha256": "aeafc29ad492aa9689e912ad1aba67a15259bfbdd8676711a04b05e6944fd7bd",
+      "size": 10037,
+      "sha256": "a0af95f49726bf10c1d78a50ec430a2da0b3bc66b8913844660141b261fca010",
       "mode": "0o644"
     },
     {
@@ -2652,8 +2652,8 @@
       "path": "plans/e6-verify-completion.md",
       "snapshot_path": "tree/plans/e6-verify-completion.md",
       "origin": "tracked",
-      "size": 15172,
-      "sha256": "98d9bd1858301b77dd811bbd3e57c3e70d9738e35d99c958d3fea93a87dacf74",
+      "size": 16071,
+      "sha256": "3d057c3a1780ac099bdad8e7c8ffe70a6d88b4712e35e82fa1628c62ad8e6db8",
       "mode": "0o644"
     },
     {
@@ -2780,8 +2780,8 @@
       "path": "plans/phase3-abi3-decision.md",
       "snapshot_path": "tree/plans/phase3-abi3-decision.md",
       "origin": "tracked",
-      "size": 22008,
-      "sha256": "c2556350562fb31b1ae98e925c5041e5769ab19657d05ec975421a4a160757c8",
+      "size": 22101,
+      "sha256": "fac063bc7950bef23fa80767e6143959f352ee6fbe346c7b8602215a643c32ae",
       "mode": "0o644"
     },
     {
@@ -2820,8 +2820,8 @@
       "path": "plans/phase3-linux-targets.md",
       "snapshot_path": "tree/plans/phase3-linux-targets.md",
       "origin": "tracked",
-      "size": 24432,
-      "sha256": "e9ca134b534666615ca34740c01a8b83bd350764c3ced8ac8c9a46af71e10bad",
+      "size": 24523,
+      "sha256": "544217e26a59a37f4269db5298b6cdf54c374e304f156b1c2cd3562ed3732f84",
       "mode": "0o644"
     },
     {
@@ -2836,8 +2836,8 @@
       "path": "plans/phase3-remote-runbook-mac.md",
       "snapshot_path": "tree/plans/phase3-remote-runbook-mac.md",
       "origin": "tracked",
-      "size": 30656,
-      "sha256": "afcd5ecad62371234dbb1b88cddf0be79110acb42ddf431fd78cc4d9c9e2dd24",
+      "size": 30718,
+      "sha256": "7130382979324272b4be5b7a3e54dd9dd9e1e40d1df94e1ad4e482d05b4334cb",
       "mode": "0o644"
     },
     {
@@ -2852,8 +2852,8 @@
       "path": "plans/phase3-wheel-matrix.md",
       "snapshot_path": "tree/plans/phase3-wheel-matrix.md",
       "origin": "tracked",
-      "size": 11426,
-      "sha256": "feb8f81f231d75a4fb7d5ec67b85eb7c312879c383a54104c2db77168d6a6346",
+      "size": 11860,
+      "sha256": "8223aa9f0d11573e1686a77e8b29c7288558cf179110bc530b369c2603a6d3ea",
       "mode": "0o644"
     },
     {
@@ -3436,8 +3436,8 @@
       "path": "plans/release-cut-workflow.md",
       "snapshot_path": "tree/plans/release-cut-workflow.md",
       "origin": "tracked",
-      "size": 12448,
-      "sha256": "297ae3d601f47e98996ae2e6affc30cec0936671b1f73114888bd060ba61ef15",
+      "size": 13223,
+      "sha256": "785e451f3c8c59ac711f92f08d41155940cd64f2be3072977ca5ad786fdd537a",
       "mode": "0o644"
     },
     {
@@ -5632,5 +5632,7 @@
       "sha256": "9d69d205dc5645153963f0d988b69563d502112f208261eb4de36d3765ccc489",
       "mode": "0o644"
     }
-  ]
+  ],
+  "regenerated_at_utc": "2026-12-20T180108Z",
+  "regeneration": "Regenerated from repaired live working tree per closed vote v1797789084 A: restored the 7 G1-repaired leaf copies (7x3 trees SNAP/FINAL/NESTED) so every snapshot leaf matches the repaired live original byte-for-byte and the 9 snapshot link-hole findings resolve. Original 2026-12-17 identity 07a76158 preserved in git."
 }

@@ -317,7 +317,7 @@ Required changes for the two Linux release cells:
    hosted-runner legs can keep whatever the existing matrix uses.
 10. **Do not** switch to `abi3` in this change set: PyO3 0.26 is declared without `abi3`
     (`memdio-rs/Cargo.toml#L39`) and the ABI decision is separate
-    ([phase3-wheel-matrix.md#L17-L21](phase3-wheel极matrix.md#L17)). Do not add cp314 to the
+    ([phase3-wheel-matrix.md#L17-L21](phase3-wheel-matrix.md#L17)). Do not add cp314 to the
     release set; cp311 is already a release target and needs re-verification at the candidate SHA.
 11. Job names must carry OS+minor (the in-flight edit does this for the existing job); a green
     job count is not evidence — the per-cell tag/artifact check is
@@ -371,8 +371,8 @@ scope; this plan authorizes no build, publish, tag, or push.
 
 - [Plans index / phase plan](phase-plan-r5.md) · [Wheel matrix](phase3-wheel-matrix.md) ·
   [CI matrix analysis](phase3-ci-matrix-analysis.md) · [Release-cut workflow](release-cut-workflow.md)
-- [E4 wheel + portability receipts](../.cao-tasks/20261205-phase0-resume/e4-execution-result.md) ·
-  [E4 Agent37 leg](../.cao-tasks/20261205-phase0-resume/e4-a37-leg-result.md) ·
-  [Historical wheel artifact](../.cao-tasks/20261205-phase0-resume/postfix-linux-wheel-artifact/)
+- `E4 wheel + portability receipts` (`../.cao-tasks/20261205-phase0-resume/e4-execution-result.md`, transient session artifact) ·
+  `E4 Agent37 leg` (`../.cao-tasks/20261205-phase0-resume/e4-a37-leg-result.md`, transient session artifact) ·
+  `Historical wheel artifact` (`../.cao-tasks/20261205-phase0-resume/postfix-linux-wheel-artifact/`, transient session artifact)
 - Workflow: [`.github/workflows/rust.yml`](../.github/workflows/rust.yml) · Crate:
   [`memdio-rs/Cargo.toml`](../memdio-rs/Cargo.toml) · [Loader](../memdio_rs/_loader.py)

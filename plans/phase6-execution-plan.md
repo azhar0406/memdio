@@ -66,7 +66,7 @@
 
 ### 1e. `plans/` target (lean; see §5 decision Q5)
 
-`plans/` keeps a new `plans/README.md` index and archives stale phase records to `plans/archive/` **preserving filenames** (so the 49 `phase-plan` references still resolve). Current-phase files (`phase-plan.md`, `phase-plan-r5.md`, the `*-20261212` reviews, `phase6-docs-consolidation-plan.md`, `phase6-ops-docs.md`, `stale-claims-*.md`) are **leaf-moved only**, never renamed, so existing links are not broken.
+`plans/` keeps a new `plans/README.md` index and archives stale phase records to `plans/archive/` **preserving filenames** (so the 49 `phase-plan` references still resolve). Current-phase files (`phase-plan.md`, `phase-plan-r5.md`, the `*-20261212` reviews, `phase6-docs-consolidation-plan.md`, `phase6-ops-docs.md`, `stale-claims-*.md`) are **leaf-moved only**, never renamed, so existing links are not broken. **Note:** preserving basenames does not by itself guarantee parent-relative or inbound link resolution — resolution is verified against the executed-set evidence and the absolute link gate (prep §11), consistent with row 11 above.
 
 > Grep-derived reference counts for links that must be rewritten/verified when files move (excluding `.git/`, excluding the file itself):
 > `memdio-complete-plan` = **11**, `progress-checklist` = **10**, `MVP_PLAN` = **3**, `IMPLEMENTATION_PLAN` = **2**, `GEMINI` (all files) = **158**, `memdio-issues` = **75**, `phase-plan` (any file) = **236**.
@@ -87,9 +87,17 @@
 | 8 | `README.md` L18–26 (perf table) | inline-source **or** "UNVERIFIED" banner (see §5) | C2 | No relative links in README (`readme-link-check` L#4); only sourcing fix. |
 | 9 | `plans/phase-plan.md` D5 statements | insert dated D5 supersession addendum after the Phase 0 table's last row (historical D5 statements preserved, pre-insertion L55/L63/L75/L86; ops-docs L101/L126); no rewrite | C4 | fail-closed validator §3 of `plans/phase6-c4-prep-s23.md`; verify six-month-visible banner, three files absent, `.cao-tasks/20261205-phase0-resume/` absent |
 | 10 | `plans/review-phase-plan-r4-staleness-20261212.md` L75 | "11 live" → "8 live" (post-Claude-purge) | C3 | `plans/review-phase-plan-r4-staleness-20261212.md:75`; file archived by C3, fix-or-bump. |
-| 11 | ~236 flat `plans/*.md` (candidates regen dynamically) | `plans/archive/` (leaf moves only, preserve filenames) | C3 | Preserve filenames → `phase-plan` refs still resolve. |
+| 11 | `plans/` flat `.md` archive candidates — now the **executed C3 set** (3,029 leaf moves; dated note below) | `plans/archive/` (leaf moves only, preserve filenames) | C3 | Nothing to move again. C5/C6 verify the executed set (3,011 tracked + 18 plain-path adds) against authoritative per-file evidence (`git show e6e42d8 --name-status` + signed manifest content hashes) and fail closed on any stale hash/missing source; §7.1 rewrites are deferred source-side remediation and the absolute link gate (§11 of prep) must still reach exit 0 with `FAIL=0`/`WARN=0`. |
 | 12 | (none) | `plans/reference-manifest.txt` + update `plans/archive/CONSOLIDATION-SUMMARY.md` | C5 | Audit trail of every move (§3 item 5). |
 | 13 | (none) | `plans/archive/CONSOLIDATION-SUMMARY.md` (append-only execution log) | C5 | Catalogues decisions + move log (§3 item 6); governs the flat summary (decision v1797758846). |
+
+> **Supersession (2026-12-20, vote v1797778932 option A).** The C3 move (row 11) is now based on the
+> *actual executed* set — 3,029 leaf moves into `plans/archive/` (`git show e6e42d8 --name-status -M`;
+> pilot 100 + remainder 2929, per `plans/work-p6-c3-remainder-s38-result.md`), and the prep §2 frozen
+> 160-row premise is **superseded** (93 ARCHIVE CANDIDATE held / 64 KEEP LIVE / 3 DEFER/USER-GATED, all
+> unmoved; see the amended `plans/phase6-c5-prep-s23.md` §2 and `plans/work-p6-c5-c3-reconcile-s40.md`).
+> Nothing moves again here. C1 (rows 1–5), C2 (rows 6–8, closed-A outcome — no C2 move row) and C4
+> (row 9) are unchanged.
 
 **Not touched (frozen by archive — no edit, satisfies "zero stale claims"):**
 `.cao-tasks/20261205-phase0-resume/gate-ledger-recheck-20261211.md` and `HANDOFF-2026-12-11-supervisor-restart.md` hold the majority of the ACTIVE inventory claims (rust.yml MD5 `f93482fb…`, git-status `M .gitignore`, auth-packet header, etc.). They are archived records; D-006 already moved the 9 root artifacts there. Their claims are historical, not live.
@@ -160,7 +168,7 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 
 **Chunk C3 — Plans librarian**
 - **Owner role:** Plans librarian (Dev C).
-- **File set it may edit (disjoint):** `plans/README.md` (new) + leaf moves into `plans/archive/` (preserve filenames; **never rename active files**). No other file.
+- **File set it may edit (disjoint):** `plans/README.md` (new) + leaf moves into `plans/archive/` (preserve filenames; **never rename active files**). The C3 move set is the **executed** 3,029 rows (supersession note above; amended `plans/phase6-c5-prep-s23.md` §2) — not the frozen 160. No other file.
 - **Verification command:** `python3 scripts/check_relative_links.py` → `missing=0` for `plans/`; `git status --short` shows moves only, no renames of active `phase-plan*.md`.
 - **Dependencies:** none.
 
