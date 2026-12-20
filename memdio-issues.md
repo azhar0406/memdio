@@ -10,3 +10,4 @@
 - Supervisor `memdio encode` timed out (exit 124 after 25s) on the session-31 summary; no error text returned. Findings remain in status.md and files.
 - 2026-12-19 (session 33)
 - Reviewer `memdio encode` timed out after 60s (task tooling issue); non-secret review note later found via memdio search. No blocker.
+- 2026-12-19 s38: memdio encode timed out at 60s with no output; continued without it.

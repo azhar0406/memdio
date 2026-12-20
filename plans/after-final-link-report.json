@@ -1,0 +1,2373 @@
+{
+  "mode": "archive-warn",
+  "root": "/home/node/work/memdio",
+  "manifest": "plans/c3-archive-manifest.json",
+  "manifest_rows": 6034,
+  "scanned_files": 7650,
+  "total_targets": 986,
+  "ok": 594,
+  "warn": 6,
+  "fail": 386,
+  "live_fail": 386,
+  "live_warn": 0,
+  "archive_downgraded_warn": 6,
+  "archive_native_warn": 0,
+  "live_broken": [
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step3-mac-gate-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step2-mac-transfer-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 41,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 42,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 44,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 48,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 53,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 9,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 10,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 40,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/e6-acceptance-checklist.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 769,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 776,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 874,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 874,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 874,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1155,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1162,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1279,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1279,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1279,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1969,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 1976,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 2074,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 2074,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/work-p5-master-evidence-index-s24.md",
+      "line": 2074,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-linux-targets.md",
+      "line": 320,
+      "target": "phase3-wheel\u6781matrix.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-linux-targets.md",
+      "line": 374,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-linux-targets.md",
+      "line": 375,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-a37-leg-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-linux-targets.md",
+      "line": 376,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-linux-wheel-artifact/",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 32,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 34,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 46,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-wheel-matrix.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 18,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 21,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 26,
+      "target": "../.cao-tasks/20261205-phase0-resume/final-release-state-audit.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 62,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 63,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_exit_two_when_broken0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_skipped_directories_are_n0/good.md",
+      "line": 1,
+      "target": "also-broken.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_strict_promotes_warning_t0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_broken_image_is_fail0/a.md",
+      "line": 1,
+      "target": "images/missing.png",
+      "kind": "image"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_broken_link_is_fail0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_broken_reference_definiti0/a.md",
+      "line": 3,
+      "target": "missing.md",
+      "kind": "definition"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_legacy_plans_link_warns_n0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full4/test_json_output0/a.md",
+      "line": 1,
+      "target": "missing.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full/test_exit_two_when_broken0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full/test_skipped_directories_are_n0/good.md",
+      "line": 1,
+      "target": "also-broken.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full/test_strict_promotes_warning_t0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full/test_broken_image_is_fail0/a.md",
+      "line": 1,
+      "target": "images/missing.png",
+      "kind": "image"
+    },
+    {
+      "path": ".pytest-tmp/full/test_broken_link_is_fail0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full/test_broken_reference_definiti0/a.md",
+      "line": 3,
+      "target": "missing.md",
+      "kind": "definition"
+    },
+    {
+      "path": ".pytest-tmp/full/test_legacy_plans_link_warns_n0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full/test_json_output0/a.md",
+      "line": 1,
+      "target": "missing.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_exit_two_when_broken0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_skipped_directories_are_n0/good.md",
+      "line": 1,
+      "target": "also-broken.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_strict_promotes_warning_t0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_broken_image_is_fail0/a.md",
+      "line": 1,
+      "target": "images/missing.png",
+      "kind": "image"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_broken_link_is_fail0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_broken_reference_definiti0/a.md",
+      "line": 3,
+      "target": "missing.md",
+      "kind": "definition"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_legacy_plans_link_warns_n0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full3/test_json_output0/a.md",
+      "line": 1,
+      "target": "missing.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_exit_two_when_broken0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_skipped_directories_are_n0/good.md",
+      "line": 1,
+      "target": "also-broken.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_strict_promotes_warning_t0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_broken_image_is_fail0/a.md",
+      "line": 1,
+      "target": "images/missing.png",
+      "kind": "image"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_broken_link_is_fail0/a.md",
+      "line": 1,
+      "target": "nope.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_broken_reference_definiti0/a.md",
+      "line": 3,
+      "target": "missing.md",
+      "kind": "definition"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_legacy_plans_link_warns_n0/a.md",
+      "line": 1,
+      "target": "docs/history/legacy-plans/future.md",
+      "kind": "link"
+    },
+    {
+      "path": ".pytest-tmp/full2/test_json_output0/a.md",
+      "line": 1,
+      "target": "missing.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step3-mac-gate-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step2-mac-transfer-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 41,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 42,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 44,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 48,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 53,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 73,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 127,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 9,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 10,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 40,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-linux-targets.md",
+      "line": 320,
+      "target": "phase3-wheel\u6781matrix.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-linux-targets.md",
+      "line": 374,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-linux-targets.md",
+      "line": 375,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-a37-leg-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-linux-targets.md",
+      "line": 376,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-linux-wheel-artifact/",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 32,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 34,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 46,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-remote-runbook-mac.md",
+      "line": 27,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-wheel-rebuild-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/phase3-remote-runbook-mac.md",
+      "line": 29,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 18,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 21,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 26,
+      "target": "../.cao-tasks/20261205-phase0-resume/final-release-state-audit.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 62,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 63,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step3-mac-gate-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step2-mac-transfer-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 41,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 42,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 44,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 48,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 53,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 73,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 127,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 9,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 10,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 40,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 320,
+      "target": "phase3-wheel\u6781matrix.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 374,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 375,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-a37-leg-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 376,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-linux-wheel-artifact/",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 32,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 34,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 46,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-remote-runbook-mac.md",
+      "line": 27,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-wheel-rebuild-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/phase3-remote-runbook-mac.md",
+      "line": 29,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 18,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 21,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 26,
+      "target": "../.cao-tasks/20261205-phase0-resume/final-release-state-audit.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 62,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 63,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-final-s24/tree/phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step3-mac-gate-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 23,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-step2-mac-transfer-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 37,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 41,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 42,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 43,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 44,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 48,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 52,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-gate-a37-short.json",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 53,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 59,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 60,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-a37.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-verify-completion.md",
+      "line": 65,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-result-mac.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 73,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-abi3-decision.md",
+      "line": 127,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 8,
+      "target": "../.cao-tasks/20261205-phase0-resume/e5-preflight-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 9,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 10,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 40,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/e6-acceptance-checklist.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 320,
+      "target": "phase3-wheel\u6781matrix.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 374,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 375,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-a37-leg-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-linux-targets.md",
+      "line": 376,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-linux-wheel-artifact/",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 15,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 32,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 34,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 38,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 46,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 50,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/distribution-followup-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-execution-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-wheel-matrix.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/macos-ci-run-result.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-remote-runbook-mac.md",
+      "line": 27,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-wheel-rebuild-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/phase3-remote-runbook-mac.md",
+      "line": 29,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 14,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 18,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/rebuild-readiness-checklist.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 19,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/manifest-addendum-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 20,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 21,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 25,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 26,
+      "target": "../.cao-tasks/20261205-phase0-resume/final-release-state-audit.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 51,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 55,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 57,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 61,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 62,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 63,
+      "target": "../.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11-supervisor-restart.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-execution-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/e6-readiness-recheck-20261211.md",
+      "kind": "link"
+    },
+    {
+      "path": "phase5-results/source-snapshot-s24/tree/plans/release-cut-workflow.md",
+      "line": 67,
+      "target": "../.cao-tasks/20261205-phase0-resume/ci-status-20261211.md",
+      "kind": "link"
+    }
+  ],
+  "live_broken_warnings": [],
+  "archive_broken": [
+    {
+      "path": "plans/phase3-abi3-decision.md",
+      "line": 3,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-abi3-decision.md",
+      "line": 73,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-abi3-decision.md",
+      "line": 127,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-remote-runbook-mac.md",
+      "line": 27,
+      "target": "../.cao-tasks/20261205-phase0-resume/e4-wheel-rebuild-runbook.md",
+      "kind": "link"
+    },
+    {
+      "path": "plans/phase3-remote-runbook-mac.md",
+      "line": 29,
+      "target": "../.cao-tasks/20261205-phase0-resume/postfix-SOURCE_HASHES.txt",
+      "kind": "link"
+    },
+    {
+      "path": "plans/archive/work-p6-merge-map-check-j-s26.md",
+      "line": 46,
+      "target": "phase3-wheel\u6781matrix.md",
+      "kind": "link"
+    }
+  ],
+  "archive_broken_warnings": []
+}

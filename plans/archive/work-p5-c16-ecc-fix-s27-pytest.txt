@@ -1,0 +1,114 @@
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+............................................F...                         [100%]
+=================================== FAILURES ===================================
+___________________ TestRustSourceCompiles.test_cargo_build ____________________
+
+self = <tests.test_rust_extension.TestRustSourceCompiles object at 0x7413fd772090>
+
+    def test_cargo_build(self):
+        if shutil.which("cargo") is None:
+            pytest.skip("cargo not on PATH")
+        # Plain `cargo build` cannot link libpython here (pyo3 `extension-module`
+        # defers the link, so `pyo3_build_config` is not found in rlib form). The
+        # repo's supported build path is `maturin build --release` (which links
+        # correctly) with the pyo3 RUSTFLAGS workaround for the edge cases where
+        # plain cargo is used. We assert on maturin when available and otherwise
+        # on `cargo` with the RUSTFLAGS env.
+        maturin = shutil.which("maturin")
+        if maturin:
+            result = subprocess.run(
+                ["maturin", "build", "--release", "--interpreter", sys.executable],
+                cwd=MEMDIO_RS_DIR,
+                capture_output=True,
+                text=True,
+            )
+            assert result.returncode == 0, result.stderr
+            return
+        # Fallback: cargo with the pyo3 RUSTFLAGS workaround documented across the
+        # repo's checks. The macOS Homebrew Python 3.14 path is used; if it is not
+        # present, the test fails loudly rather than silently passing.
+        result = subprocess.run(
+            ["cargo", "build", "--release"],
+            cwd=MEMDIO_RS_DIR,
+            capture_output=True,
+            text=True,
+            env=dict(
+                os.environ,
+                PYO3_PYTHON=sys.executable,
+                RUSTFLAGS=(
+                    "-L native=/opt/homebrew/opt/python@3.14/"
+                    "Frameworks/Python.framework/Versions/3.14/lib "
+                    "-l python3.14"
+                ),
+            ),
+        )
+        assert "error[" not in result.stderr, result.stderr
+>       assert result.returncode == 0, result.stderr
+E       AssertionError:    Compiling target-lexicon v0.13.6
+E            Compiling proc-macro2 v1.0.107
+E            Compiling quote v1.0.47
+E            Compiling unicode-ident v1.0.27
+E            Compiling shlex v2.0.1
+E            Compiling find-msvc-tools v0.1.17
+E            Compiling vcpkg v0.2.15
+E            Compiling libc v0.2.191
+E            Compiling cc v1.13.0
+E            Compiling pkg-config v0.3.34
+E            Compiling crc32fast v1.5.6
+E         error: linking with `cc` failed: exit status: 1
+E           |
+E           = note: LC_ALL="C" PATH="/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.local/bin:/root/.local/bin:/root/.local/bin:/root/.local/lib/kache/shims:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.cargo/bin:/root/.local/bin:/root/.local/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/bin" VSLANG="1033" "cc" "-m64" "/home/node/tmp/rustcacC9qY/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bdynamic" "-lpython3.14" "-Wl,-Bstatic" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-6273572f18644c87.rlib,libpanic_unwind-267e668abf74a283.rlib,libobject-ec6154ccae37a33e.rlib,libmemchr-500edd5521c440d4.rlib,libaddr2line-86d8d9428792e8ef.rlib,libgimli-10f06487503767c2.rlib,librustc_demangle-6a38424de1e5bca5.rlib,libstd_detect-de9763ea1c19dca3.rlib,libhashbrown-a7f5bb2f736d3c49.rlib,librustc_std_workspace_alloc-7e368919bdc4a44c.rlib,libminiz_oxide-376454d49910c786.rlib,libadler-fa99f5692b5dce85.rlib,libunwind-91cafdaf16f7fe40.rlib,libcfg_if-f7ee3f1ea78d9dae.rlib,liblibc-d3a35665f881365a.rlib,liballoc-715bc629a88bca60.rlib,librustc_std_workspace_core-ae70165d1278cff7.rlib,libcore-406129d0e3fbc101.rlib,libcompiler_builtins-1af05515ab19524a.rlib}" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/lib" "-L" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/node/cargo-target/release/build/quote-d33868f2439d5d3e/build_script_build-d33868f2439d5d3e" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-debug" "-nodefaultlibs"
+E           = note: some arguments are omitted. use `--verbose` to show all linker arguments
+E           = note: /usr/bin/ld: cannot find -lpython3.14: No such file or directory
+E                   collect2: error: ld returned 1 exit status
+E                   
+E         
+E         error: could not compile `quote` (build script) due to 1 previous error
+E         warning: build failed, waiting for other jobs to finish...
+E         error: linking with `cc` failed: exit status: 1
+E           |
+E           = note: LC_ALL="C" PATH="/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.local/bin:/root/.local/bin:/root/.local/bin:/root/.local/lib/kache/shims:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.cargo/bin:/root/.local/bin:/root/.local/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/bin" VSLANG="1033" "cc" "-m64" "/home/node/tmp/rustcJqxCi2/symbols.o" "<3 object files omitted>" "-Wl,--as-needed" "-Wl,-Bdynamic" "-lpython3.14" "-Wl,-Bstatic" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-6273572f18644c87.rlib,libpanic_unwind-267e668abf74a283.rlib,libobject-ec6154ccae37a33e.rlib,libmemchr-500edd5521c440d4.rlib,libaddr2line-86d8d9428792e8ef.rlib,libgimli-10f06487503767c2.rlib,librustc_demangle-6a38424de1e5bca5.rlib,libstd_detect-de9763ea1c19dca3.rlib,libhashbrown-a7f5bb2f736d3c49.rlib,librustc_std_workspace_alloc-7e368919bdc4a44c.rlib,libminiz_oxide-376454d49910c786.rlib,libadler-fa99f5692b5dce85.rlib,libunwind-91cafdaf16f7fe40.rlib,libcfg_if-f7ee3f1ea78d9dae.rlib,liblibc-d3a35665f881365a.rlib,liballoc-715bc629a88bca60.rlib,librustc_std_workspace_core-ae70165d1278cff7.rlib,libcore-406129d0e3fbc101.rlib,libcompiler_builtins-1af05515ab19524a.rlib}" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/lib" "-L" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/node/cargo-target/release/build/proc-macro2-2e4eeb5fe7dc0347/build_script_build-2e4eeb5fe7dc0347" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-debug" "-nodefaultlibs"
+E           = note: some arguments are omitted. use `--verbose` to show all linker arguments
+E           = note: /usr/bin/ld: cannot find -lpython3.14: No such file or directory
+E                   collect2: error: ld returned 1 exit status
+E                   
+E         
+E         error: could not compile `proc-macro2` (build script) due to 1 previous error
+E         error: linking with `cc` failed: exit status: 1
+E           |
+E           = note: LC_ALL="C" PATH="/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.local/bin:/root/.local/bin:/root/.local/bin:/root/.local/lib/kache/shims:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.cargo/bin:/root/.local/bin:/root/.local/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/bin" VSLANG="1033" "cc" "-m64" "/home/node/tmp/rustc6V6e0Z/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bdynamic" "-lpython3.14" "-Wl,-Bstatic" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-6273572f18644c87.rlib,libpanic_unwind-267e668abf74a283.rlib,libobject-ec6154ccae37a33e.rlib,libmemchr-500edd5521c440d4.rlib,libaddr2line-86d8d9428792e8ef.rlib,libgimli-10f06487503767c2.rlib,librustc_demangle-6a38424de1e5bca5.rlib,libstd_detect-de9763ea1c19dca3.rlib,libhashbrown-a7f5bb2f736d3c49.rlib,librustc_std_workspace_alloc-7e368919bdc4a44c.rlib,libminiz_oxide-376454d49910c786.rlib,libadler-fa99f5692b5dce85.rlib,libunwind-91cafdaf16f7fe40.rlib,libcfg_if-f7ee3f1ea78d9dae.rlib,liblibc-d3a35665f881365a.rlib,liballoc-715bc629a88bca60.rlib,librustc_std_workspace_core-ae70165d1278cff7.rlib,libcore-406129d0e3fbc101.rlib,libcompiler_builtins-1af05515ab19524a.rlib}" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/lib" "-L" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/node/cargo-target/release/build/crc32fast-7e050a738eb83ed8/build_script_build-7e050a738eb83ed8" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-debug" "-nodefaultlibs"
+E           = note: some arguments are omitted. use `--verbose` to show all linker arguments
+E           = note: /usr/bin/ld: cannot find -lpython3.14: No such file or directory
+E                   collect2: error: ld returned 1 exit status
+E                   
+E         
+E         error: could not compile `crc32fast` (build script) due to 1 previous error
+E         error: linking with `cc` failed: exit status: 1
+E           |
+E           = note: LC_ALL="C" PATH="/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.local/bin:/root/.local/bin:/root/.local/bin:/root/.local/lib/kache/shims:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.cargo/bin:/root/.local/bin:/root/.local/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/bin" VSLANG="1033" "cc" "-m64" "/home/node/tmp/rustcvqwUif/symbols.o" "<6 object files omitted>" "-Wl,--as-needed" "-Wl,-Bdynamic" "-lpython3.14" "-Wl,-Bstatic" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-6273572f18644c87.rlib,libpanic_unwind-267e668abf74a283.rlib,libobject-ec6154ccae37a33e.rlib,libmemchr-500edd5521c440d4.rlib,libaddr2line-86d8d9428792e8ef.rlib,libgimli-10f06487503767c2.rlib,librustc_demangle-6a38424de1e5bca5.rlib,libstd_detect-de9763ea1c19dca3.rlib,libhashbrown-a7f5bb2f736d3c49.rlib,librustc_std_workspace_alloc-7e368919bdc4a44c.rlib,libminiz_oxide-376454d49910c786.rlib,libadler-fa99f5692b5dce85.rlib,libunwind-91cafdaf16f7fe40.rlib,libcfg_if-f7ee3f1ea78d9dae.rlib,liblibc-d3a35665f881365a.rlib,liballoc-715bc629a88bca60.rlib,librustc_std_workspace_core-ae70165d1278cff7.rlib,libcore-406129d0e3fbc101.rlib,libcompiler_builtins-1af05515ab19524a.rlib}" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/lib" "-L" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/node/cargo-target/release/build/libc-0e1e3dd5b5710b2b/build_script_build-0e1e3dd5b5710b2b" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-debug" "-nodefaultlibs"
+E           = note: some arguments are omitted. use `--verbose` to show all linker arguments
+E           = note: /usr/bin/ld: cannot find -lpython3.14: No such file or directory
+E                   collect2: error: ld returned 1 exit status
+E                   
+E         
+E         error: could not compile `libc` (build script) due to 1 previous error
+E         error: linking with `cc` failed: exit status: 1
+E           |
+E           = note: LC_ALL="C" PATH="/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.local/bin:/root/.local/bin:/root/.local/bin:/root/.local/lib/kache/shims:/root/.opencode/bin:/root/.opencode/bin:/usr/local/bin:/root/.opencode/bin:/root/.local/lib/kache/shims:/root/.local/lib/kache/shims:/root/.cargo/bin:/root/.local/bin:/root/.local/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/bin" VSLANG="1033" "cc" "-m64" "/home/node/tmp/rustck0DJNP/symbols.o" "<4 object files omitted>" "-Wl,--as-needed" "-Wl,-Bdynamic" "-lpython3.14" "-Wl,-Bstatic" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-6273572f18644c87.rlib,libpanic_unwind-267e668abf74a283.rlib,libobject-ec6154ccae37a33e.rlib,libmemchr-500edd5521c440d4.rlib,libaddr2line-86d8d9428792e8ef.rlib,libgimli-10f06487503767c2.rlib,librustc_demangle-6a38424de1e5bca5.rlib,libstd_detect-de9763ea1c19dca3.rlib,libhashbrown-a7f5bb2f736d3c49.rlib,librustc_std_workspace_alloc-7e368919bdc4a44c.rlib,libminiz_oxide-376454d49910c786.rlib,libadler-fa99f5692b5dce85.rlib,libunwind-91cafdaf16f7fe40.rlib,libcfg_if-f7ee3f1ea78d9dae.rlib,liblibc-d3a35665f881365a.rlib,liballoc-715bc629a88bca60.rlib,librustc_std_workspace_core-ae70165d1278cff7.rlib,libcore-406129d0e3fbc101.rlib,libcompiler_builtins-1af05515ab19524a.rlib}" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/lib" "-L" "/home/node/rootdata/.rustup/toolchains/1.85.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/node/cargo-target/release/build/target-lexicon-e650b2c81be1b89a/build_script_build-e650b2c81be1b89a" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,--strip-debug" "-nodefaultlibs"
+E           = note: some arguments are omitted. use `--verbose` to show all linker arguments
+E           = note: /usr/bin/ld: cannot find -lpython3.14: No such file or directory
+E                   collect2: error: ld returned 1 exit status
+E                   
+E         
+E         error: could not compile `target-lexicon` (build script) due to 1 previous error
+E         
+E       assert 101 == 0
+E        +  where 101 = CompletedProcess(args=['cargo', 'build', '--release'], returncode=101, stdout='', stderr='   Compiling target-lexicon ...urned 1 exit status\n          \n\nerror: could not compile `target-lexicon` (build script) due to 1 previous error\n').returncode
+
+tests/test_rust_extension.py:179: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rust_extension.py::TestRustSourceCompiles::test_cargo_build
+1 failed, 47 passed in 15.16s

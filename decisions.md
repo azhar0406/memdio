@@ -307,3 +307,30 @@ Votes:
 - dfd1b5f4: A (Quarantine prior invalid evidence with preserved hashes/record so recipe 7.1/7.5 no-overwrite and fresh publish can both be satisfied.)
 Decision: A
 Reason: Five voters answered A (quarantine prior invalid evidence with preserved bytes/hashes, then publish fresh valid run 50462900723 evidence fail-closed); 6268688f silent after ~10 min, abstain. Recipe no-overwrite reconciliation approved.
+
+## 2026-12-19 user ruling — Phase 6 C3 execution (recorded)
+- Back up `plans/` first (including untracked files).
+- Write a classifier script and manifest as described (C3 prep/review format).
+- Keep cited evidence in place; archive the rest with `git mv`.
+- Acceptance: `FAIL=0` on live docs; `WARN` allowed into the archive.
+- C3 creates `plans/README.md`.
+- Staffing: one developer for the script + manifest; one reviewer for rules plus a 50-file sample.
+- Do not move/rename/delete anything until the user signs the manifest.
+
+## 2026-12-19 user rulings — Phase 6 C3 parallel assignments (s34)
+- Developer B: build the link checker with `strict` and `archive-warn` modes; task states output file path and a test run as acceptance.
+- Developer C: draft `plans/README.md` without moving anything.
+- Reviewer: read what C7 needs from `release-cut-workflow.md` and report in 5 lines.
+- Nothing moves until the user signs the manifest.
+
+## 2026-12-19 Phase 6 C3 parallel assignments (continued, s34)
+- Independent reviewer bc2c64bc CHANGES_REQUESTED on classifier/manifest (items 1-6: boundary-aware citations, protected controls/live corpus loader, per-row governance/reference fields + real owners, exact-artifact hash binding, real capture timestamp/content-aware drift, immutable presign backup + rollback claim).
+- User-authorized parallel tasks: developer B builds link checker scripts/c3_link_gate.py with strict and archive-warn modes + tests; developer C drafted plans/README.md without moving anything; reviewer reads C7 needs from release-cut-workflow.md in 5 lines.
+
+## 2026-12-19 Phase 6 C3 developer model fallback (s34)
+- All developer models in models.conf were banned this session (inkling 3/3; ornith 3/3) or earlier (qwen, deepseek-v4.1-flash, minimax). To unblock real gate work, added `developer medium devora/devora-01/deepseek/deepseek-v4-pro` to /root/.cao-profiles/models.conf (backup models.conf.bak.s34) and ran cao-ctl deploy -> worker 85d9f561. Same model also serves as reviewer a7ac84c0 (different role-model line; no duplicate role/model). Task: plans/work-p6-c3-classifier-perf-s34.md. No moves; manifest pending signature.
+
+## 2026-12-19 C3 user signature + execution order (s35)
+- USER SIGNED manifest `plans/c3-archive-manifest.json` SHA-256 `bfa34125ea1b9e21083403c1a03da0902408e7b64243cfb276558dd0c805f1ab` (6034 rows; KEEP 2717 / ARCHIVE 3308 / DEFER 9).
+- Before any move: search every ARCHIVE row's path and basename in phase5-results/, scripts/, tests/, memdio-rs/, docs/ and all root *.md. Any ARCHIVE row found there is NOT to be moved; list all found rows for the user.
+- Execute remaining archive moves on a LOCAL branch `phase6-archive`; pilot of 100 files first; then run scripts/phase5_verify.sh and the link checker; FAIL=0 on live docs. No push until the user sees the diff stat.

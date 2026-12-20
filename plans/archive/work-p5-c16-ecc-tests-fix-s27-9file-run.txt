@@ -1,0 +1,584 @@
+# P5 C16 fix-run s29: nine-file parity suite (8 baseline files from plans/work-p5-postfix-parity-run-s27.txt run (1) + tests/test_ecc_decode_contract.py)
+# Capture: 2026-12-18T12:43:07Z UTC, repo /home/node/work/memdio, HEAD e1b9066, branch phase5-parity, user root
+
+## (A) MEMDIO_PARITY_REQUIRE=1 .venv/bin/python -m pytest -q tests/test_native_python_byte_parity.py tests/test_codec_parity_matrix.py tests/test_codec_determinism.py tests/test_ecc.py tests/test_loader_pipeline_parity.py tests/test_rust_dsp_cross_language.py tests/test_rust_loader_optin.py tests/test_reedsolo_dependency.py tests/test_ecc_decode_contract.py    (default basetemp)
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 48%]
+........EEEEFF.FF.F......s.............................................. [ 96%]
+.....                                                                    [100%]
+==================================== ERRORS ====================================
+________ ERROR at setup of test_locator_selects_new_native_when_present ________
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_locator_selects_new_native_when_present>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: The temporary directory /home/node/tmp/pytest-of-root is not owned by the current user. Fix this and try again.
+
+.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:936: OSError
+_________ ERROR at setup of test_locator_skips_old_only_no_false_pass __________
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_locator_skips_old_only_no_false_pass>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: The temporary directory /home/node/tmp/pytest-of-root is not owned by the current user. Fix this and try again.
+
+.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:936: OSError
+_________________ ERROR at setup of test_locator_new_beats_old _________________
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_locator_new_beats_old>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: The temporary directory /home/node/tmp/pytest-of-root is not owned by the current user. Fix this and try again.
+
+.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:936: OSError
+_______ ERROR at setup of test_rust_fixture_skips_when_no_new_extension ________
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_rust_fixture_skips_when_no_new_extension>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: The temporary directory /home/node/tmp/pytest-of-root is not owned by the current user. Fix this and try again.
+
+.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:936: OSError
+=================================== FAILURES ===================================
+___________________ test_optin_rust_activates_native_backend ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a8810>
+
+    @pytest.mark.skipif(not _native_available(), reason="native extension not installed")
+    def test_optin_rust_activates_native_backend(monkeypatch):
+        """MEMDIO_USE_RUST=1 with a native extension -> backend()=='rust',
+        using_rust() True, fallback_reason() None, and the native symbols are used."""
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST="1")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a8810>
+env_overrides = {'MEMDIO_USE_RUST': '1'}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+____________________ test_unset_optin_falls_back_to_python _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a6090>
+
+    @pytest.mark.skipif(not _native_available(), reason="native extension not installed")
+    def test_unset_optin_falls_back_to_python(monkeypatch):
+        """Without MEMDIO_USE_RUST the native extension is importable but NOT active:
+        the loader falls back to Python and explains why (opt-in disabled)."""
+>       module = _reload_loader(monkeypatch, )
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a6090>
+env_overrides = {}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+_______________ test_fallback_roundtrips_through_python_backend ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a8590>
+
+    def test_fallback_roundtrips_through_python_backend(monkeypatch):
+        """The pure-Python fallback backend round-trips correctly. This path is active
+        on a clean install (no native artifact), so it must work without skipping."""
+        # Force the fallback by unsetting the opt-in, regardless of whether a native
+        # extension happens to be installed in this environment.
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a8590>
+env_overrides = {'MEMDIO_USE_RUST': None}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+___________________ test_fallback_reason_present_when_python ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab0028d290>
+
+    def test_fallback_reason_present_when_python(monkeypatch):
+        """When Python is active, fallback_reason() is a non-empty string."""
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab0028d290>
+env_overrides = {'MEMDIO_USE_RUST': None}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+______________ test_native_distribution_is_separate_from_fallback ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a7750>
+
+    @pytest.mark.skipif(not _native_available(), reason="native extension not installed")
+    def test_native_distribution_is_separate_from_fallback(monkeypatch):
+        """The native extension ships as its own distribution (``memdio_rs_native``),
+        independent of the ``memdio_rs`` fallback package. A clean install of either
+        must not pull the other: installing the fallback must not require the native
+        wheel, and the loader only activates native on explicit opt-in.
+    
+        This verifies the separation that the loader's own code enforces (separate
+        top-level namespaces, opt-in activation). It complements the packaging note
+        in release-gaps-result.md that ``pip install memdio`` ships the fallback while
+        native requires the separately-built wheel.
+        """
+        # Two independent importable namespaces => two independent distributions.
+        import memdio_rs  # fallback
+        import memdio_rs_native  # native (present in this env)
+        assert memdio_rs.__name__ != memdio_rs_native.__name__
+        # The loader activates native only after an explicit opt-in, so a fresh
+        # (unset) environment falls back even though native is importable.
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ab002a7750>
+env_overrides = {'MEMDIO_USE_RUST': None}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_rust_loader_optin.py::test_optin_rust_activates_native_backend
+FAILED tests/test_rust_loader_optin.py::test_unset_optin_falls_back_to_python
+FAILED tests/test_rust_loader_optin.py::test_fallback_roundtrips_through_python_backend
+FAILED tests/test_rust_loader_optin.py::test_fallback_reason_present_when_python
+FAILED tests/test_rust_loader_optin.py::test_native_distribution_is_separate_from_fallback
+ERROR tests/test_rust_dsp_cross_language.py::test_locator_selects_new_native_when_present
+ERROR tests/test_rust_dsp_cross_language.py::test_locator_skips_old_only_no_false_pass
+ERROR tests/test_rust_dsp_cross_language.py::test_locator_new_beats_old - OSE...
+ERROR tests/test_rust_dsp_cross_language.py::test_rust_fixture_skips_when_no_new_extension
+5 failed, 139 passed, 1 skipped, 4 errors in 28.73s
+EXIT=1
+
+## (B) MEMDIO_PARITY_REQUIRE=1 .venv/bin/python -m pytest -q --basetemp=/home/node/tmp/opencode/pytest-basetemp-s29 tests/test_native_python_byte_parity.py tests/test_codec_parity_matrix.py tests/test_codec_determinism.py tests/test_ecc.py tests/test_loader_pipeline_parity.py tests/test_rust_dsp_cross_language.py tests/test_rust_loader_optin.py tests/test_reedsolo_dependency.py tests/test_ecc_decode_contract.py
+## (retry: default basetemp fails with the stale /home/node/tmp/pytest-of-root uid-ownership issue documented in plans/work-p5-postfix-parity-run-s27.txt run (1); the four ERROR lines above are that fixture issue, not new failures)
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 48%]
+............FF.FF.F......s.............................................. [ 96%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_optin_rust_activates_native_backend ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf044810>
+
+    @pytest.mark.skipif(not _native_available(), reason="native extension not installed")
+    def test_optin_rust_activates_native_backend(monkeypatch):
+        """MEMDIO_USE_RUST=1 with a native extension -> backend()=='rust',
+        using_rust() True, fallback_reason() None, and the native symbols are used."""
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST="1")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf044810>
+env_overrides = {'MEMDIO_USE_RUST': '1'}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+____________________ test_unset_optin_falls_back_to_python _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abefae050>
+
+    @pytest.mark.skipif(not _native_available(), reason="native extension not installed")
+    def test_unset_optin_falls_back_to_python(monkeypatch):
+        """Without MEMDIO_USE_RUST the native extension is importable but NOT active:
+        the loader falls back to Python and explains why (opt-in disabled)."""
+>       module = _reload_loader(monkeypatch, )
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abefae050>
+env_overrides = {}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+_______________ test_fallback_roundtrips_through_python_backend ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf0b0350>
+
+    def test_fallback_roundtrips_through_python_backend(monkeypatch):
+        """The pure-Python fallback backend round-trips correctly. This path is active
+        on a clean install (no native artifact), so it must work without skipping."""
+        # Force the fallback by unsetting the opt-in, regardless of whether a native
+        # extension happens to be installed in this environment.
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf0b0350>
+env_overrides = {'MEMDIO_USE_RUST': None}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+___________________ test_fallback_reason_present_when_python ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf07ad90>
+
+    def test_fallback_reason_present_when_python(monkeypatch):
+        """When Python is active, fallback_reason() is a non-empty string."""
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf07ad90>
+env_overrides = {'MEMDIO_USE_RUST': None}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+______________ test_native_distribution_is_separate_from_fallback ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf046a90>
+
+    @pytest.mark.skipif(not _native_available(), reason="native extension not installed")
+    def test_native_distribution_is_separate_from_fallback(monkeypatch):
+        """The native extension ships as its own distribution (``memdio_rs_native``),
+        independent of the ``memdio_rs`` fallback package. A clean install of either
+        must not pull the other: installing the fallback must not require the native
+        wheel, and the loader only activates native on explicit opt-in.
+    
+        This verifies the separation that the loader's own code enforces (separate
+        top-level namespaces, opt-in activation). It complements the packaging note
+        in release-gaps-result.md that ``pip install memdio`` ships the fallback while
+        native requires the separately-built wheel.
+        """
+        # Two independent importable namespaces => two independent distributions.
+        import memdio_rs  # fallback
+        import memdio_rs_native  # native (present in this env)
+        assert memdio_rs.__name__ != memdio_rs_native.__name__
+        # The loader activates native only after an explicit opt-in, so a fresh
+        # (unset) environment falls back even though native is importable.
+>       module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rust_loader_optin.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4abf046a90>
+env_overrides = {'MEMDIO_USE_RUST': None}
+
+    def _reload_loader(monkeypatch, **env_overrides):
+        """Return ``memdio_rs._loader`` reloaded under a controlled ``MEMDIO_USE_RUST``.
+    
+        ``MEMDIO_USE_RUST`` is set/popped per the overrides so the module re-reads it.
+        ``monkeypatch`` guarantees the environment is restored after the test, and we
+        re-fetch the module from ``sys.modules`` so the returned object is always the
+        freshly reloaded one (a prior test's ``import ... as`` binding would otherwise
+        see a stale copy). This makes the opt-in/default/fallback assertions independent
+        of test order or leaked global state.
+        """
+        for key, val in env_overrides.items():
+            if val is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, val)
+        # Reload in place (mutates the shared module), then return the canonical entry
+        # from sys.modules so callers never observe a stale reference.
+        import sys
+    
+>       module = importlib.reload(sys.modules["memdio_rs._loader"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'memdio_rs._loader'
+
+tests/test_rust_loader_optin.py:63: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_rust_loader_optin.py::test_optin_rust_activates_native_backend
+FAILED tests/test_rust_loader_optin.py::test_unset_optin_falls_back_to_python
+FAILED tests/test_rust_loader_optin.py::test_fallback_roundtrips_through_python_backend
+FAILED tests/test_rust_loader_optin.py::test_fallback_reason_present_when_python
+FAILED tests/test_rust_loader_optin.py::test_native_distribution_is_separate_from_fallback
+5 failed, 143 passed, 1 skipped in 27.63s
+EXIT=1
