@@ -85,8 +85,8 @@
 | 6 | `GEMINI.md` | delete **or** banner (see §5) | C2 | If deleted, update **16** `GEMINI` refs (`plans/phase6-docs-consolidation-plan.md` L31, L101, L121–L123). |
 | 7 | `memdio-issues.md` | keep-root **or** move to `docs/history/` (see §5) | C2 | **8** refs (`plans/phase6-docs-consolidation-plan.md` L36, L151, L250, L409). |
 | 8 | `README.md` L18–26 (perf table) | inline-source **or** "UNVERIFIED" banner (see §5) | C2 | No relative links in README (`readme-link-check` L#4); only sourcing fix. |
-| 9 | `plans/phase-plan.md` D5 row | fix "READY, NOT DELETED" → files deleted | C4 | `plans/stale-claims-recheck.md` claim #6 (file `plans/stale-claims-recheck.md`, "### 6. D5 Deletion Status — ACTIVE"); re-grep exact line at exec (`phase-plan.md` numbering shifted under concurrent edits). |
-| 10 | `plans/review-phase-plan-r4-staleness-20261212.md` L75 | "11 live" → "8 live" (post-Claude-purge) | C4/C3 | `plans/review-phase-plan-r4-staleness-20261212.md:75`; file archived by C3, fix-or-bump. |
+| 9 | `plans/phase-plan.md` D5 statements | insert dated D5 supersession addendum after the Phase 0 table's last row (historical D5 statements preserved, pre-insertion L55/L63/L75/L86; ops-docs L101/L126); no rewrite | C4 | fail-closed validator §3 of `plans/phase6-c4-prep-s23.md`; verify six-month-visible banner, three files absent, `.cao-tasks/20261205-phase0-resume/` absent |
+| 10 | `plans/review-phase-plan-r4-staleness-20261212.md` L75 | "11 live" → "8 live" (post-Claude-purge) | C3 | `plans/review-phase-plan-r4-staleness-20261212.md:75`; file archived by C3, fix-or-bump. |
 | 11 | ~236 flat `plans/*.md` (candidates regen dynamically) | `plans/archive/` (leaf moves only, preserve filenames) | C3 | Preserve filenames → `phase-plan` refs still resolve. |
 | 12 | (none) | `plans/reference-manifest.txt` + update `plans/archive/CONSOLIDATION-SUMMARY.md` | C5 | Audit trail of every move (§3 item 5). |
 | 13 | (none) | `plans/archive/phase0/CONSOLIDATION-SUMMARY.md` | C5 | Catalogues decisions + move log (§3 item 6). |
@@ -134,7 +134,7 @@ Expected output: **`missing=0`**. (Anchors to headings inside kept files are tol
 Run these **after** chunks 1–6. Each must pass to sign off.
 
 1. **Zero broken relative links.** `python3 scripts/check_relative_links.py` → `missing=0` (checker script at `scripts/check_relative_links.py`).
-2. **Zero stale claims from the inventory.** Re-run `plans/stale-claims-recheck.md`'s ACTIVE checks against the live tree. The only claim in a kept-live doc — `plans/phase-plan.md` D5 row (claim #6) — must be resolved **or** `phase-plan.md` archived. All other ACTIVE claims live in already-archived files (frozen).
+2. **Zero stale claims from the inventory.** Re-run `plans/stale-claims-recheck.md`'s ACTIVE checks against the live tree. The only claim in a kept-live doc — `plans/phase-plan.md` D5 row (claim #6) — must be **resolved by a dated supersession addendum** or `phase-plan.md` archived. All other ACTIVE claims live in already-archived files (frozen).
 3. **README quickstart runs.** The Installation block (`README.md` L28–34: `pip install -e .`, `pip install -e ".[search]"`, `.[benchmark]`, `.[llm]`) must execute. Verify with: `uv pip install -e . --dry-run` (in project `.venv`; no resolution error; drop `--dry-run` if unsupported and confirm exit 0).
 4. **No duplicated phase narrative.** `grep -rIn "Phase [0-9]" README.md status.md backlog.md decisions.md plans/phase-plan.md` shows the phase narrative anchored in **one** canonical place (`status.md` session ledger + `plans/phase-plan.md`); identical verbatim "Phase X" blocks are collapsed to the canonical copy and bannered (consolidation §6.3 "Session State Confusion").
 5. **Audit trail exists.** `plans/reference-manifest.txt` lists every `current → target` path; `plans/archive/phase0/CONSOLIDATION-SUMMARY.md` records decisions + move log.

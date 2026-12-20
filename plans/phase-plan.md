@@ -55,6 +55,20 @@ Sources read (all in-repo):
 | D5 duplicates | **READY, NOT DELETED** — 3 root files byte-identical and unreferenced; `rm` commands prepared; review APPROVED | `d5-deletion-readiness-20261211.md` |
 | C re-freeze | APPLIED (14/14 rows), 3 independent reviews APPROVED; manifest addendum append-only | `c-refreeze-*.md` |
 | Auth packet | updated draft written + reviewed APPROVED | `auth-packet-update-draft-20261211.md` |
+> **D5 supersession — 2026-12-17 (Phase 6 C4).** The D5 statements in this section are superseded:
+> the D5 row above ("READY, NOT DELETED", pre-insertion L55), the "D5 — delete 3 byte-identical
+> root duplicates" item in the user-authorization table (pre-insertion L63), and the "D5 deletion"
+> work-order step (pre-insertion L86). The three root
+> duplicates `e4-auth-runbook-path-consistency-review.md`, `e6-gate-run-checklist-draft.md` and
+> `manifest-pending-recheck.md` were deleted from the repo root and are **verified absent in this
+> checkout**; `.cao-tasks/20261205-phase0-resume/` (the historical copy location named by the older
+> text) is also absent from this checkout. Governing policy: `decisions.md` D-006 (L44–47: superseded
+> root artifacts are moved, not deleted); the authorization table above classes this deletion as
+> `destructive` and `user-only`, so the user's authorisation is the deletion authority. Historical record of the deletion and of the copies:
+> `status.md:159`; the copy statement is also quoted in `plans/stale-claims-recheck.md` §4.
+> The pointer `d5-deletion-readiness-20261211.md` is an **unavailable historical citation** (not
+> present in this checkout); the preserved evidence is the two tracked records named here.
+> Historical text above is preserved unrewritten per `plans/phase6-ops-docs.md` L101/L126.
 
 ## Blocked on explicit user authorization (do not start)
 

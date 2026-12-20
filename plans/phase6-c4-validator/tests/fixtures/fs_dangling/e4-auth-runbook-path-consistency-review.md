@@ -1,0 +1,1 @@
+/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_dangling/gone-target

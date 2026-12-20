@@ -1,0 +1,917 @@
+{
+  "suite": "p6-c4-validator-s39 rev2",
+  "utc_start": "2026-12-20T08:13:49Z",
+  "utc_end": "2026-12-20T08:13:50Z",
+  "root": "/home/node/work/memdio",
+  "branch": "phase6-archive",
+  "head": "34e5801e3853b8640c4e6ff9136c6b0827808951",
+  "porcelain": [
+    " M decisions.md",
+    " M phase5-results/c12-rust-verification-loop.txt",
+    " M phase5-results/c14-phase4-schema-fixture.json",
+    " M phase5-results/c8-native-green-run.txt",
+    " M phase5-results/c8-red-leg-scratch-venv.txt",
+    " M plans/phase6-execution-plan.md",
+    " M plans/stale-claims-recheck.md",
+    " M status.md",
+    "?? .memq-batch2.sh",
+    "?? .memq-pending.sh",
+    "?? .pytest-tmp/",
+    "?? \"2026-12-18 09:30:44\"",
+    "?? NEEDS_USER.md",
+    "?? memdio-rs-init-head.py",
+    "?? memdio-rs-lib-head.rs",
+    "?? plans/phase6-c4-validator/",
+    "?? plans/review-p6-c4-gate-amendments-s39-r2.md",
+    "?? plans/review-p6-c4-gate-amendments-s39.md",
+    "?? plans/review-p6-c4-validator-s39.md",
+    "?? plans/s33-worker-test.txt",
+    "?? plans/work-p5-c15-rerun-s27.txt",
+    "?? plans/work-p5-c16-probe-postfix.txt",
+    "?? plans/work-p5-c16-probe-prefix.txt",
+    "?? plans/work-p5-c16-probe2-postfix.txt",
+    "?? plans/work-p5-postfix-parity-run-s27.txt",
+    "?? plans/work-p6-c4-gate-amendments-s39.md",
+    "?? plans/work-p6-c4-validator-s39.md",
+    "?? plans/work-p6-c7-release-cut-read-s34.md",
+    "?? plans/work-p6-c7-release-cut-task-s34.md",
+    "?? tmp_c4_0.txt",
+    "?? tmp_c4_1.txt",
+    "?? tmp_c4_rust0.txt",
+    "?? tmp_c4_rust1.txt",
+    "?? tmp_c8_red_60.txt",
+    "?? verdict-tally-s26.txt"
+  ],
+  "staged": [],
+  "unstaged": [
+    "decisions.md",
+    "phase5-results/c12-rust-verification-loop.txt",
+    "phase5-results/c14-phase4-schema-fixture.json",
+    "phase5-results/c8-native-green-run.txt",
+    "phase5-results/c8-red-leg-scratch-venv.txt",
+    "plans/phase6-execution-plan.md",
+    "plans/stale-claims-recheck.md",
+    "status.md"
+  ],
+  "untracked": [
+    ".memq-batch2.sh",
+    ".memq-pending.sh",
+    ".pytest-tmp/",
+    "\"2026-12-18 09:30:44\"",
+    "NEEDS_USER.md",
+    "memdio-rs-init-head.py",
+    "memdio-rs-lib-head.rs",
+    "plans/phase6-c4-validator/",
+    "plans/review-p6-c4-gate-amendments-s39-r2.md",
+    "plans/review-p6-c4-gate-amendments-s39.md",
+    "plans/review-p6-c4-validator-s39.md",
+    "plans/s33-worker-test.txt",
+    "plans/work-p5-c15-rerun-s27.txt",
+    "plans/work-p5-c16-probe-postfix.txt",
+    "plans/work-p5-c16-probe-prefix.txt",
+    "plans/work-p5-c16-probe2-postfix.txt",
+    "plans/work-p5-postfix-parity-run-s27.txt",
+    "plans/work-p6-c4-gate-amendments-s39.md",
+    "plans/work-p6-c4-validator-s39.md",
+    "plans/work-p6-c7-release-cut-read-s34.md",
+    "plans/work-p6-c7-release-cut-task-s34.md",
+    "tmp_c4_0.txt",
+    "tmp_c4_1.txt",
+    "tmp_c4_rust0.txt",
+    "tmp_c4_rust1.txt",
+    "tmp_c8_red_60.txt",
+    "verdict-tally-s26.txt"
+  ],
+  "python": "Python 3.11.2",
+  "validator": "/home/node/work/memdio/plans/phase6-c4-validator/validator.py",
+  "validator_version": "c4-validator 1.1.0-s39r2",
+  "inputs": {
+    "plans/phase6-c4-validator/validator.py": {
+      "bytes": 13643,
+      "sha256": "431cd7199a8815d204baffb4b63612e4eac8725766b65bdbcd3be5d4c364f592"
+    },
+    "plans/phase6-c4-validator/tests/build_s39.py": {
+      "bytes": 7245,
+      "sha256": "10dbc2651bce5a0e088a4453eeb002b61730275a26965f77dbb2bb2d8f4440a2"
+    },
+    "plans/phase6-c4-validator/tests/run_tests.py": {
+      "bytes": 15914,
+      "sha256": "ee5e5c47672e84f37ae972c427c37819d50b9e1e4a59e146c78b7f23d373fbce"
+    },
+    "plans/phase6-c4-validator/tests/mock_eacces.py": {
+      "bytes": 977,
+      "sha256": "997c9545ebcb96db87d05939d4cf150d97da5411ee4e700a440d0e8a2c3fbc93"
+    },
+    "plans/phase6-c4-validator/tests/validator_template.py.tmpl": {
+      "bytes": 9716,
+      "sha256": "ca80101c98b9e65e1679e2a0ae124eaf4a9efa38c763b5c64e5acab003ca4938"
+    },
+    "plans/phase-plan.md": {
+      "bytes": 13200,
+      "sha256": "6249014830a5dffac698d153086df0893c4d08bf65ddd16417631119f3ebee8b"
+    },
+    "plans/stale-claims-recheck.md": {
+      "bytes": 20874,
+      "sha256": "260e6b63a9ae564892d195d4140c75d7fa23820286442ef775e241d8775cf594"
+    },
+    "decisions.md": {
+      "bytes": 54961,
+      "sha256": "3150c0eece2624bf558027dc5e29a7f01cd406e97959b55786758e39cf0f04d1"
+    },
+    "plans/phase6-c4-execution-checklist-fix-s24.md": {
+      "bytes": 18034,
+      "sha256": "e7ade60d3552d350b7aeab06d8595f7b507d4dafbbdfb8db5f6bc03a8897d8f2"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/decisions_missing.md": {
+      "bytes": 72,
+      "sha256": "565d48110cf20340e3c6cbdf487d3aac2e79d5b4b669842a5a6790718e30311c"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/decisions_ok.md": {
+      "bytes": 106,
+      "sha256": "097c7260f5e0c211e97ecb3a7b7967ef34065b57ac80c0ea030a7775926594dc"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/fs_clean/.keep": {
+      "bytes": 32,
+      "sha256": "1173f6a40fae042bbd9019f46fdab24e867e7f67cc1545874995984470266759"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/fs_present/.cao-tasks/20261205-phase0-resume/.keep": {
+      "bytes": 8,
+      "sha256": "14bca160a84ec9e8e5b25cb86ec8b0945f870b8781c8e94ef883b58d27b508db"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/fs_present/e6-gate-run-checklist-draft.md": {
+      "bytes": 33,
+      "sha256": "6b0128922bde8021a34ca265a8a34b7aa65d55769c0a61157e554be7d3e46822"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_altered_addendum.md": {
+      "bytes": 14560,
+      "sha256": "cf416d3f75bf1a751746d83a541238c6b2fa6dd83c3834f3be35d5dfdba075bb"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_copies_remain.md": {
+      "bytes": 14617,
+      "sha256": "189c6034e3d59c1473adb20a102cc7ab5cff9157b2a33423c02674daee2df3dc"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_crlf_addendum.md": {
+      "bytes": 14574,
+      "sha256": "0130718077358d82a6bc8060a7e025cee2f93ea202a177264fe2f84fe1044583"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_crlf_historical.md": {
+      "bytes": 14561,
+      "sha256": "8365f70f4f7a2541c8a2783b1433614b412594ba613bb4233bd198c4361dda4c"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_dup_addendum.md": {
+      "bytes": 15921,
+      "sha256": "1de562a77f8c3329e85dc0455cc123b516846a292059a55786b0192d40a5a74b"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_extra_blank.md": {
+      "bytes": 14561,
+      "sha256": "d38c9ce6b8113110232c30181cfa13995bfc6a7b64af469f5b3d415710e5955c"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_fifth_d5.md": {
+      "bytes": 14602,
+      "sha256": "28383bdff3f9ab16932122f1c80ffab2a84462c4dc35dbc0a63a0030a0a93320"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_glued.md": {
+      "bytes": 14559,
+      "sha256": "832c9e7b27fa6a36c1d57b975e8ac7748deef577892318c6a1f80d8bd100b920"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_intervening.md": {
+      "bytes": 14584,
+      "sha256": "dfd3bd8e6d8b6d84d06afd58154a718a16cc83d4c6a9203768befa17a436ce07"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_malformed_date.md": {
+      "bytes": 14560,
+      "sha256": "db5d6e5306d4aac161998e6f7a5b317e1d055393127f6887efd76fce6300a2c0"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_misplaced.md": {
+      "bytes": 14561,
+      "sha256": "fd9cc5d8bca0b9cb33cb1f16741cc1a23c09987a8fb96d1ea1b9c67215d129ec"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_mixed_endings.md": {
+      "bytes": 14562,
+      "sha256": "87aa48830b6dfc8ff590c3173d9114d2c190113dd0b18a62461da3632639b728"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/plan_not_utf8.bin": {
+      "bytes": 904,
+      "sha256": "ce964b16c8c0d5f5c8d72544ca079d355c3d0ac4e1f089b741b60c32ab7374da"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/post_plan.md": {
+      "bytes": 14560,
+      "sha256": "21fe8781239caa241ecb81afa646509ee1174c865765708516fea376065bdfbb"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/pre_plan.md": {
+      "bytes": 13200,
+      "sha256": "6249014830a5dffac698d153086df0893c4d08bf65ddd16417631119f3ebee8b"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/recheck_altered_replacement.md": {
+      "bytes": 20874,
+      "sha256": "699a39b92a4045249f14b9d0db3e8f52be626f477d2d04119ac6082128b88451"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/recheck_amended.md": {
+      "bytes": 20874,
+      "sha256": "260e6b63a9ae564892d195d4140c75d7fa23820286442ef775e241d8775cf594"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/recheck_live.md": {
+      "bytes": 19995,
+      "sha256": "d8cb406308b0f2c9cfcdfdba13b7f208e2be9a9ff47522ae24d8dd62b98870d7"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/recheck_negated.md": {
+      "bytes": 20086,
+      "sha256": "938e228ad56875cfe435fb3ccad561496a7e849986e8ec2907a1f70768fd3766"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/recheck_unrelated.md": {
+      "bytes": 20090,
+      "sha256": "102a2b7091bec6f6157db4cea41f2189e024a984c8dedb1d84346320649ac749"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/recheck_wrong_section.md": {
+      "bytes": 21713,
+      "sha256": "608841de39e3eb28bdc7bbe52f75d382ca39e350ba53bf8cf64d87c690071e0e"
+    },
+    "plans/phase6-c4-validator/tests/fixtures/seed.txt": {
+      "bytes": 16,
+      "sha256": "2fa094a71c4db3487671e0e47c06e35146c20603ae81fd2a7b37b60066d4585d"
+    }
+  },
+  "fs_evidence": {
+    "/home/node/work/memdio/e4-auth-runbook-path-consistency-review.md": "ENOENT(absent)",
+    "/home/node/work/memdio/e6-gate-run-checklist-draft.md": "ENOENT(absent)",
+    "/home/node/work/memdio/manifest-pending-recheck.md": "ENOENT(absent)",
+    "/home/node/work/memdio/.cao-tasks/20261205-phase0-resume": "ENOENT(absent)",
+    "/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean/e4-auth-runbook-path-consistency-review.md": "ENOENT(absent)",
+    "/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean/e6-gate-run-checklist-draft.md": "ENOENT(absent)",
+    "/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean/manifest-pending-recheck.md": "ENOENT(absent)",
+    "/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean/.cao-tasks/20261205-phase0-resume": "ENOENT(absent)"
+  },
+  "cases": [
+    {
+      "name": "positive_post_addendum",
+      "purpose": "approved block applied: must pass",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 0,
+      "expected_fails": [],
+      "actual_exit": 0,
+      "actual_fails": [],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: PASS\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "positive_decision_id",
+      "purpose": "P6 via parsed decision ID verified in designated record",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_unrelated.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 0,
+      "expected_fails": [],
+      "actual_exit": 0,
+      "actual_fails": [],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: PASS\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "pre_addendum_sim",
+      "purpose": "simulated pre-addendum copy on frozen baseline: fail closed",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/pre_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_live.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4a exactly one addendum block",
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date",
+        "P6 recheck section 4 exact approved amendment or verified decision reference",
+        "P8a addendum names e4-auth-runbook-path-consistency-review.md",
+        "P8a addendum names e6-gate-run-checklist-draft.md",
+        "P8a addendum names manifest-pending-recheck.md",
+        "P8b absence claims qualified in block",
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4a exactly one addendum block",
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date",
+        "P6 recheck section 4 exact approved amendment or verified decision reference",
+        "P8a addendum names e4-auth-runbook-path-consistency-review.md",
+        "P8a addendum names e6-gate-run-checklist-draft.md",
+        "P8a addendum names manifest-pending-recheck.md",
+        "P8b absence claims qualified in block",
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nFAIL P4a exactly one addendum block  count=0\nFAIL P4b addendum block bytes match approved block  no single block\nFAIL P4c addendum date is a real calendar date  no single block\nFAIL P4d addendum date equals captured execution date  no single block\nPASS P5 frozen D5 historical lines preserved exactly\nFAIL P6 recheck section 4 exact approved amendment or verified decision reference  section4_exact=False actual_sha=41dd0a19d759 expected_sha=d62256d54fac parsed_ids=[] unverified=[]\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nFAIL P8a addendum names e4-auth-runbook-path-consistency-review.md\nFAIL P8a addendum names e6-gate-run-checklist-draft.md\nFAIL P8a addendum names manifest-pending-recheck.md\nFAIL P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=-1 end=-1 heading=58 table_end=56\nRESULT: FAIL ['P4a exactly one addendum block', 'P4b addendum block bytes match approved block', 'P4c addendum date is a real calendar date', 'P4d addendum date equals captured execution date', 'P6 recheck section 4 exact approved amendment or verified decision reference', 'P8a addendum names e4-auth-runbook-path-consistency-review.md', 'P8a addendum names e6-gate-run-checklist-draft.md', 'P8a addendum names manifest-pending-recheck.md', 'P8b absence claims qualified in block', 'P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "live_direct_pre",
+      "purpose": "validator vs live tree; recheck \u00a74 already amended (P6 passes)",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --root .",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4a exactly one addendum block",
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date",
+        "P8a addendum names e4-auth-runbook-path-consistency-review.md",
+        "P8a addendum names e6-gate-run-checklist-draft.md",
+        "P8a addendum names manifest-pending-recheck.md",
+        "P8b absence claims qualified in block",
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4a exactly one addendum block",
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date",
+        "P8a addendum names e4-auth-runbook-path-consistency-review.md",
+        "P8a addendum names e6-gate-run-checklist-draft.md",
+        "P8a addendum names manifest-pending-recheck.md",
+        "P8b absence claims qualified in block",
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=.\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nFAIL P4a exactly one addendum block  count=0\nFAIL P4b addendum block bytes match approved block  no single block\nFAIL P4c addendum date is a real calendar date  no single block\nFAIL P4d addendum date equals captured execution date  no single block\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nFAIL P8a addendum names e4-auth-runbook-path-consistency-review.md\nFAIL P8a addendum names e6-gate-run-checklist-draft.md\nFAIL P8a addendum names manifest-pending-recheck.md\nFAIL P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=-1 end=-1 heading=58 table_end=56\nRESULT: FAIL ['P4a exactly one addendum block', 'P4b addendum block bytes match approved block', 'P4c addendum date is a real calendar date', 'P4d addendum date equals captured execution date', 'P8a addendum names e4-auth-runbook-path-consistency-review.md', 'P8a addendum names e6-gate-run-checklist-draft.md', 'P8a addendum names manifest-pending-recheck.md', 'P8b absence claims qualified in block', 'P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "usage_missing_date_arg",
+      "purpose": "missing --execution-date is a usage error",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR --execution-date is required (usage: c4-validator --execution-date YYYY-MM-DD [--plan P] [--recheck P] [--decisions P] [--root DIR])\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "usage_impossible_exec_date",
+      "purpose": "--execution-date 2026-02-30 is a usage error",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-02-30 --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR invalid --execution-date '2026-02-30': day is out of range for month\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "usage_unknown_flag",
+      "purpose": "unknown flag is a usage error",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean --nope",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "",
+      "stderr": "usage: c4-validator [-h] [--execution-date YYYY-MM-DD] [--plan PLAN]\n                    [--recheck RECHECK] [--decisions DECISIONS] [--root ROOT]\n                    [--version]\nc4-validator: error: unrecognized arguments: --nope\n",
+      "verdict": "PASS"
+    },
+    {
+      "name": "missing_plan_file",
+      "purpose": "PLAN path absent: IO error",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/does-not-exist.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_live.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR cannot read plan '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/does-not-exist.md': [Errno 2] No such file or directory: '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/does-not-exist.md'\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "missing_recheck_file",
+      "purpose": "RECHECK path absent: IO error",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/nope-recheck.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR cannot read recheck '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/nope-recheck.md': [Errno 2] No such file or directory: '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/nope-recheck.md'\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "missing_decisions_file",
+      "purpose": "DECISIONS path absent: IO error",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_live.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/nope-decisions.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR cannot read decisions '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/nope-decisions.md': [Errno 2] No such file or directory: '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/nope-decisions.md'\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "not_utf8_input",
+      "purpose": "invalid UTF-8 bytes: exit 2, decode failure reported",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_not_utf8.bin --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_live.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR plan '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_not_utf8.bin' is not valid UTF-8: 'utf-8' codec can't decode byte 0xff in position 900: invalid start byte\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "access_err_plan_is_dir",
+      "purpose": "PLAN is a directory (EISDIR, not ENOENT)",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_live.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR cannot read plan '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures': [Errno 21] Is a directory: '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures'\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "access_err_root_is_file",
+      "purpose": "ROOT is a regular file (ENOTDIR)",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_live.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/seed.txt",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/seed.txt\nERROR cannot stat '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/seed.txt/e4-auth-runbook-path-consistency-review.md': [Errno 20] Not a directory: '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/seed.txt/e4-auth-runbook-path-consistency-review.md' (absence is ENOENT only)\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "access_eacces_mock",
+      "purpose": "mock EACCES on duplicate path (unreadable, not absent)",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/tests/mock_eacces.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nERROR cannot stat '/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean/e4-auth-runbook-path-consistency-review.md': [Errno 13] Permission denied (mock EACCES on duplicate path) (absence is ENOENT only)\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "duplicates_present",
+      "purpose": "duplicate + copy dir still present: P1/P2/P8c fail",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_present",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P1 absent: e6-gate-run-checklist-draft.md",
+        "P2 .cao-tasks/20261205-phase0-resume absent",
+        "P8c filesystem state matches block absence claims"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P1 absent: e6-gate-run-checklist-draft.md",
+        "P2 .cao-tasks/20261205-phase0-resume absent",
+        "P8c filesystem state matches block absence claims"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_present\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nFAIL P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nFAIL P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nFAIL P8c filesystem state matches block absence claims  present=['e6-gate-run-checklist-draft.md', '.cao-tasks/20261205-phase0-resume']\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P1 absent: e6-gate-run-checklist-draft.md', 'P2 .cao-tasks/20261205-phase0-resume absent', 'P8c filesystem state matches block absence claims']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "dangling_symlink",
+      "purpose": "duplicate as dangling symlink: fail-closed present",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_dangling",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:49Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P1 absent: e4-auth-runbook-path-consistency-review.md",
+        "P8c filesystem state matches block absence claims"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P1 absent: e4-auth-runbook-path-consistency-review.md",
+        "P8c filesystem state matches block absence claims"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_dangling\nFAIL P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nFAIL P8c filesystem state matches block absence claims  present=['e4-auth-runbook-path-consistency-review.md']\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P1 absent: e4-auth-runbook-path-consistency-review.md', 'P8c filesystem state matches block absence claims']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "altered_addendum",
+      "purpose": "one-word alteration inside the block fails byte-compare",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_altered_addendum.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:49Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4b addendum block bytes match approved block"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4b addendum block bytes match approved block"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nFAIL P4b addendum block bytes match approved block  first-diff-line=14\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P4b addendum block bytes match approved block']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "duplicate_addendum",
+      "purpose": "second copy of the block: uniqueness cascade fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_dup_addendum.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4a exactly one addendum block",
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date",
+        "P8a addendum names e4-auth-runbook-path-consistency-review.md",
+        "P8a addendum names e6-gate-run-checklist-draft.md",
+        "P8a addendum names manifest-pending-recheck.md",
+        "P8b absence claims qualified in block",
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4a exactly one addendum block",
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date",
+        "P8a addendum names e4-auth-runbook-path-consistency-review.md",
+        "P8a addendum names e6-gate-run-checklist-draft.md",
+        "P8a addendum names manifest-pending-recheck.md",
+        "P8b absence claims qualified in block",
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nFAIL P4a exactly one addendum block  count=2\nFAIL P4b addendum block bytes match approved block  no single block\nFAIL P4c addendum date is a real calendar date  no single block\nFAIL P4d addendum date equals captured execution date  no single block\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nFAIL P8a addendum names e4-auth-runbook-path-consistency-review.md\nFAIL P8a addendum names e6-gate-run-checklist-draft.md\nFAIL P8a addendum names manifest-pending-recheck.md\nFAIL P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=-1 end=-1 heading=72 table_end=56\nRESULT: FAIL ['P4a exactly one addendum block', 'P4b addendum block bytes match approved block', 'P4c addendum date is a real calendar date', 'P4d addendum date equals captured execution date', 'P8a addendum names e4-auth-runbook-path-consistency-review.md', 'P8a addendum names e6-gate-run-checklist-draft.md', 'P8a addendum names manifest-pending-recheck.md', 'P8b absence claims qualified in block', 'P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "malformed_date",
+      "purpose": "2026-02-30 inside the block: invalid date + byte diff",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_malformed_date.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4b addendum block bytes match approved block",
+        "P4c addendum date is a real calendar date",
+        "P4d addendum date equals captured execution date"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nFAIL P4b addendum block bytes match approved block  first-diff-line=1\nFAIL P4c addendum date is a real calendar date  day is out of range for month\nFAIL P4d addendum date equals captured execution date  block=None captured=2026-12-17\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P4b addendum block bytes match approved block', 'P4c addendum date is a real calendar date', 'P4d addendum date equals captured execution date']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "stale_date",
+      "purpose": "valid but stale block date vs captured execution date",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-18 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4d addendum date equals captured execution date"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4d addendum date equals captured execution date"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-18 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nFAIL P4d addendum date equals captured execution date  block=2026-12-17 captured=2026-12-18\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P4d addendum date equals captured execution date']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "misplaced_addendum",
+      "purpose": "block after the Blocked heading: placement fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_misplaced.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=60 end=74 heading=58 table_end=56\nRESULT: FAIL ['P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "glued_no_trailer",
+      "purpose": "block glued to the heading: placement fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_glued.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=57 end=71 heading=71 table_end=56\nRESULT: FAIL ['P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "p9_extra_blank_before",
+      "purpose": "extra blank between table and block: placement fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_extra_blank.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=58 end=72 heading=73 table_end=56\nRESULT: FAIL ['P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "p9_intervening_content",
+      "purpose": "intervening line between table and block: placement fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_intervening.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P9 addendum at approved insertion point with approved context"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nFAIL P9 addendum at approved insertion point with approved context  start=58 end=72 heading=73 table_end=56\nRESULT: FAIL ['P9 addendum at approved insertion point with approved context']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "fifth_d5_line",
+      "purpose": "extra D5 statement breaks frozen-line preservation",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_fifth_d5.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P5 frozen D5 historical lines preserved exactly"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P5 frozen D5 historical lines preserved exactly"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nFAIL P5 frozen D5 historical lines preserved exactly  got=5\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P5 frozen D5 historical lines preserved exactly']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "copies_remain_plan",
+      "purpose": "unqualified 'copies remain': P7a fail + P7b diagnostic",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_copies_remain.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P7a no unqualified 'copies remain' in phase plan (whole file)"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P7a no unqualified 'copies remain' in phase plan (whole file)"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nFAIL P7a no unqualified 'copies remain' in phase plan (whole file)  lines=[201]\nDIAG P7b plan L201: The copies remain in the archive (fixture P7a trigger).\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL [\"P7a no unqualified 'copies remain' in phase plan (whole file)\"]\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "mapping_only_substring",
+      "purpose": "'mapping decision' substring cannot satisfy P6",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_unrelated.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_missing.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nFAIL P6 recheck section 4 exact approved amendment or verified decision reference  section4_exact=False actual_sha=156b4284dff0 expected_sha=d62256d54fac parsed_ids=['D-006'] unverified=['D-006']\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P6 recheck section 4 exact approved amendment or verified decision reference']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "wrong_section_id",
+      "purpose": "exact amendment text outside recheck section 4: P6 fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_wrong_section.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_missing.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nFAIL P6 recheck section 4 exact approved amendment or verified decision reference  section4_exact=False actual_sha=41dd0a19d759 expected_sha=d62256d54fac parsed_ids=['D-006'] unverified=['D-006']\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P6 recheck section 4 exact approved amendment or verified decision reference']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "p6_negated_markers",
+      "purpose": "negated non-replacement prose in \u00a74 must not pass",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_negated.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_missing.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nFAIL P6 recheck section 4 exact approved amendment or verified decision reference  section4_exact=False actual_sha=6cdaa14a4b5b expected_sha=d62256d54fac parsed_ids=['D-006'] unverified=['D-006']\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P6 recheck section 4 exact approved amendment or verified decision reference']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "p6_altered_replacement",
+      "purpose": "one-word change to the frozen \u00a74 amendment fails",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_altered_replacement.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_missing.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P6 recheck section 4 exact approved amendment or verified decision reference"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nFAIL P6 recheck section 4 exact approved amendment or verified decision reference  section4_exact=False actual_sha=c9ca01616e55 expected_sha=d62256d54fac parsed_ids=['D-006'] unverified=['D-006']\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P6 recheck section 4 exact approved amendment or verified decision reference']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "bytes_crlf_addendum",
+      "purpose": "CRLF bytes in the addendum block fail byte-compare",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_crlf_addendum.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4b addendum block bytes match approved block"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4b addendum block bytes match approved block"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nFAIL P4b addendum block bytes match approved block  first-diff-line=1\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nPASS P5 frozen D5 historical lines preserved exactly\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P4b addendum block bytes match approved block']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "bytes_crlf_historical",
+      "purpose": "CRLF byte on a frozen historical line fails P5",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_crlf_historical.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P5 frozen D5 historical lines preserved exactly"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P5 frozen D5 historical lines preserved exactly"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nPASS P4b addendum block bytes match approved block\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nFAIL P5 frozen D5 historical lines preserved exactly  got=4\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P5 frozen D5 historical lines preserved exactly']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "bytes_mixed_endings",
+      "purpose": "mixed endings in block + historical line fail both",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/plan_mixed_endings.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 1,
+      "expected_fails": [
+        "P4b addendum block bytes match approved block",
+        "P5 frozen D5 historical lines preserved exactly"
+      ],
+      "actual_exit": 1,
+      "actual_fails": [
+        "P4b addendum block bytes match approved block",
+        "P5 frozen D5 historical lines preserved exactly"
+      ],
+      "stdout": "c4-validator 1.1.0-s39r2 exec_date=2026-12-17 root=/home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean\nPASS P1 absent: e4-auth-runbook-path-consistency-review.md\nPASS P1 absent: e6-gate-run-checklist-draft.md\nPASS P1 absent: manifest-pending-recheck.md\nPASS P2 .cao-tasks/20261205-phase0-resume absent\nPASS P3 historical READY row preserved exactly once\nPASS P4a exactly one addendum block\nFAIL P4b addendum block bytes match approved block  first-diff-line=4\nPASS P4c addendum date is a real calendar date\nPASS P4d addendum date equals captured execution date\nFAIL P5 frozen D5 historical lines preserved exactly  got=4\nPASS P6 recheck section 4 exact approved amendment or verified decision reference\nPASS P7a no unqualified 'copies remain' in phase plan (whole file)\nDIAG P7b note: 'copies remain' present in recheck (owned by the frozen amendment)\nPASS P8a addendum names e4-auth-runbook-path-consistency-review.md\nPASS P8a addendum names e6-gate-run-checklist-draft.md\nPASS P8a addendum names manifest-pending-recheck.md\nPASS P8b absence claims qualified in block\nPASS P8c filesystem state matches block absence claims\nPASS P9 addendum at approved insertion point with approved context\nRESULT: FAIL ['P4b addendum block bytes match approved block', 'P5 frozen D5 historical lines preserved exactly']\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "tampered_selfhash",
+      "purpose": "tampered frozen-hash constant refuses (exit 2)",
+      "command": "/usr/bin/python3 /home/node/tmp/opencode/c4val-s39/validator_tampered.py --execution-date 2026-12-17 --plan /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/post_plan.md --recheck /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/recheck_amended.md --decisions /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/decisions_ok.md --root /home/node/work/memdio/plans/phase6-c4-validator/tests/fixtures/fs_clean",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 2,
+      "expected_fails": [],
+      "actual_exit": 2,
+      "actual_fails": [],
+      "stdout": "ERROR internal self-check failed: embedded addendum bytes do not match the frozen hash\n",
+      "stderr": "",
+      "verdict": "PASS"
+    },
+    {
+      "name": "version_flag",
+      "purpose": "--version prints version",
+      "command": "/usr/bin/python3 /home/node/work/memdio/plans/phase6-c4-validator/validator.py --version",
+      "cwd": "/home/node/work/memdio",
+      "utc_start": "2026-12-20T08:13:50Z",
+      "utc_end": "2026-12-20T08:13:50Z",
+      "expected_exit": 0,
+      "expected_fails": [],
+      "actual_exit": 0,
+      "actual_fails": [],
+      "stdout": "c4-validator 1.1.0-s39r2\n",
+      "stderr": "",
+      "verdict": "PASS"
+    }
+  ]
+}
