@@ -1,0 +1,1119 @@
+{
+  "schema": "c5-validator-test-results/v3",
+  "generated_at_utc": "2026-12-20T13:53:20Z",
+  "total_cases": 94,
+  "passed": 94,
+  "failed": 0,
+  "all_pass": true,
+  "cli_cases": 22,
+  "direct_cases": 72,
+  "cases": [
+    {
+      "name": "V1-preflight-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Preflight all stop conditions pass",
+      "cli_test": false,
+      "messages": [
+        "V1 PASS (preflight): 1 moves, 1 protected verified"
+      ]
+    },
+    {
+      "name": "V1-hash-mismatch",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Hash mismatch fails preflight",
+      "cli_test": false,
+      "messages": [
+        "V1 FAIL: 5 preflight stop conditions",
+        "  V1 FAIL: protected path missing: plans/phase-plan.md",
+        "  V1 FAIL: hash mismatch plans/test-a.md"
+      ]
+    },
+    {
+      "name": "V1-dst-collision",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Destination collision fails preflight",
+      "cli_test": false,
+      "messages": [
+        "V1 FAIL: 5 preflight stop conditions",
+        "  V1 FAIL: protected path missing: plans/phase-plan.md",
+        "  V1 FAIL: destination collision: plans/archive/test-a.md"
+      ]
+    },
+    {
+      "name": "V1-missing-c2-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing C2 decisions exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V1: C2 decisions path is required"
+      ]
+    },
+    {
+      "name": "V1-no-root-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing root exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V1 root: root is required"
+      ]
+    },
+    {
+      "name": "V1-no-date-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing expected date exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V1: expected execution date is required"
+      ]
+    },
+    {
+      "name": "V1-postmove-wrong-date",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Wrong manifest date fails",
+      "cli_test": false,
+      "messages": [
+        "V1 FAIL: manifest date 1999-01-01 != expected date 2026-12-20"
+      ]
+    },
+    {
+      "name": "V2-clean",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "All sources reconciled",
+      "cli_test": false,
+      "messages": [
+        "V2 PASS: 2 moves reconciled across manifest/log/fs/git"
+      ]
+    },
+    {
+      "name": "V2-missing-log-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing exec log exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V2: exec_log path is required"
+      ]
+    },
+    {
+      "name": "V2-short-log-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Two-column log exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V2: root is required"
+      ]
+    },
+    {
+      "name": "V2-dup-exec-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Duplicate exec op exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V2: root is required"
+      ]
+    },
+    {
+      "name": "V2-wrong-op-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Untracked with git mv exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V2: root is required"
+      ]
+    },
+    {
+      "name": "V2-no-root-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing root exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V2: root is required"
+      ]
+    },
+    {
+      "name": "V3-exact-content-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Exact hash match passes",
+      "cli_test": false,
+      "messages": [
+        "V3 PASS: 1 rows content-verified"
+      ]
+    },
+    {
+      "name": "V3-mismatch",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Hash mismatch no rewrites fails",
+      "cli_test": false,
+      "messages": [
+        "V3 FAIL: 1 content preservation failures",
+        "  V3 FAIL: hash mismatch no rewrites: plans/test-a.md"
+      ]
+    },
+    {
+      "name": "V3-dst-absent",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Destination absent fails",
+      "cli_test": false,
+      "messages": [
+        "V3 FAIL: 1 content preservation failures",
+        "  V3 FAIL: destination absent: plans/archive/test-a.md"
+      ]
+    },
+    {
+      "name": "V3-no-root-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing root exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V3: root is required"
+      ]
+    },
+    {
+      "name": "V4-R1-link-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "R1 link rewrite passes",
+      "cli_test": false,
+      "messages": [
+        "V4 PASS: 1 rewrites verified, 0 old-target occurrences in tree"
+      ]
+    },
+    {
+      "name": "V4-image-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Image rewrite passes",
+      "cli_test": false,
+      "messages": [
+        "V4 PASS: 1 rewrites verified, 0 old-target occurrences in tree"
+      ]
+    },
+    {
+      "name": "V4-definition-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Definition rewrite passes",
+      "cli_test": false,
+      "messages": [
+        "V4 PASS: 1 rewrites verified, 0 old-target occurrences in tree"
+      ]
+    },
+    {
+      "name": "V4-old-present",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Old target present fails",
+      "cli_test": false,
+      "messages": [
+        "V4 FAIL: 3 rewrite failures",
+        "  V4 FAIL: old target present plans/archive/test-a.md:3: ../phase-plan.md",
+        "  V4 FAIL: new target absent plans/archive/test-a.md:3: ../../phase-plan.md"
+      ]
+    },
+    {
+      "name": "V4-wrong-kind",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Wrong kind fails",
+      "cli_test": false,
+      "messages": [
+        "V4 FAIL: 1 rewrite failures",
+        "  V4 FAIL: kind mismatch plans/archive/test-a.md:3 expected link"
+      ]
+    },
+    {
+      "name": "V4-unresolved",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Unresolved new target fails",
+      "cli_test": false,
+      "messages": [
+        "V4 FAIL: 2 rewrite failures",
+        "  V4 FAIL: new target absent plans/archive/test-a.md:3: ../../phase-plan.md",
+        "  V4 FAIL: new target unresolved plans/archive/test-a.md:3 -> ../../phase-plan.md"
+      ]
+    },
+    {
+      "name": "V4-empty-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Empty rewrite set exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V4: submitted rewrite rows are required"
+      ]
+    },
+    {
+      "name": "V4-old-in-unlisted",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Old target in unlisted file fails",
+      "cli_test": false,
+      "messages": [
+        "V4 FAIL: 1 rewrite failures",
+        "  V4 FAIL: old target in plans/archive/unlisted.md:3: ../phase-plan.md"
+      ]
+    },
+    {
+      "name": "V5-clean",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "No new identities, FAIL=0 WARN=0",
+      "cli_test": false,
+      "messages": [
+        "V5 PASS: 0 new identities; FAIL=0 WARN=0; pre=0 post=0"
+      ]
+    },
+    {
+      "name": "V5-new-fail",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "New broken identity fails",
+      "cli_test": false,
+      "messages": [
+        "V5 FAIL: 1 new broken identities",
+        "  NEW: ('/r/b.md', 2, 'link', 'y.md', '/r/y.md')"
+      ]
+    },
+    {
+      "name": "V5-malformed-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Malformed JSON exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: cannot parse JSON: Expecting value: line 1 column 13 (char 12)"
+      ]
+    },
+    {
+      "name": "V5-missing-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing report exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V5 post_json: file not found: /home/node/work/memdio/plans/phase6-c5-validator/tests/fixtures/v5_missing/post.json"
+      ]
+    },
+    {
+      "name": "V5-counter-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Counter mismatch exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: checker JSON fail counter (1) != len(broken) (0)"
+      ]
+    },
+    {
+      "name": "V5-warn-absolute-gate",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Unchanged warning fails absolute gate",
+      "cli_test": false,
+      "messages": [
+        "V5 FAIL: absolute gate not green (FAIL=0 WARN=1)"
+      ]
+    },
+    {
+      "name": "V5-wrong-schema-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Wrong schema (findings not broken) exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: checker JSON missing required key 'root'"
+      ]
+    },
+    {
+      "name": "V6-valid",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Valid summary with operations+links",
+      "cli_test": false,
+      "messages": [
+        "V6 PASS: summary content verified"
+      ]
+    },
+    {
+      "name": "V6-token-only",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Token-only summary fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 4 summary failures",
+        "  V6: missing C2 decision id v1797758846",
+        "  V6: missing C4 edit phase-plan.md"
+      ]
+    },
+    {
+      "name": "V6-missing-c2",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Missing C2 decision id fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: missing C2 decision id v1797758846"
+      ]
+    },
+    {
+      "name": "V6-missing-operation",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Missing operation row fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: missing settled operation record for plans/test-a.md -> plans/archive/test-a.md"
+      ]
+    },
+    {
+      "name": "V6-broken-link",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Broken relative link fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: broken relative link L14 -> nonexistent.md"
+      ]
+    },
+    {
+      "name": "V7-clean",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Approved change present, evidence matches",
+      "cli_test": false,
+      "messages": [
+        "V7 PASS: 1 protected, 1 approved changes verified"
+      ]
+    },
+    {
+      "name": "V7-untracked-extra",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Unapproved untracked extra fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 2 tree hygiene failures",
+        "  V7 FAIL: unapproved change: extra.md",
+        "  V7 FAIL: approved change absent from tree/baseline diff: README.md"
+      ]
+    },
+    {
+      "name": "V7-protected-modified",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Protected file modified fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: protected modified: README.md"
+      ]
+    },
+    {
+      "name": "V7-no-root-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing root exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V7: root is required"
+      ]
+    },
+    {
+      "name": "V7-no-protected-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing protected exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V7 root: not a directory: /home/node/work/memdio/plans/phase6-c5-validator/tests/fixtures/v7_no_protected/repo"
+      ]
+    },
+    {
+      "name": "V7-no-approved-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Missing approved changes exits 2",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V7: approved_changes is required (explicit set)"
+      ]
+    },
+    {
+      "name": "CLI-no-inputs-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "No inputs exits 2",
+      "cli_test": true,
+      "messages": [
+        "V1 ERROR: V1 manifest: path is required",
+        "V2 ERROR: V2 manifest: path is required",
+        "V3 ERROR: V3 manifest: path is required"
+      ]
+    },
+    {
+      "name": "CLI-V1-no-root-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "V1 preflight no root exits 2",
+      "cli_test": true,
+      "messages": [
+        "V1 ERROR: V1 root: root is required",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "CLI-V1-no-date-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "V1 preflight no date exits 2",
+      "cli_test": true,
+      "messages": [
+        "V1 ERROR: V1: expected execution date is required",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "CLI-V1-preflight-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "V1 preflight exits 0",
+      "cli_test": true,
+      "messages": [
+        "V1 PASS (preflight): 1 moves, 1 protected verified",
+        "RESULT: PASS  pass=1 fail=0 error=0"
+      ]
+    },
+    {
+      "name": "CLI-V2-no-root-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "V2 no root exits 2",
+      "cli_test": true,
+      "messages": [
+        "V2 ERROR: V2: root is required",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "CLI-V5-malformed-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "V5 malformed exits 2",
+      "cli_test": true,
+      "messages": [
+        "V5 ERROR: cannot parse JSON: Expecting value: line 1 column 13 (char 12)",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "CLI-V5-wrong-schema-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "V5 wrong schema exits 2",
+      "cli_test": true,
+      "messages": [
+        "V5 ERROR: checker JSON missing required key 'root'",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "CLI-V7-no-approved-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "V7 no approved changes exits 2",
+      "cli_test": true,
+      "messages": [
+        "V7 ERROR: V7: approved_changes is required (explicit set)",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "CLI-live-preflight-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Live preflight truthfully blocked exit 2",
+      "cli_test": true,
+      "messages": [
+        "V1 ERROR: V1 manifest: path is required",
+        "V2 ERROR: V2 manifest: path is required",
+        "V3 ERROR: V3 manifest: path is required"
+      ]
+    },
+    {
+      "name": "G1-V6-omitted-c2-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Omitted expected C2 set cannot pass",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V6: expected C2 IDs are required"
+      ]
+    },
+    {
+      "name": "G1-V6-omitted-c4-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Omitted expected C4 set cannot pass",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: V6: expected C4 edits are required"
+      ]
+    },
+    {
+      "name": "G1-CLI-V6-omitted-c2-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "CLI without --expected-c2-ids exits 2",
+      "cli_test": true,
+      "messages": [
+        "V6 ERROR: V6: expected C2 IDs are required",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "G1-CLI-V6-omitted-c4-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "CLI without --expected-c4-edits exits 2",
+      "cli_test": true,
+      "messages": [
+        "V6 ERROR: V6: expected C4 edits are required",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "G6-V6-wrong-date",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Summary without expected date fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: missing actual date 2026-12-20"
+      ]
+    },
+    {
+      "name": "G6-V6-flat-pointer-missing",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Missing flat-draft pointer fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: missing flat-draft pointer"
+      ]
+    },
+    {
+      "name": "G6-V6-duplicate-op",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Duplicate settled operation record fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: duplicate settled operation record x2: plans/test-a.md -> plans/archive/test-a.md"
+      ]
+    },
+    {
+      "name": "G6-V6-extra-op",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Extra unapproved operation record fails",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: extra operation record not in manifest: plans/evil.md -> plans/archive/evil.md"
+      ]
+    },
+    {
+      "name": "G6-V6-proposed-only",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Proposed-only record is not settled",
+      "cli_test": false,
+      "messages": [
+        "V6 FAIL: 2 summary failures",
+        "  V6: missing settled operation record for plans/test-a.md -> plans/archive/test-a.md (proposed-only, not settled)",
+        "  V6: forbidden non-settled evidence (proposed record) in final summary: plans/test-a.md -> plans/archive/test-a.md"
+      ]
+    },
+    {
+      "name": "G2-real-prep-sec7-grammar",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Real prep parses incl open owner row 68",
+      "cli_test": false,
+      "messages": [
+        "sec7 rows=69 row68_open=True"
+      ]
+    },
+    {
+      "name": "G2-CLI-V1-real-prep-past-sec7",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Real-prep V1 parses fully and fails on fs checks, not parsing",
+      "cli_test": true,
+      "messages": [
+        "  V1 FAIL: source missing: docs/history/IMPLEMENTATION_PLAN.md",
+        "  V1 FAIL: source missing: docs/history/MVP_PLAN.md",
+        "  V1 FAIL: source missing: docs/history/memdio-complete-plan.md"
+      ]
+    },
+    {
+      "name": "G2-C1-malformed-table-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Malformed C1 table is fail-closed, not skipped",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: sec4 line 1: bad sha256"
+      ]
+    },
+    {
+      "name": "G2-sec7-bad-owner-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Unknown owner token rejected",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: sec7 bad owner 'C5'"
+      ]
+    },
+    {
+      "name": "G3-V2-no-rename-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "No rename evidence for tracked git mv fails",
+      "cli_test": false,
+      "messages": [
+        "V2 FAIL: 2 reconciliation failures",
+        "  V2 FAIL: 1 required Git rename pairs absent (tracked git mv without rename evidence)",
+        "    missing rename evidence: plans/test-a.md -> plans/archive/test-a.md"
+      ]
+    },
+    {
+      "name": "G3-V2-staged-rename-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Staged rename evidence satisfies V2",
+      "cli_test": false,
+      "messages": [
+        "V2 PASS: 1 moves reconciled across manifest/log/fs/git"
+      ]
+    },
+    {
+      "name": "G3-V2-untracked-mv-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Untracked plain mv passes without rename",
+      "cli_test": false,
+      "messages": [
+        "V2 PASS: 1 moves reconciled across manifest/log/fs/git"
+      ]
+    },
+    {
+      "name": "G3-V2-legal-space-rename-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Rename with spaces round-trips NUL-safe",
+      "cli_test": false,
+      "messages": [
+        "V2 PASS: 1 moves reconciled across manifest/log/fs/git"
+      ]
+    },
+    {
+      "name": "G3-V2-git-failure-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Git command failure is hard error",
+      "cli_test": false,
+      "messages": [
+        "ValidatorError: git status --porcelain=v2 -z failed: Command '['git', 'status', '--porcelain=v2', '-z']' returned non-zero exit status 128."
+      ]
+    },
+    {
+      "name": "G4-V4-independent-owner-mismatch",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Independent approved set rejects owner change",
+      "cli_test": false,
+      "messages": [
+        "V4 FAIL: 1 rewrite failures",
+        "  V4 FAIL: row 1 owner mismatch approved 'C3' vs executed 'C6'"
+      ]
+    },
+    {
+      "name": "G4-CLI-V4-missing-approved-exit2",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "description": "Submitted table cannot approve itself",
+      "cli_test": true,
+      "messages": [
+        "V4 ERROR: V4: approved rewrite rows are required (independent source)",
+        "RESULT: FAIL  pass=0 fail=0 error=1"
+      ]
+    },
+    {
+      "name": "G4-CLI-V4-owner-mismatch-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "CLI compares approved vs submitted both ways",
+      "cli_test": true,
+      "messages": [
+        "V4 FAIL: 1 rewrite failures",
+        "  V4 FAIL: row 1 owner mismatch approved 'C3' vs executed 'C2'",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "G7-V7-approved-missing-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Approved-but-absent change fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: approved change absent from tree/baseline diff: README.md"
+      ]
+    },
+    {
+      "name": "G7-V7-wrong-content-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Allowed label cannot bless arbitrary content",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: content does not match authoritative evidence: README.md"
+      ]
+    },
+    {
+      "name": "G7-V7-deletion-unapproved-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Unapproved deletion fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: unapproved change: keep.md"
+      ]
+    },
+    {
+      "name": "G7-V7-rename-ok",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Rename approved on both sides passes",
+      "cli_test": false,
+      "messages": [
+        "V7 PASS: 1 protected, 2 approved changes verified"
+      ]
+    },
+    {
+      "name": "G7-V7-committed-unapproved-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Committed rename without approval fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 2 tree hygiene failures",
+        "  V7 FAIL: unapproved change: a.md",
+        "  V7 FAIL: unapproved change: b.md"
+      ]
+    },
+    {
+      "name": "G8-R8-incidental-runtime-fails",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Incidental RuntimeError can never pass as exit 2",
+      "cli_test": false,
+      "messages": [
+        "probe_passed=False raised=RuntimeError"
+      ]
+    },
+    {
+      "name": "G8-R8-expected-error-maps",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Defined ValidatorError maps to exit 2 with class assert",
+      "cli_test": false,
+      "messages": [
+        "error class asserted"
+      ]
+    },
+    {
+      "name": "R4-G4-CLI-CLI-settled-C3-vs-open-approved",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Open approved row accepts executed C3",
+      "cli_test": true,
+      "messages": [
+        "V4 PASS: 1 rewrites verified, 0 old-target occurrences in tree",
+        "RESULT: PASS  pass=1 fail=0 error=0"
+      ]
+    },
+    {
+      "name": "R4-G4-CLI-settled-C4-vs-open-approved",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Open approved row accepts executed C4",
+      "cli_test": true,
+      "messages": [
+        "V4 PASS: 1 rewrites verified, 0 old-target occurrences in tree",
+        "RESULT: PASS  pass=1 fail=0 error=0"
+      ]
+    },
+    {
+      "name": "R4-G4-CLI-unresolved-submitted-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Open submitted execution owner rejected",
+      "cli_test": true,
+      "messages": [
+        "V4 FAIL: 1 rewrite failures",
+        "  V4 FAIL: row 1 submitted execution owner unresolved (open assignment is not an executed owner)",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "R4-G4-CLI-wrong-owner-vs-open-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Executed C6 owner outside open C3/C4 alternatives rejected",
+      "cli_test": true,
+      "messages": [
+        "V4 FAIL: 1 rewrite failures",
+        "  V4 FAIL: row 1 executed owner 'C6' not an authorized settled alternative of open assignment 'C3 or C4 (assignment open)'",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "R4-G6-CLI-proposed-coexisting-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Extra proposed record alongside all settled rows fails",
+      "cli_test": true,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: forbidden non-settled evidence (proposed record) in final summary: plans/evil.md -> plans/archive/evil.md",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "R4-G6-CLI-proposed-only-replacement-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Proposed-only replacing settled row fails",
+      "cli_test": true,
+      "messages": [
+        "  V6: missing settled operation record for plans/test-a.md -> plans/archive/test-a.md (proposed-only, not settled)",
+        "  V6: forbidden non-settled evidence (proposed record) in final summary: plans/test-a.md -> plans/archive/test-a.md",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "R4-G6-CLI-proposed-duplicate-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Duplicate proposed records fail",
+      "cli_test": true,
+      "messages": [
+        "  V6: forbidden non-settled evidence (proposed record) in final summary: plans/evil.md -> plans/archive/evil.md",
+        "  V6: duplicate proposed record x2: plans/evil.md -> plans/archive/evil.md",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "R4-G6-CLI-extra-settled-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Settled record extra to manifest fails",
+      "cli_test": true,
+      "messages": [
+        "V6 FAIL: 1 summary failures",
+        "  V6: extra operation record not in manifest: plans/evil2.md -> plans/archive/evil2.md",
+        "RESULT: FAIL  pass=0 fail=1 error=0"
+      ]
+    },
+    {
+      "name": "R4-G7-committed-addition-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Committed unapproved addition fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: unapproved change: evil.md"
+      ]
+    },
+    {
+      "name": "R4-G7-committed-modification-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Committed unapproved modification fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: unapproved change: other.md"
+      ]
+    },
+    {
+      "name": "R4-G7-committed-deletion-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Committed unapproved deletion fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 1 tree hygiene failures",
+        "  V7 FAIL: unapproved change: other.md"
+      ]
+    },
+    {
+      "name": "R4-G7-allowed-protected-exact-content",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Protected path with exact allowed content passes",
+      "cli_test": false,
+      "messages": [
+        "V7: allowed C4 edit on protected path verified by exact authoritative content: README.md",
+        "V7 PASS: 1 protected, 1 approved changes verified"
+      ]
+    },
+    {
+      "name": "R4-G7-allowed-protected-wrong-content-exit1",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "passed": true,
+      "description": "Protected allowed-path edit with wrong content fails",
+      "cli_test": false,
+      "messages": [
+        "V7 FAIL: 2 tree hygiene failures",
+        "  V7 FAIL: protected modified: README.md",
+        "  V7 FAIL: content does not match authoritative evidence: README.md"
+      ]
+    },
+    {
+      "name": "R4-G8-unspecified-error-class-fails",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "description": "Undeclared error class cannot pass an exit-2 case",
+      "cli_test": false,
+      "messages": [
+        "unspecified class marked FAIL"
+      ]
+    }
+  ]
+}

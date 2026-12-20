@@ -26,15 +26,14 @@ verification, the absolute link gate, and the resolved summary path.
 | 2 | C5 record from actual completed work, all chunks, contingent C2, pre-move vs actual log | §4 C1, §5 C2 (contingent), §6 C4, plus §2 for C3. §9 requires a C3-produced per-file execution log and compares it three ways with the frozen table and the tree. §12 records real dates only. |
 | 3 | every impacted reference rewrite, incl. the 10 newly found sibling links | §7: 67 outbound rewrites (57 `../` + the 10 sibling links, exact file:line rows), 1 inbound rewrite, 1 typo repair, C1 = 0, C2 = 0 links, plus the non-link path-mention audit the checker cannot see. |
 | 4 | replace count/regex checks with fail-closed set/content checks | §10: seven validators (V1–V7) that parse the frozen table and the manifest by exact grammar, compare (source, destination) sets in both directions, reject duplicates/extras/omissions/invalid lines, verify destination existence, source disposition and content by sha256 *including exact inverse-rewrite reconstruction*, and verify rewrite identity and resolvability. `git status | grep R | wc -l` and the permissive `.*` regex are removed entirely. |
-| 5 | keep absolute gate, reconcile summary path/ownership | §11: the gate is `--root . --strict` **exit 0 with FAIL=0 WARN=0**; no delta language. §12 resolves the path conflict: governing file is `plans/archive/phase0/CONSOLIDATION-SUMMARY.md` (the only path in the approved execution plan and C5's declared file set); the existing flat `plans/archive/CONSOLIDATION-SUMMARY.md` is preserved untouched as the pre-existing draft and its 11 catalogued rows are carried forward into the governing file. |
+| 5 | keep absolute gate, reconcile summary path/ownership | §11: the gate is `--root . --strict` **exit 0 with FAIL=0 WARN=0**; no delta language. §12 resolves the path conflict (decision v1797758846, closed A): the flat `plans/archive/CONSOLIDATION-SUMMARY.md` governs; C5 owns an append-only execution log on it and preserves the existing 2,453 B draft byte-for-byte. The `plans/archive/phase0/` summary path is retired and not created. |
 
 ---
 
 ## 1. Governing rules
 
 1. C5 owns exactly two writable paths (execution plan §4, chunk C5): `plans/reference-manifest.txt`
-   and `plans/archive/phase0/CONSOLIDATION-SUMMARY.md`. It creates no other file. Directory
-   `plans/archive/phase0/` may be created as the parent of the second path.
+   and `plans/archive/CONSOLIDATION-SUMMARY.md` (decision v1797758846, closed A: flat governs). It creates no other file and preserves the existing draft byte-for-byte.
 2. C5 never moves anything. C1/C2/C3 move; C4 edits claims. C5 records, verifies, and refuses to
    sign off when the tree disagrees with the approved set.
 3. C5 is blocked until C1–C4 have completed or been explicitly waived, the C2 user decisions (§5)
@@ -690,30 +689,29 @@ python3 scripts/check_relative_links.py --root . --strict   # must print FAIL=0 
 - The gate is absolute: **exit 0 with `FAIL=0` and `WARN=0`**. A non-increasing count is not
   acceptance and no longer appears in this procedure.
 - Today the tree is `OK=132 WARN=0 FAIL=86` (85 vanished `.cao-tasks` targets + the §7.2 typo).
-  Exit 0 therefore requires the reviewed fixes in `plans/phase6-link-fix-plan-s23.md`: the narrow
-  target-side skip for `.cao-tasks` (C6, `SKIP=83`, neutral for exit status), the typo repair and
-  the two repoints. Until that lands, **C5 sign-off is blocked**; the correct action is to report
-  blocked, not to weaken the gate.
+  Exit 0 therefore requires the reviewed source-side repairs in `plans/phase6-link-fix-plan-s23.md`
+  under approved ownership — the typo R4 repair, the two repoints, and retirement of the `.cao-tasks`
+  links at their citing sources — while checker policy stays unchanged and no broad exclusions are
+  applied. Until those land, **C5 sign-off is blocked**; the correct action is to report blocked, not
+  to weaken the gate.
 - After the gate passes, V5 still runs: no new broken identities may appear even while the count
-  moves from 86 to 0. `git ls-files .cao-tasks | wc -l` must be 0 (the assumption behind the skip).
+  moves from 86 to 0. `git ls-files .cao-tasks | wc -l` must be 0 (the `.cao-tasks` links are retired
+  at their citing sources under the source-only route, not skipped).
 
 ---
 
 ## 12. `CONSOLIDATION-SUMMARY.md` — path and ownership resolution
 
-**Conflict:** `plans/phase6-execution-plan.md` (§4 chunk C5, §8 check 5, §2 row 13) names
-`plans/archive/phase0/CONSOLIDATION-SUMMARY.md`; the tree has `plans/archive/CONSOLIDATION-SUMMARY.md`
-(2 453 B, untracked, already cataloguing 11 rows). `plans/phase6-c3-prep-s23.md` §4 says C5 appends to
-the flat stub.
+**Conflict:** `plans/phase6-execution-plan.md` (§2 row 13, §3 check 5, §4 chunk C5) and this prep
+named the phase0 summary path under `plans/archive/phase0/`, while the tree ships the flat
+`plans/archive/CONSOLIDATION-SUMMARY.md` (2 453 B, tracked, already cataloguing 11 rows).
 
-**Resolution (governing):** `plans/archive/phase0/CONSOLIDATION-SUMMARY.md`, because it is the only
-path in the approved execution plan and it is inside C5's declared file set. C5:
-1. creates `plans/archive/phase0/` and writes the governing file;
-2. **preserves** the flat draft byte-for-byte (no edit, no delete) — it is superseded evidence, and
-   its 11 rows are carried forward verbatim into the governing file under a "carried forward" note;
-3. records the conflict and this resolution in the governing file, with the flat path named.
-If the supervisor instead approves the flat path, the execution plan's C5 file set must change first;
-C5 does not write the flat file on its own authority. Ownership: C5 alone writes the governing file;
+**Resolution (governing — decision v1797758846, closed A):** the single governing path is the flat
+`plans/archive/CONSOLIDATION-SUMMARY.md`. C5 owns an **append-only** execution log on it and
+**preserves the existing draft byte-for-byte** (no edit, no delete; its 11 catalogued rows are carried
+forward verbatim under a "carried forward" note). The `plans/archive/phase0/` summary path is
+**retired** and the `phase0/` directory is **not** created. Execution-plan §2 row 13, §3 check 5, §4
+chunk C5, and prep §1 now name the flat path. Ownership: C5 alone edits the flat draft (append-only);
 C3 never touches it; no other chunk writes either path.
 
 ---
@@ -722,11 +720,20 @@ C3 never touches it; no other chunk writes either path.
 
 1. C1–C3 executed against the frozen sets in this file; C4 completed; C2 decisions recorded.
 2. C3's execution log exists and matches §10 V2.
-3. Link gate (§11) reachable — depends on the C6 skip policy and the C3 typo/repoint fixes.
-4. Only then C5 emits the manifest, writes the summary, and runs V1–V7 + the gate.
-5. C5 **refuses** (reports blocked, no partial sign-off) if: a frozen hash is stale, the executed set
+3. **C5 authoring (draft-first, decision v1797759190 A).** C5 **issues its initial draft first**:
+   the manifest + the append-only execution log on the flat summary
+   (`plans/archive/CONSOLIDATION-SUMMARY.md`, decision v1797758846), and runs the V1–V7 validator
+   suite (§10). This is **authoring**, not final validation — see item 5.
+4. The separate **C6 (verification & remediation)** owner then completes the source-side repairs in
+   `plans/phase6-link-fix-plan-s23.md` (typo R4 repair, the two repoints, `.cao-tasks` link retirement
+   at their citing sources) under approved ownership; checker policy is unchanged and no broad
+   exclusions are applied.
+5. **C5 acceptance/sign-off** occurs **only after** the absolute strict link gate (§11) is green
+   (`python3 scripts/check_relative_links.py --root . --strict` → exit 0, `FAIL=0`, `WARN=0`). C5
+   **refuses** (reports blocked, no partial sign-off) if: a frozen hash is stale, the executed set
    differs, a protected file changed unexpectedly, any rewrite row is missing/extra, or the gate
-   cannot reach exit 0.
+   cannot reach exit 0. Order (approved): C5 draft (item 3) → C6 remediation (item 4) → C5 sign-off
+   after green gate (item 5).
 
 ## 14. Non-goals
 
@@ -744,7 +751,8 @@ the user authorises).
   delta, inaccuracies, manifest sequencing, gate statement) — this revision adopts items 1, 3, 4, 6
   and 7 as binding for C5.
 - `plans/review-phase6-c5-prep-s23.md` blockers 1–5 (mapped in §0).
-- `plans/phase6-link-fix-plan-s23.md` (skip policy, repoints, typo) and
+- `plans/phase6-link-fix-plan-s23.md` (source-only route: typo R4 repair, the two repoints,
+  `.cao-tasks` link retirement) and
   `plans/phase6-link-checker-audit-s23.md` (checker semantics used by V4/V5).
 - Live reads at `64fae9b`: `git ls-files plans`, `git status --porcelain`, file bytes/hashes, the
   checker's extraction rules; no mutating command.

@@ -89,7 +89,7 @@
 | 10 | `plans/review-phase-plan-r4-staleness-20261212.md` L75 | "11 live" → "8 live" (post-Claude-purge) | C3 | `plans/review-phase-plan-r4-staleness-20261212.md:75`; file archived by C3, fix-or-bump. |
 | 11 | ~236 flat `plans/*.md` (candidates regen dynamically) | `plans/archive/` (leaf moves only, preserve filenames) | C3 | Preserve filenames → `phase-plan` refs still resolve. |
 | 12 | (none) | `plans/reference-manifest.txt` + update `plans/archive/CONSOLIDATION-SUMMARY.md` | C5 | Audit trail of every move (§3 item 5). |
-| 13 | (none) | `plans/archive/phase0/CONSOLIDATION-SUMMARY.md` | C5 | Catalogues decisions + move log (§3 item 6). |
+| 13 | (none) | `plans/archive/CONSOLIDATION-SUMMARY.md` (append-only execution log) | C5 | Catalogues decisions + move log (§3 item 6); governs the flat summary (decision v1797758846). |
 
 **Not touched (frozen by archive — no edit, satisfies "zero stale claims"):**
 `.cao-tasks/20261205-phase0-resume/gate-ledger-recheck-20261211.md` and `HANDOFF-2026-12-11-supervisor-restart.md` hold the majority of the ACTIVE inventory claims (rust.yml MD5 `f93482fb…`, git-status `M .gitignore`, auth-packet header, etc.). They are archived records; D-006 already moved the 9 root artifacts there. Their claims are historical, not live.
@@ -137,7 +137,7 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 2. **Zero stale claims from the inventory.** Re-run `plans/stale-claims-recheck.md`'s ACTIVE checks against the live tree. The only claim in a kept-live doc — `plans/phase-plan.md` D5 row (claim #6) — must be **resolved by a dated supersession addendum** or `phase-plan.md` archived. All other ACTIVE claims live in already-archived files (frozen).
 3. **README quickstart runs.** The Installation block (`README.md` L28–34: `pip install -e .`, `pip install -e ".[search]"`, `.[benchmark]`, `.[llm]`) must execute. Verify with: `uv pip install -e . --dry-run` (in project `.venv`; no resolution error; drop `--dry-run` if unsupported and confirm exit 0).
 4. **No duplicated phase narrative.** `grep -rIn "Phase [0-9]" README.md status.md backlog.md decisions.md plans/phase-plan.md` shows the phase narrative anchored in **one** canonical place (`status.md` session ledger + `plans/phase-plan.md`); identical verbatim "Phase X" blocks are collapsed to the canonical copy and bannered (consolidation §6.3 "Session State Confusion").
-5. **Audit trail exists.** `plans/reference-manifest.txt` lists every `current → target` path; `plans/archive/phase0/CONSOLIDATION-SUMMARY.md` records decisions + move log.
+5. **Audit trail exists.** `plans/reference-manifest.txt` lists every `current → target` path; `plans/archive/CONSOLIDATION-SUMMARY.md` (governing flat summary, decision v1797758846) records decisions + move log.
 6. **No deletions of non-owned files.** Every moved file is confirmed present at target and preserved (git history intact via `git mv`). Nothing created-by-this-plan is deleted.
 
 ---
@@ -176,10 +176,12 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 - **Verification command:** `grep -c "^" plans/reference-manifest.txt` lists every `current→target` move; `ls plans/archive/CONSOLIDATION-SUMMARY.md` present; `python3 scripts/check_relative_links.py` → `missing=0`.
 - **Dependencies:** C1, C2, C3, C4.
 
-**Chunk C6 — Verification engineer**
-- **Owner role:** Verification engineer (Dev F).
-- **File set it may edit (disjoint):** none — read-only runs of the §3 acceptance checks; may write a verification note **only** if a check fails.
-- **Verification command:** run §3 checks 1–6; report pass/fail; `python3 scripts/check_relative_links.py` → `missing=0`.
+**Chunk C6 — Verification & remediation engineer**
+- **Owner role:** Verification & remediation engineer (Dev F), a **separate** verification/remediation stream.
+- **Responsibility (decision v1797759190 A):** completes **source-side link retirement/repairs** under approved ownership — the typo R4 repair at `plans/phase3-linux-targets.md:320` and the two repoints, per `plans/phase6-link-fix-plan-s23.md`. Checker policy is **unchanged** (`scripts/check_relative_links.py` stays frozen) and **no broad exclusions** (SKIP entries) are applied; the absolute strict gate must pass by fixing sources.
+- **Ordering (decision v1797759190 A):** C5 (Dev E) drafts the manifest + appends the flat summary **first**; C6 source repairs **follow** and must be **complete before C5 acceptance**.
+- **Verification command:** run §3 checks 1–6; `python3 scripts/check_relative_links.py --root . --strict` → `exit 0, FAIL=0, WARN=0`; report pass/fail.
+- **C5 acceptance gate:** C5 is **not** accepted until this strict link gate is green.
 - **Dependencies:** C1, C2, C3, C4, C5.
 
 **Chunk C7 — Ops-docs owner (deferred)**
@@ -257,20 +259,52 @@ Run these **after** chunks 1–6. Each must pass to sign off.
 | 5 | `venv/lib/python3.14/site-packages/onnxruntime/Privacy.md` | 20 | `./C_API.md` | no — third-party |
 
 ### 8.4 Broken-link -> chunk map
-| # | Broken link | Chunk that owns the fix | Action |
+> **Superseded (2026-12-20, votes v1797758855 A + v1797759190 A).** The checker-config / `SKIP_DIRS`
+> route and the C3-extension route below are **retired**; kept as historical evidence. The **operative**
+> route is stated under "Current operative route" below this table.
+
+| # | Broken link | Chunk that owned the fix (historical) | Action (historical, superseded) |
 |---|---|---|---|
-| 1 | `plans/phase3-linux-targets.md:320` -> `phase3-wheel极matrix.md` | **C3 (plans librarian)** — *proposed extension* | Repair the link target in `plans/phase3-linux-targets.md`: `phase3-wheel极matrix.md` -> `phase3-wheel-matrix.md`. (C3 already leaf-moves all `plans/*.md`; fixing the in-repo link among files it touches is a natural fit — see Gap A.) |
-| 2-5 | onnxruntime `Privacy.md` links in bare `venv/` | **C6 (verification engineer)** — checker-config tweak | Add `"venv"` to `SKIP_DIRS` in `scripts/check_relative_links.py` so the gate counts only project files. Not a doc fix (third-party `site-packages`). Drops #2-#5 from the baseline. |
+| 1 | `plans/phase3-linux-targets.md:320` -> `phase3-wheel极matrix.md` | **C3 (plans librarian)** — *proposed extension* | Repair the link target in `plans/phase3-linux-targets.md`: `phase3-wheel极matrix.md` -> `phase3-wheel-matrix.md`. (C3 already leaf-moves all `plans/*.md`; fixing the in-repo link among files it touches is a natural fit — see Gap A.) **HISTORICAL — superseded**: the R4 typo is a content repair owned by the separate C6 remediation owner, not an extended C3. |
+| 2-5 | onnxruntime `Privacy.md` links in bare `venv/` | **C6 (verification engineer)** — checker-config tweak | Add `"venv"` to `SKIP_DIRS` in `scripts/check_relative_links.py` so the gate counts only project files. Not a doc fix (third-party `site-packages`). Drops #2-#5 from the baseline. **HISTORICAL — superseded**: no checker edit, no `SKIP_DIRS`, no broad exclusion. |
+
+> **Current operative route:** the R4 typo repair (`plans/phase3-linux-targets.md:320`:
+> `phase3-wheel极matrix.md` → `phase3-wheel-matrix.md`) and the two repoints are **source-side** content
+> repairs owned by the **separate C6 (verification & remediation engineer)** under approved ownership
+> (`plans/phase6-link-fix-plan-s23.md`). No edit to `scripts/check_relative_links.py`; no `SKIP_DIRS`;
+> no broad exclusion. See also §8.6.
 
 ### 8.5 Gaps (links no current chunk owns)
-- **Gap A — in-project broken link #1:** No chunk in §4 currently owns *content fixes* to plan files (they are only leaf-moved). The typo in `plans/phase3-linux-targets.md:320` is a content repair, not a move. **Proposed fix: extend C3** so that while moving `plans/*.md` into `plans/archive/` it also repairs broken in-repo relative links among the files it moves. This single extension clears #1.
-- **Gap B — third-party links #2-#5:** Not doc work; resolved by a one-line `SKIP_DIRS` config change (assigned to **C6**). Note: 85 `.cao-tasks` links are also present but handled separately or deferred. Drops #2-#5 from the baseline.
+> **Superseded (2026-12-20, votes v1797758855 A + v1797759190 A). The "extend C3" and `SKIP_DIRS` gap
+> resolutions below are retired; kept as historical evidence.**
+
+- **Gap A — in-project broken link #1 (historical):** No chunk in §4 owned *content fixes* to plan
+  files (they were only leaf-moved). The typo in `plans/phase3-linux-targets.md:320` is a content
+  repair, not a move. **Proposed fix (historical, superseded): extend C3** so that while moving
+  `plans/*.md` into `plans/archive/` it also repairs broken in-repo relative links among the files it
+  moves. **Current operative route:** the R4 typo is a content repair owned by the separate **C6**
+  remediation owner under approved ownership — not by C3.
+- **Gap B — third-party links #2-#5 (historical):** Not doc work; resolved historically by a one-line
+  `SKIP_DIRS` config change (assigned to C6). Note: 85 `.cao-tasks` links are also present but handled
+  separately or deferred. Drops #2-#5 from the baseline. **Current operative route:** no checker edit
+  / no `SKIP_DIRS`; third-party `site-packages` are outside the in-project gate by the checker's
+  existing rules and no broad exclusion is applied. The `.cao-tasks` links are retired at their citing
+  sources under the source-only route (not skipped).
 
 ### 8.6 Acceptance (Phase 6 target)
-- **Number:** broken (project files) = **0** and warn = **0** under `--strict`. (C3 judged on FAIL delta = 0 vs 86 baseline).
+> **Superseded (2026-12-20, votes v1797758855 A + v1797759190 A). The delta-based ("FAIL delta = 0 vs
+> 86") and `SKIP_DIRS` preconditions below are retired; kept as historical evidence.**
+
+- **Number:** broken (project files) = **0** and warn = **0** under `--strict`. **Not** a count-delta
+  substitute (no "FAIL delta = 0 vs baseline").
 - **Command that proves it:**
 ```
 .venv/bin/python scripts/check_relative_links.py --root . --strict
 ```
-- **Exit code required:** **0** with `FAIL=0 WARN=0`.
-- **Preconditions to reach it:** (1) C6 adds `"venv"` to `SKIP_DIRS` (drops #2-#5, all third-party; OK will then read lower than 231 because the bare `venv/` site-packages leave the scan); (2) C3 repairs #1 (`phase3-wheel极matrix.md` -> `phase3-wheel-matrix.md`). With the `venv` exclusion applied, the in-project baseline before C3's fix is `FAIL=1` (only #1); after C3's fix the strict command returns `FAIL=0 WARN=0`, exit 0.
+- **Exit code required:** **0** with `FAIL=0 WARN=0` — the **absolute** strict gate.
+- **Preconditions to reach it (current operative route):** source-side retirement/repairs under the
+  separate **C6** remediation owner under approved ownership (`plans/phase6-link-fix-plan-s23.md`) —
+  the R4 typo repair and the two repoints and the `.cao-tasks` link retirement at their citing sources
+  — **with the checker unchanged (no edit to `scripts/check_relative_links.py`, no `SKIP_DIRS`, no
+  broad exclusion)**. Until the absolute strict gate is green, C5 sign-off is blocked. The historical
+  `FAIL=1 → FAIL=0` delta-with-`venv`-exclusion procedure is retained above as superseded evidence only.

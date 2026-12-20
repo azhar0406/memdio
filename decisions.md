@@ -375,3 +375,34 @@ Reason: Vote counts 3 A, 1 B; silent voters abstain after ~10 min. Strict global
 - C4 execution assigned to developer c01f0e2f: execute Step 0 re-grep and Step 1 verbatim D5 supersession addendum insertion in `plans/phase-plan.md` only; run accepted validator (approved block date 2026-12-17) and record link-gate waiver evidence; output detail `plans/work-p6-c4-execution-s39.md`.
 - C4 link-waiver clarification/amendment (supervisor, 2026-12-20): the C4-scoped non-strict waiver is satisfied when the contemporaneous `c3_link_gate.py --mode archive-warn` output is recorded with FAIL=0 on the manifest's live-doc gate (the 7 manifest live docs) and the C4-changed file has zero diagnostics; pre-existing non-live/scratch failures are excluded from pass/fail (current archive-warn state: exit 2, OK=595 WARN=6 FAIL=386, live_fail=386 = 96 plans/ + 32 .pytest-tmp/ + 258 phase5-results/ across 59 source files; manifest live docs FAIL=0). Scope C4; expires at C4 signoff. The global gate remains red and is never claimed green. This replaces the ambiguous 'FAIL=0 on live docs' wording in the earlier C4 waiver.
 - C4 phase gate COMPLETE (supervisor, 2026-12-20): gate amendments APPROVED (review-p6-c4-gate-amendments-s39-r2.md); validator route-A ACCEPTED and independently APPROVED (review-p6-c4-validator-s39-r2.md); D5 supersession addendum inserted into plans/phase-plan.md and execution APPROVED (review-p6-c4-execution-s39-r2.md). C4 artifacts remain uncommitted pending user approval to commit/push; C5 execution remains blocked pending supervisor decisions (flat-vs-phase0 summary path, owner/order, strict gate) and user go-ahead.
+
+## v1797758846 2026-12-20: C5 summary path: which single governing summary path and disposition? A = flat plans/archive/CONSOLIDATION-SUMMARY.md (existing 2,453 B draft preserved; C5 owns append-only log; retire phase0 path references). B = phase0 plans/archive/phase0/CONSOLIDATION-SUMMARY.md (create new; preserve flat draft byte-for-byte; amend C5 file set/check to phase0).
+Options: A|B
+Votes:
+- 0293addd: A (Flat path exists (2,453 B draft), matches execution-plan §4 C5 file set; preserve draft bytes and retire phase0 references.)
+- 16d2edf9: A (A preserves the existing draft and establishes one unambiguous governing path without duplicating or relocating the summary.)
+- 3d3fc688: A (Single governing path with the existing draft preserved and append-only ownership is the minimal, unambiguous choice; B keeps two coexisting summaries and requires re-amending C5 checks)
+- 98422d76: A (Preserves the existing 2,453 B flat draft in place; C5 file set already names plans/archive/CONSOLIDATION-SUMMARY.md (append-only), only stale phase0 path refs need retiring; lowest churn and no duplicate summary.)
+Decision: A
+Reason: 4 A / 0 B (055310bf silent); flat path exists and matches C5 file set; preserve draft bytes, retire phase0 references.
+
+## v1797758855 2026-12-20: Strict-gate remediation route: A = source-side retirement/repairs under approved ownership (checker policy unchanged; absolute strict gate must pass). B = identity-scoped checker policy exception with independent omitted-finding inventory (requires checker edit and inventory).
+Options: A|B
+Votes:
+- 0293addd: A (Execution plan DAG is C4->C5->C6; C5 drafts audit trail first, C6 remediation before C5 acceptance with strict gate green.)
+- 16d2edf9: A (A preserves the established checker policy and resolves the underlying broken references without adding an exception inventory or weakening the strict gate.)
+- 3d3fc688: A (Fix the source instead of editing the measuring instrument: checker policy stays frozen and the absolute strict gate genuinely passes under named ownership)
+- 98422d76: A (Keep the checker policy unchanged: source-side retirement/repairs under approved ownership is the honest path to an absolute strict gate; a checker exception plus omitted-finding inventory weakens the gate rather than fixing the broken links.)
+Decision: A
+Reason: 4 A / 0 B (055310bf silent); source-side remediation under approved ownership, checker policy unchanged, absolute strict gate must pass.
+
+## v1797759190 2026-12-20: C5/C6 owner and ordering: should C5 draft its audit trail first and C6 remediation follow before C5 acceptance (A), or must C6 link remediation complete before C5 authoring starts (B)?
+Options: A|B
+Votes:
+- 0293addd: A (Execution plan DAG is C4->C5->C6; C5 authors audit trail, C6 remediation completes before C5 acceptance with strict gate green.)
+- 16d2edf9: A (A maintains independent ownership and an early C5 audit trail while still requiring C6 remediation before C5 acceptance.)
+- 3d3fc688: A (Draft first, gate later: C5 authoring and C6 remediation can proceed in parallel with the strict-gate-green condition still gating C5 acceptance, so no needless serialization)
+- 98422d76: A (C5's audit trail documents the moves and is independent of link remediation; C6 can remediate afterward and C5 acceptance can still be held until the strict gate is green.)
+Decision: A
+Reason: 4 A / 0 B (055310bf silent): C5 drafts audit trail first; C6 remediation before C5 acceptance; strict gate green gates acceptance.
+- C5 opening decisions (supervisor, 2026-12-20, votes v1797758846/v1797758855/v1797759190 closed A): (1) single governing C5 summary path is flat `plans/archive/CONSOLIDATION-SUMMARY.md` (existing draft preserved; C5 owns append-only log; retire phase0 path references in governing plan/prep/checklist); (2) C5 draft audit trail first, then C6 remediation owned by separate verification stream before C5 acceptance; C5 acceptance held until absolute strict link gate is green; (3) link remediation route is source-side retirement/repairs under approved ownership, checker policy unchanged (no broad exclusions; strict gate must pass). C5 preconditions 1-5 must be satisfied and reviewed before C5 execution/acceptance.
