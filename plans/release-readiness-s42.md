@@ -35,7 +35,7 @@ Repo evidence first: `phase5-results/c13-parity-ci-run.json` records run **50462
 
 | Blocker | Who |
 |---|---|
-| C7 gate 1 — Phase 1 release-event/evidence applicability dispute **UNRESOLVED, "not counted met"** (`phase6-c7-deferred-plan-fix5-s40.md:74`; checklist §4.1 "ruled by an authorized decision") | user-only (authorized decision; no U-id) |
+| C7 gate 1 — Phase 1 release-event/evidence **SATISFIED** per USER RULING D-020 (2026-12-21): v0.2.0 verified via GitHub API (draft=false, prerelease=false, 12 assets) and tag v0.2.0 -> b2467ac; v0.2.0 IS the Phase 1 release event; "Phase 0 is released" (status.md) and "Phase 1 COMPLETE" (r5) describe the same release; E6 acceptance stands as ratified in D-007 | user decision (D-020) |
 | C7 **gate 1b — SATISFIED**: Phase 5 exit approved by the user 2026-12-21 (USER RULING `decisions.md:493-500`, D-018; C13 accepted MET after the user's GitHub-API verification of run 50462900723: completed, success, head_sha `161747cc…`, `phase5-parity`, 16/16 jobs) — clause `plans/phase-plan-r5.md:259` ("release cut … **and** Phase 5 complete") now satisfied on its Phase 5 half; the ruling does **not** touch gate 1, gate 5 or any U-item | user decision (recorded) |
 | C7 gate 3 — plan-approval/review gap **PARTIAL** (`decisions.md:63` approves r4, yet r4:12/r5:15 still say "unapproved", fix5-s40:77) | agent-can-do (review/doc correction, not a U-item) |
 | C7 gate 4 — P-inputs (P7/P8/P11/P12) landed, **review UNCONFIRMED**; re-verify current (fix5-s40:78) | agent-can-do (review re-verification) |

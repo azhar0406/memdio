@@ -504,3 +504,11 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   `plans/phase4-exit-audit.md:78` is a path or plain word, not a secret. The user checked it.
   **No rotation is needed.** U6 is thereby resolved without any scrub/deletion; U9 and U2–U5
   remain separately user-only. Recorded 2026-12-21 by task s48-U6FP on explicit user instruction.
+
+## USER RULING — D-020 (2026-12-21, explicit): C7 gate 1 — SATISFIED
+- **C7 gate 1 — SATISFIED by USER (2026-12-21).** The user verified via the GitHub API that release
+  **v0.2.0** exists (draft=false, prerelease=false, 12 assets) and that tag **v0.2.0 → b2467ac**.
+  The user rules that **v0.2.0 IS the Phase 1 release event** for gate purposes; "Phase 0 is
+  released" (`status.md`) and "Phase 1 COMPLETE" (`phase-plan-r5.md`) describe the same release.
+  **E6 acceptance stands as ratified in D-007.** This ruling does **not** touch gate 3, gate 5, or
+  any U-item (U2–U5, U9, U10). Recorded 2026-12-21 by task s48-G1 on explicit user instruction.
