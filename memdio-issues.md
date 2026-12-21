@@ -13,3 +13,4 @@
 - 2026-12-19 s38: memdio encode timed out at 60s with no output; continued without it.
 - 2026-12-20 Session-39: `memdio encode` timed out after 60s with no memory ID; reviewer reported `memdio search` fails with "database is locked". Verdicts based on direct repo/command evidence.
 - 2026-12-20 Session-40: reviewer 3913b128 reported memdio decode CRC mismatch and backgrounded encode during amendment r3 review; review continued without memdio (source of truth remains files).
+- 2026-12-21 Session-42: reviewer 116082cb reported memdio encode failed (database locked) during release-readiness review; review unaffected. (Supervisor memdio encode earlier also risked lock; source of truth remains files.)
