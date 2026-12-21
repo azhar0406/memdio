@@ -139,8 +139,13 @@ def test_installed_extension_is_discovered_for_active_interpreter():
     """Real-environment check: if the wheel is installed for this interpreter,
     find_extension() must return an ABI-compatible path (no false absence)."""
     try:
-        importlib.util.find_spec("memdio_rs_native")
+        spec = importlib.util.find_spec("memdio_rs_native")
     except (ImportError, ValueError):
+        pytest.skip("memdio_rs_native not installed for this interpreter")
+    if spec is None:
+        # find_spec returns None (does NOT raise) for an absent module, so the
+        # try/except above never fires in a pure-Python env (CI Pytest job:
+        # wheel installed WITHOUT the native extension). Skip explicitly.
         pytest.skip("memdio_rs_native not installed for this interpreter")
     so = locator.find_extension()
     assert so is not None
