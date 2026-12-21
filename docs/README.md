@@ -37,4 +37,5 @@ Currently archived:
 Benchmark gate results and provenance/checksum evidence, organized by phase
 (`phase0`, `phase1`, …). Unlike `history/`, which tracks *planning*, this area
 records measured *outcomes* (e.g. postfix-gate timing runs on the various
-targets) and their integrity checksums.
+targets) and their integrity checksums. Release-notes pages live here too,
+keyed by version (e.g. `v0.3.0/release-notes.md`).

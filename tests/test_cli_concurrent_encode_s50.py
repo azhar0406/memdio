@@ -44,6 +44,12 @@ import threading
 import time
 import pathlib
 
+import pytest
+
+# ~160 s wall clock (pre-fill + 320 parallel CLI encodes + a 12 s lock hold).
+# Opt-in: CI deselects with `-m "not slow"` (see .github/workflows/ci.yml).
+pytestmark = pytest.mark.slow
+
 ROOT = str(pathlib.Path(__file__).resolve().parents[1])
 PREFILL = int(os.environ.get("MEMDIO_S51_PREFILL", "2000"))
 WORKERS = int(os.environ.get("MEMDIO_S51_WORKERS", "16"))

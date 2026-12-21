@@ -1,0 +1,62 @@
+# Changelog
+
+All notable changes to memdio are documented here.
+
+## 0.3.0 — 2026-12-21 (release prep; not yet published to PyPI)
+
+### Rust native extension with `MEMDIO_USE_RUST` opt-in
+- Added the Rust re-implementation of memdio's core codecs (`memdio-rs/`,
+  PyO3 cdylib `memdio_rs_native`): zlib, Reed-Solomon ECC, CRC32 and
+  frequency encode/decode. Ports are parity-verified against the
+  pure-Python reference (`memdio_rs/`), byte-identical where Python
+  defines the format (CI `parity.yml` matrix: 2 OS × 4 Python × rust=0/1).
+- The extension is opt-in: `memdio_rs/_loader.py` activates
+  `memdio_rs_native` only when `MEMDIO_USE_RUST` is set to
+  `1`/`true`/`yes`/`on` **and** the extension loads and passes a
+  round-trip codec self-check. Otherwise memdio silently uses the
+  bundled pure-Python fallback (`backend()` → `python-fallback`,
+  `fallback_reason()` reports why).
+- **Packaging reality (verified 2026-12-21):** the `memdio` PyPI wheel
+  built from this repo is **pure-Python** (`py3-none-any`,
+  `Root-Is-Purelib: true`, wheel contains no `memdio_rs_native` binary).
+  The Rust extension is a **separate** `memdio_rs-*.whl` wheel built
+  with `maturin build --release` from `memdio-rs/` — see `.github/workflows/
+  rust.yml` / `parity.yml`. Installing `memdio` from PyPI and setting
+  `MEMDIO_USE_RUST=1` without the native wheel installed simply falls
+  back to the pure-Python codec (verified in a clean venv:
+  `fallback_reason()` = "No module named 'memdio_rs_native'", encode/
+  decode round-trip OK).
+
+### Phase 6 / Phase 7 work
+- Phase 6: stale-claims sweep and docs consolidation (D-10, D-11);
+  C5 acceptance **MET** (vote v1797793091 A; review r3 APPROVED); all
+  C6 streams approved.
+- Phase 7 (plan `plans/phase7-plan-s40.md`, vote v1797794409 A):
+  P7-1 fix5 deferred plan, P7-2 doc-drift sweeper
+  (`scripts/doc_drift_sweep.py`), P7-3 user-gated-items census
+  (`NEEDS_USER.md`), P7-5 scratch inventory (census/list-only); C7
+  release-cut gate reviews (s44/s46/s49) and user rulings D-017…D-020.
+
+### Fix: "database is locked" on concurrent encodes (commit `4be66d1`)
+- `4be66d1` — *fix(api): guard single API instance and serialize SQLite
+  access for concurrent connections*: `sqlite3.connect(..., timeout=30)`
+  and `PRAGMA busy_timeout=30000` set **before** WAL init (previously
+  `timeout=10` with no busy_timeout), plus `_INIT_LOCK` + per-instance
+  `RLock` with rollback-on-exception in `memdio/core/storage.py`.
+- Discriminating regression test: `tests/test_cli_concurrent_encode_s50.py`
+  — 2000-memory pre-fill, 16 workers × 20 parallel CLI `encode` calls
+  against one shared DB while a holder pins a write transaction for 12 s
+  (> the pre-fix 10 s busy timeout, < the fixed 30 s one). The test fails
+  on `4be66d1^` and passes on `4be66d1` (s50/s51 evidence). It is marked
+  `slow` (≈160 s, needs `MEMDIO_S51_TMP` scratch dir) and CI deselects
+  it (`-m "not slow"`); run it explicitly with `pytest -m slow`.
+
+### Packaging / CI
+- Root `pyproject.toml` version → `0.3.0`. `memdio-rs/Cargo.toml`
+  **stays at 0.1.0**: the PyPI build (hatchling) never reads it, and the
+  separate maturin wheel's version comes from `Cargo.toml` — precedent:
+  the v0.2.0 release shipped `memdio_rs-0.1.0-*.whl` alongside
+  `memdio-0.2.0-py3-none-any.whl` (`docs/releases/phase0/provenance.md`).
+- pytest: registered the `slow` marker; `norecursedirs` keeps the
+  committed Phase-4/5 evidence snapshot trees out of test collection
+  (their duplicate-basename copies caused repo-wide collection errors).

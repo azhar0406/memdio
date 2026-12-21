@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "memdio"
-version = "0.2.0"
+version = "0.3.0"
 description = "AI memory encoded in sound. Lossless, fast, and hardware-adaptive."
 readme = "README.md"
 license = "MIT"
@@ -65,6 +65,13 @@ packages = ["memdio", "memdio_rs"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# The committed Phase-5 evidence snapshots (phase5-results/**/tree/...) contain
+# duplicate-basename test copies; recursing into them breaks pytest collection
+# repo-wide (ImportPathMismatchError). Keep them out of the default run.
+norecursedirs = ["phase5-results", "phase4-results"]
+markers = [
+    "slow: long-running test (minutes); deselected in CI via `-m 'not slow'` (see .github/workflows ci.yml)",
+]
 
 [tool.ruff]
 line-length = 100

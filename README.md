@@ -31,6 +31,26 @@ Everything lives in one SQLite database per user. No external services, no separ
 
 ## Installation
 
+### Install from PyPI
+
+```bash
+pip install memdio
+
+# quick check — memdio has no `--version` flag, so verify the install with pip:
+pip show memdio            # -> Name: memdio / Version: 0.3.0
+memdio list                # touches the local DB; proves the CLI end-to-end
+```
+
+The PyPI wheel is **pure-Python**: the Rust native extension
+(`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with
+maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md`).
+Set `MEMDIO_USE_RUST=1` with that wheel installed to activate the Rust
+codec (it passes a round-trip self-check first); without it memdio uses
+the bundled pure-Python fallback, so `MEMDIO_USE_RUST=1` alone is always
+safe. With semantic search support: `pip install "memdio[search]"`.
+
+### Install from source (development)
+
 ```bash
 pip install -e .
 
