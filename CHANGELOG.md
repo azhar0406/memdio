@@ -51,6 +51,16 @@ All notable changes to memdio are documented here.
   `slow` (≈160 s, needs `MEMDIO_S51_TMP` scratch dir) and CI deselects
   it (`-m "not slow"`); run it explicitly with `pytest -m slow`.
 
+### Known issue: semantic search is slow on first use
+- The ONNX embedding model (FastEmbed `TextEmbedding`) is **lazy-loaded on
+  first use**: `StorageManager._get_embedder()` (`memdio/core/storage.py`,
+  docstring "Lazy-load FastEmbed ONNX model — no PyTorch, 284MB RAM") imports
+  and constructs the model on the *first* semantic operation, so the first
+  `search`/semantic call pays the model-load cost (seconds; weights cached
+  after that) while later calls reuse the loaded embedder. Pre-existing
+  behaviour, documented per the s53 release-prep review — not a 0.3.0
+  regression.
+
 ### Packaging / CI
 - Root `pyproject.toml` version → `0.3.0`. `memdio-rs/Cargo.toml`
   **stays at 0.1.0**: the PyPI build (hatchling) never reads it, and the

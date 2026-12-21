@@ -61,6 +61,13 @@ remains a user-only action, `NEEDS_USER.md` U3–U5).
   from test collection (they caused repo-wide `ImportPathMismatchError`).
 
 ## Known caveats
+- **Semantic search is slow on first use.** The ONNX embedding model
+  (FastEmbed) is lazy-loaded on the first semantic operation
+  (`StorageManager._get_embedder()` in `memdio/core/storage.py`: deferred
+  `from fastembed import TextEmbedding` + model construction), so the first
+  call pays the model-load cost (the docstring itself notes "Lazy-load
+  FastEmbed ONNX model — no PyTorch, 284MB RAM"); subsequent calls reuse the
+  cached embedder. Pre-existing behaviour, documented per the s53 review.
 - README performance table rows remain single-run development numbers under
   the **UNVERIFIED** banner; verified numbers live in `phase4-results/`.
 - On hosts where `python3` has no linkable `libpython`,
