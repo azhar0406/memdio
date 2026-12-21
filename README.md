@@ -45,8 +45,8 @@ The PyPI wheel is **pure-Python**: the Rust native extension
 (`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with
 maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md`).
 Set `MEMDIO_USE_RUST=1` with that wheel installed to activate the Rust
-codec (it passes a round-trip self-check first); without it memdio uses
-the bundled pure-Python fallback, so `MEMDIO_USE_RUST=1` alone is always
+codec (it passes a round-trip self-check first); without it memdio silently
+uses the bundled pure-Python fallback, so `MEMDIO_USE_RUST=1` alone is always
 safe. With semantic search support: `pip install "memdio[search]"`.
 
 ### Install from source (development)

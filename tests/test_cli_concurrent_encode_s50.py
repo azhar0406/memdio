@@ -46,6 +46,15 @@ import pathlib
 
 import pytest
 
+# Opt-in: the harness needs a scratch dir OUTSIDE the repo. Without it the
+# test used to KeyError mid-test; skip cleanly at module level instead.
+if not os.environ.get("MEMDIO_S51_TMP"):
+    pytest.skip(
+        "opt-in DB-lock regression: set MEMDIO_S51_TMP=<scratch dir outside "
+        "the repo> to run (slow, ~150s; see module docstring)",
+        allow_module_level=True,
+    )
+
 # ~160 s wall clock (pre-fill + 320 parallel CLI encodes + a 12 s lock hold).
 # Opt-in: CI deselects with `-m "not slow"` (see .github/workflows/ci.yml).
 pytestmark = pytest.mark.slow
