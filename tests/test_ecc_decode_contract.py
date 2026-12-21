@@ -25,7 +25,6 @@ from __future__ import annotations
 import random
 import struct
 import string
-import zlib
 
 import pytest
 

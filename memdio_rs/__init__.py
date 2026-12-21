@@ -280,7 +280,7 @@ def _rs_decode_block(block: bytes) -> bytes:
     err_loc = _rs_berlekamp_massey(synd, RS_NSYM)
     # Chien search: roots among alpha^0..alpha^(n-1).
     err_pos = [
-        l for l in range(n) if _poly_eval_gf(err_loc, _GF_EXP[(n - 1 - l) % 255]) == 0
+        pos for pos in range(n) if _poly_eval_gf(err_loc, _GF_EXP[(n - 1 - pos) % 255]) == 0
     ]
     if not err_pos:
         raise ValueError(

@@ -527,8 +527,7 @@ def run_selftest(argv: Optional[Sequence[str]] = None) -> int:
     """
     args = argparse.ArgumentParser()
     args.add_argument("--root", default=".")
-    parsed = args.parse_args(argv)
-    repo_root = os.path.abspath(parsed.root)
+    args.parse_args(argv)  # validates argv; root not needed (fixtures use tmp dir)
 
     import tempfile, json as _json
     import shutil as _shutil

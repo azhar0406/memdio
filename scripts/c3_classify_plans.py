@@ -280,14 +280,13 @@ def main():
     plans_rel = args.plans_subdir
     out_rel = args.out
     out_path = os.path.join(root, out_rel)
-    plans_dir = os.path.join(root, plans_rel)
 
     timestamp = args.timestamp or now_utc()
 
     # census: tracked + untracked files under plans/ (recursive), excluding --out
-    tracked = [l for l in git(root, "ls-files", plans_rel).splitlines() if l.strip()]
+    tracked = [line for line in git(root, "ls-files", plans_rel).splitlines() if line.strip()]
     porcelain = git(root, "status", "--porcelain", plans_rel).splitlines()
-    untracked = [l[3:] for l in porcelain if l.startswith("??") and l[3:].strip()]
+    untracked = [line[3:] for line in porcelain if line.startswith("??") and line[3:].strip()]
 
     scope_paths = sorted(set(tracked) | set(untracked))
     scope_paths = [p for p in scope_paths if p != out_rel]  # exclude manifest
@@ -328,9 +327,9 @@ def main():
                 live_controls[doc] = ""
 
     # Membership-only KEEP-LIVE set (used by is_live_by_membership for classification).
-    # APPROVED_LIVE_CONTROLS + PROTECTED_BAN (exact) + PROTECTED_GLOBS (glob), incl. the
-    # prep doc and its paired reviews. Members are KEEP LIVE regardless of citation.
-    protected_set = set(APPROVED_LIVE_CONTROLS) | set(PROTECTED_BAN)
+    # (Protected membership = APPROVED_LIVE_CONTROLS + PROTECTED_BAN (exact) +
+    # PROTECTED_GLOBS (glob), incl. the prep doc and its paired reviews; members
+    # are KEEP LIVE regardless of citation. Checked via is_protected().)
 
     # Sanctioned link parser (read-only import; reused for faithful outbound reference
     # extraction + resolution, including Markdown reference-definitions).

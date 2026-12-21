@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C3 archive mover — deterministic, safe. Dry-run by default. No commit/push.
 Stdlib only. Verifies signed manifest SHA on every run; never rewrites manifest."""
-import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, os, shutil, subprocess, sys
 
 SIGNED_MANIFEST_SHA = "bfa34125ea1b9e21083403c1a03da0902408e7b64243cfb276558dd0c805f1ab"
 MANIFEST_PATH = "plans/c3-archive-manifest.json"

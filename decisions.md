@@ -512,3 +512,14 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   released" (`status.md`) and "Phase 1 COMPLETE" (`phase-plan-r5.md`) describe the same release.
   **E6 acceptance stands as ratified in D-007.** This ruling does **not** touch gate 3, gate 5, or
   any U-item (U2–U5, U9, U10). Recorded 2026-12-21 by task s48-G1 on explicit user instruction.
+
+## DECISION — D-021 (2026-12-21): Lint scope — plans/ and phase5-results/ are frozen evidence
+- **Decision:** `plans/` and `phase5-results/` are **frozen evidence trees** — pinned by
+  gate/review citations and SHA-locked snapshots (the committed Phase-4/5 evidence copies,
+  incl. duplicated test trees that exist to preserve point-in-time results). They are
+  therefore **excluded from lint** (`[tool.ruff] extend-exclude` in `pyproject.toml`:
+  `["benchmarks", "plans", "phase5-results"]`; note: `pyproject.toml` → `pyproject.toml`).
+  Reformatting those files to satisfy a linter would alter pinned evidence and break
+  citation-line references, which is unacceptable; the lint gate therefore only covers
+  live code (`memdio/`, `memdio_rs/`, `scripts/`, `tests/`). Recorded 2026-12-21 by task
+  s55-RUFFCI on explicit user instruction; no push/tag (U2–U5, U9, U10 untouched).

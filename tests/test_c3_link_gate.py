@@ -9,8 +9,6 @@ import importlib.util
 import json
 from pathlib import Path
 
-import pytest
-
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "scripts" / "c3_link_gate.py"
 
