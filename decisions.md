@@ -480,3 +480,12 @@ Votes:
 - 3d3fc688: A: open Phase 7 with a bounded discovery-and-planning stream: one strong developer reads the outstanding repo state (status.md tail, C7 deferred plan/reviews, stale-claims/docs drift, U1-U5 prerequisites) and writes a concise proposed Phase 7 plan for independent review; execution starts on approved chunks only; user-only actions excluded (no Phase 7 plan exists on disk; plan-review-approve protected every prior phase, and A reads in B/C as candidate chunks while keeping user-only release-cut actions out of fleet scope)
 Decision: A: open Phase 7 with a bounded discovery-and-planning stream: one strong developer reads the outstanding repo state (status.md tail, C7 deferred plan/reviews, stale-claims/docs drift, U1-U5 prerequisites) and writes a concise proposed Phase 7 plan for independent review; execution starts on approved chunks only; user-only actions excluded
 Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min. Adopt A: open Phase 7 with a bounded discovery-and-planning stream; execution starts only on reviewed approved chunks.
+
+## USER RULING — D-017 (2026-12-21, explicit): C7 gate 4 — P12-only waiver
+- **C7 gate 4 — P12 ONLY — WAIVED by USER.** The backing trees of P12 (`plans/evidence-index.md`) —
+  `.cao-tasks/20261205-phase0-resume/` and `docs/history/artifacts-2026-12-11/` — are unavailable:
+  the user searched this server and the Mac Mini on 2026-12-21 and found no copy. The user waives
+  confirmation of P12 as a condition of gate 4. P12 is to be labeled "historical index, backing
+  files unavailable, not verified" and must not be cited as evidence anywhere. The waiver covers
+  **P12 only** — P7, P8 and P11 still need sibling-review confirmation. Recorded 2026-12-21 by task
+  s46-A on explicit user instruction; scan details: `plans/work-c7-g4-p12-waiver-s46.md`.
