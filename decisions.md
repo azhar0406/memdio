@@ -498,3 +498,9 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   PHASE 5 EXIT** — explicit exit-approval instruction. **C7 gate 1b is satisfied.** This ruling
   does not touch gate 1, gate 5, or any U-item. Recorded 2026-12-21 by task s47-A on explicit user
   instruction; see `plans/work-p5-exit-ruling-s47.md`.
+
+## USER RULING — D-019 (2026-12-21, explicit): N1 / U6 is a FALSE POSITIVE
+- **N1 / U6 — CLOSED by USER as FALSE POSITIVE (2026-12-21).** The flagged text at
+  `plans/phase4-exit-audit.md:78` is a path or plain word, not a secret. The user checked it.
+  **No rotation is needed.** U6 is thereby resolved without any scrub/deletion; U9 and U2–U5
+  remain separately user-only. Recorded 2026-12-21 by task s48-U6FP on explicit user instruction.

@@ -75,7 +75,7 @@ These remain **open** but are **not gate items** and do not block Phase 4 exit:
 | O4 | Order-control disclosure | **OPEN** — supervisor ruling; not a gate item. |
 | O8 | 5-round floor vs 7-target disclosure | **OPEN** — supervisor ruling; not a gate item. |
 | F3a/b/c | Claims-tool design-choice gaps | **OPEN** — accept-with-disclosure; not a gate item. |
-| N1 | Scrub secret-like token | **OPEN** — documentation/hygiene; not a gate item. |
+| N1 | Scrub secret-like token | **CLOSED** - false positive per user ruling D-019, no secret present; not a gate item. |
 | N2 | Restore rewritten record file | **OPEN** — documentation/hygiene; not a gate item. |
 | N3 | Authorized commit of working-tree fixes + untracked evidence | **OPEN** — `README.md` and `status.md` are modified and **uncommitted** (`git status` shows ` M README.md`, ` M status.md`); a37/composed2/mac2 evidence is untracked. Hygiene only; not a gate item. |
 
