@@ -489,3 +489,12 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   files unavailable, not verified" and must not be cited as evidence anywhere. The waiver covers
   **P12 only** — P7, P8 and P11 still need sibling-review confirmation. Recorded 2026-12-21 by task
   s46-A on explicit user instruction; scan details: `plans/work-c7-g4-p12-waiver-s46.md`.
+
+## USER RULING — D-018 (2026-12-21, explicit): Phase 5 exit / C7 gate 1b
+- **USER RULING (Phase 5 exit / C7 gate 1b, 2026-12-21):** The user verified criterion 13 through
+  the GitHub API: run 50462900723, attempt 1, status completed, conclusion success, head_sha
+  `161747cc944f5c0fe5433ec53ba77c6623f98fac`, branch `phase5-parity`, **16 of 16 jobs success**.
+  The user accepts C13 as **MET**. With criteria 1-12 and 14-16 already MET, the user **APPROVES
+  PHASE 5 EXIT** — explicit exit-approval instruction. **C7 gate 1b is satisfied.** This ruling
+  does not touch gate 1, gate 5, or any U-item. Recorded 2026-12-21 by task s47-A on explicit user
+  instruction; see `plans/work-p5-exit-ruling-s47.md`.
