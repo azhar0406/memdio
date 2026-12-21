@@ -29,7 +29,26 @@ cd "$(dirname "$0")/.."
 
 PY=.venv/bin/python
 EVID=phase5-results
+# By default this script writes its evidence files to a scratch directory
+# OUTSIDE the repo and never writes/modifies/deletes anything under
+# phase5-results/ (the four read-only artifacts below still reference it).
+# --update-evidence instead writes the four produced evidence files into
+# phase5-results/ with the original filenames. Unknown flags are ignored with a
+# warning and never trigger an evidence update.
+UPDATE_EVIDENCE=0
+for arg in "$@"; do
+  case "$arg" in
+    --update-evidence) UPDATE_EVIDENCE=1 ;;
+    *) echo "WARNING: unknown flag '$arg' ignored; NOT updating evidence under $EVID" >&2 ;;
+  esac
+done
+if [ "$UPDATE_EVIDENCE" -eq 1 ]; then
+  OUT_EVID="$EVID"
+else
+  OUT_EVID="${TMPDIR:-/tmp}/phase5-verify-logs"
+fi
 mkdir -p "$EVID"
+mkdir -p "$OUT_EVID"
 # Step 4: the five parity test files.
 PARITY_TESTS=(
   tests/test_native_python_byte_parity.py
@@ -54,11 +73,15 @@ CRIT9_FILES=(
 )
 
 # Named evidence artifacts (names per plans/phase5-ci-evidence-plan.md).
-C8_RED_LOG="$EVID/c8-red-leg-scratch-venv.txt"
-C8_GREEN_LOG="$EVID/c8-native-green-run.txt"
-C12_ARTIFACT="$EVID/c12-rust-verification-loop.txt"
+# These four are evidence files THIS SCRIPT WRITES; their destination is OUT_EVID
+# (scratch by default, phase5-results/ only with --update-evidence).
+C8_RED_LOG="$OUT_EVID/c8-red-leg-scratch-venv.txt"
+C8_GREEN_LOG="$OUT_EVID/c8-native-green-run.txt"
+C12_ARTIFACT="$OUT_EVID/c12-rust-verification-loop.txt"
+C14_ARTIFACT="$OUT_EVID/c14-phase4-schema-fixture.json"
+# These two are read-only artifacts referenced from phase5-results/ (not written
+# by this script) and always stay under $EVID regardless of --update-evidence.
 C13_ARTIFACT="$EVID/c13-parity-ci-run.json"
-C14_ARTIFACT="$EVID/c14-phase4-schema-fixture.json"
 C16_ARTIFACT="$EVID/c16-divergence-review.md"
 
 STEPS=()
