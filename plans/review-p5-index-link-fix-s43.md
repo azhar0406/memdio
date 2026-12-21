@@ -96,3 +96,33 @@ Index metadata was identical before and after all reviewer commands: **660275
 bytes**, mtime **2026-12-21T04:35:01.661317096Z**, inode **1716488**; final
 sha256 `b3d93d29146e009c2054e91e45994f27ea82c60e8b6d03c905026c00915e92e7`.
 Final `git diff --check HEAD` -> rc 0.
+
+## Addendum — s42 link-gate follow-up at commit 3c8c4b2
+
+Review window: 2026-12-21T04:56:58Z–04:57:02Z. **APPROVED remains in force**
+for this narrow follow-up scope.
+
+- `git show --stat 3c8c4b23c5f351b7592a556cf2394b9d15ec9880` confirms the local
+  commit contains exactly the index fix plus the two s43 report/review files:
+  `plans/work-p5-master-evidence-index-s24.md` (9/9),
+  `plans/work-p5-index-link-fix-s43.md` (new), and this review (new); 3 files,
+  162 insertions, 9 deletions.
+- Independent strict gate, 04:56:58Z–04:57:00Z, **rc 0**:
+  `Scanned 7649 Markdown files, 556 relative link(s).`
+  `OK=556 WARN=0 FAIL=0`.
+- Independent archive gate, 04:57:00Z–04:57:02Z, **rc 0**:
+  `Scanned 7649 Markdown files, 556 relative link(s).`
+  `OK=556 WARN=0 FAIL=0`;
+  `live_fail=0 live_warn=0 archive_downgraded_warn=0 archive_native_warn=0`.
+
+The revised `plans/release-readiness-s42.md` is 79 lines, 13089 bytes, mtime
+04:52:36.681161668Z. Comparison with the previously reviewed r2 wording found
+only line pairs **54 and 77** changed; the other 77 lines are identical, and the
+reconstructed prior size exactly matched its recorded 12844 bytes. Line 54 now
+truthfully cites committed repair `3c8c4b2`, current rc0/OK=556/FAIL=0, and the
+historical rc2/FAIL=15 and NEEDS_USER context. Line 77 correctly retains the U3
+requirement for a green gate at the to-be-tagged commit and requires re-check at
+tag time. No false claim or content/measurement regression was found.
+
+`git diff --check HEAD` after the follow-up checks -> **rc 0**. This addendum is
+the only reviewer edit; no commit/push/tag/deletion or U-item was performed.
