@@ -77,3 +77,10 @@ Semantic-search cold start: the ~78 s figure is **NOT PROVEN from repo** — no 
 - **U3** — before tagging: strict link gate exits 0 at the to-be-tagged commit (already satisfied at HEAD `3c8c4b2` — the repair is committed as `3c8c4b2`; verified here rc=0, `OK=556 WARN=0 FAIL=0`. Before the repair it was rc=2, `OK=556 WARN=0 FAIL=15` measured in §2. NEEDS_USER's `OK=556 WARN=0 FAIL=0` is historical). Re-check the strict gate exits 0 at tag time.
 - **U4** — before GitHub Release: `git ls-remote origin refs/tags/<vX.Y.Z>` returns the tag (tag published on the remote first).
 - **U5** — before PyPI: `python -m twine check dist/*` exit 0 on artifacts built from the tagged commit.
+
+## 6. CI evidence on release head `3cbf557` (user-verified 2026-12-22)
+
+User check via the GitHub API (2026-12-22): on release head `3cbf557` the CI workflow run
+`50858531048`, the Rust workflow, and the Parity run `50858530883` (attempt 3; attempts
+1–2 had the macOS arm64 cells indicated as **cancelled due to GitHub runner capacity,
+not code failures**) are all **completed/success**.
