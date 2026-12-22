@@ -51,15 +51,19 @@ def _reload_loader(monkeypatch, **env_overrides):
     see a stale copy). This makes the opt-in/default/fallback assertions independent
     of test order or leaked global state.
     """
+    import sys
+
+    # Ensure the module exists in sys.modules (needed when this file runs
+    # standalone). Do it with the opt-in unset so the import itself cannot
+    # emit the v0.3.1 warning: the warning under test must come from the
+    # controlled reload below, exactly once.
+    monkeypatch.delenv("MEMDIO_USE_RUST", raising=False)
+    importlib.import_module("memdio_rs._loader")
     for key, val in env_overrides.items():
         if val is None:
             monkeypatch.delenv(key, raising=False)
         else:
             monkeypatch.setenv(key, val)
-    # Reload in place (mutates the shared module), then return the canonical entry
-    # from sys.modules so callers never observe a stale reference.
-    import sys
-
     module = importlib.reload(sys.modules["memdio_rs._loader"])
     sys.modules["memdio_rs._loader"] = module
     return module
@@ -170,3 +174,37 @@ def test_native_distribution_is_separate_from_fallback(monkeypatch):
     module = _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
     assert module.using_rust() is False
     assert module.backend() == "python-fallback"
+
+
+# ---------------------------------------------------------------------------
+# v0.3.1: opt-in-without-extension stderr notice (one line, then continue).
+# ---------------------------------------------------------------------------
+
+
+_RUST_FALLBACK_WARNING = (
+    "memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed;"
+    " using pure Python\n"
+)
+
+
+@pytest.mark.skipif(_native_available(), reason="native extension present; notice not expected")
+def test_optin_without_native_prints_warning_once(capsys, monkeypatch):
+    """MEMDIO_USE_RUST=1 with the extension absent prints exactly ONE warning
+    line on stderr and then keeps working on the pure-Python codec (v0.3.1)."""
+    module = _reload_loader(monkeypatch, MEMDIO_USE_RUST="1")
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    # Exactly one notice line, verbatim — the module body runs once per process.
+    assert captured.err.count(_RUST_FALLBACK_WARNING) == 1
+    assert captured.err.count("MEMDIO_USE_RUST=1 but the Rust extension") == 1
+    # Behaviour continues: the pure-Python fallback is active and round-trips.
+    assert module.using_rust() is False
+    assert module.backend() == "python-fallback"
+    assert module.decode(module.encode("warned but working")) == "warned but working"
+
+
+def test_no_rust_warning_when_optin_unset(capsys, monkeypatch):
+    """Without the opt-in the fallback must stay silent (v0.3.0 behaviour)."""
+    _reload_loader(monkeypatch, MEMDIO_USE_RUST=None)
+    captured = capsys.readouterr()
+    assert "MEMDIO_USE_RUST=1 but the Rust extension" not in captured.err

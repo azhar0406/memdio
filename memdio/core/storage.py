@@ -19,6 +19,7 @@ import logging
 import os
 import re
 import sqlite3
+import sys
 import threading
 import uuid
 from datetime import datetime, timedelta
@@ -237,6 +238,35 @@ def _extract_event_date(content: str, document_date: str | None = None) -> str |
     return None
 
 
+# Printed once (first run only) to stderr just before FastEmbed downloads the
+# embedding model. Cold-start measurement (bench-results/cold-start-0.3.0.md,
+# v0.3.0): the first semantic-search takes ~3.3 s, dominated by this ~65 MB
+# download; warm runs are ~1.6 s. v0.3.1 only announces it — no speed-up code,
+# no format change.
+_FIRST_RUN_MODEL_NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
+
+
+def _embed_model_is_cached(model_name: str) -> bool:
+    """Best-effort: True when the FastEmbed model is already in the local cache.
+
+    Used only to decide whether to print ``_FIRST_RUN_MODEL_NOTICE``, so any
+    introspection problem is treated as "cached" (stay silent). Mirrors
+    fastembed's own cache layout (``<cache_dir>/models--<org>--<name>``, see
+    fastembed.common.model_management); a half-written cache counts as cached
+    here even when fastembed itself still re-downloads — a missing notice is
+    always the cheaper error.
+    """
+    try:
+        from fastembed.common.utils import define_cache_dir
+        from huggingface_hub.file_download import repo_folder_name
+
+        cache_dir = define_cache_dir(None)
+        folder = repo_folder_name(repo_id=model_name, repo_type="model")
+        return (cache_dir / folder).is_dir()
+    except Exception:  # noqa: BLE001 - notice is best-effort, never break search
+        return True
+
+
 class StorageManager:
     """SQLite + FLAC + FTS5 + sqlite-vector — one DB, zero external files."""
 
@@ -415,6 +445,8 @@ class StorageManager:
             try:
                 from fastembed import TextEmbedding
 
+                if not _embed_model_is_cached(self._embed_model_name):
+                    print(_FIRST_RUN_MODEL_NOTICE, file=sys.stderr, flush=True)
                 self._embedder = TextEmbedding(self._embed_model_name)
                 logger.info("Loaded embedding model: %s (ONNX)", self._embed_model_name)
             except Exception as e:

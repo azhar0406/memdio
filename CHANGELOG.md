@@ -2,6 +2,42 @@
 
 All notable changes to memdio are documented here.
 
+## 0.3.1 — 2026-12-22 (patch: clearer fallback / first-run UX; no speed-up code)
+
+### Rust opt-in: no longer silent when the extension is missing
+- `memdio_rs/_loader.py`: when `MEMDIO_USE_RUST` is opted in but the compiled
+  extension is not installed, one warning line is printed to stderr per
+  process and the pure-Python codec continues as before (storage format and
+  search results unchanged):
+  `memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed; using pure Python`
+  A self-check failure on an *installed* extension stays silent as before;
+  without the opt-in nothing is printed.
+
+### First-run embedding-model download notice
+- `StorageManager._get_embedder()` (`memdio/core/storage.py`) now prints one
+  line to stderr just before the ~65 MB FastEmbed model is downloaded:
+  `memdio: downloading embedding model (~65 MB), first run only`
+  Cache detection is best-effort (`_embed_model_is_cached` mirrors fastembed's
+  `models--<org>--<name>` cache layout; on any introspection error the notice
+  is suppressed so warm runs stay silent). Nothing else in the search path
+  changed: no warmup command, no lazy-import rework, no speed-up code — the
+  cold-start measurement for v0.3.0 (`bench-results/cold-start-0.3.0.md`,
+  reviewed APPROVED in `bench-results/cold-start-0.3.0-review.md`: 3.27 s cold
+  incl. download, 1.56 s warm) shows the current lazy-load behaviour is fine
+  as-is; those two reports are committed with this release.
+
+### Packaging / docs
+- `pyproject.toml` version → `0.3.1`; `memdio/__init__.py` `__version__`
+  synced (stale at 0.1.0 since the project rename — nothing read it, but a
+  wrong version attribute is a bug waiting to happen). `memdio-rs/Cargo.toml`
+  **stays at 0.1.0** (separate maturin wheel, same precedent as 0.3.0).
+- README: `pip install` timing (~15–30 s) and the first-semantic-search
+  model download are now documented; the fallback wording updated (it is no
+  longer silent under `MEMDIO_USE_RUST=1`).
+- Tests: +2 (opt-in stderr warning exact-line + continue; silence without
+  opt-in) in `tests/test_rust_loader_optin.py`, +2 (first-run notice on an
+  empty cache, silent when cached) in `tests/test_first_run_model_notice.py`.
+
 ## 0.3.0 — 2026-12-21 (release prep; not yet published to PyPI)
 
 ### Rust native extension with `MEMDIO_USE_RUST` opt-in
