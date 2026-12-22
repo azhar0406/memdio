@@ -29,6 +29,10 @@ jobs:
     name: ${{ matrix.os }} py${{ matrix.python-version }} rust=${{ matrix.rust }}
     runs-on: ${{ matrix.os }}
 
+    # macOS cells are non-blocking: public macOS runners are frequently
+    # unavailable ("not acquired"/runner-capacity). Keep ubuntu cells blocking.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+
     strategy:
       fail-fast: false
       matrix:
