@@ -201,3 +201,6 @@ GEMINI.md
 
 # uv lockfile (regenerate with `uv lock` if you standardize on uv)
 uv.lock
+
+# Agent scratch dir (throwaway work dirs, logs)
+/tmp/

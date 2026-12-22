@@ -18,12 +18,18 @@ from __future__ import annotations
 
 import importlib
 import os
+import sys
 from typing import Optional
 
 # Prefer the compiled extension only when the user opts in.
 _USE_RUST = os.environ.get("MEMDIO_USE_RUST", "").strip().lower() in ("1", "true", "yes", "on")
 
 _FALLBACK_REASON: Optional[str] = None
+
+# Set True only when the compiled module itself imported cleanly (see below).
+# Used to warn exactly when the opt-in was requested but the extension is
+# absent — a self-check failure on an installed extension stays silent.
+_NATIVE_PRESENT = False
 
 
 def _codec_selfcheck(encode, decode) -> "tuple[bool, Optional[str]]":
@@ -69,6 +75,8 @@ try:  # compiled extension (PyO3/maturin)
         zlib_decompress,
     )
 
+    _NATIVE_PRESENT = True
+
     if not _USE_RUST:
         # The user did not opt in: fall through to the pure-Python package so the
         # compiled module is never activated unless explicitly requested.
@@ -83,6 +91,14 @@ try:  # compiled extension (PyO3/maturin)
 except Exception as _exc:  # compiled extension missing, failed to load, or not opted in
     if _FALLBACK_REASON is None:
         _FALLBACK_REASON = str(_exc)
+    if _USE_RUST and not _NATIVE_PRESENT:
+        # One line per process (this module body runs once per import): the
+        # user asked for the Rust codec, the extension is not installed, so
+        # the pure-Python fallback below takes over. Behaviour is unchanged.
+        sys.stderr.write(
+            "memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed;"
+            " using pure Python\n"
+        )
     _py = importlib.import_module("memdio_rs")
 
     HEADER_MAGIC = _py.HEADER_MAGIC

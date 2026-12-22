@@ -523,3 +523,15 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   citation-line references, which is unacceptable; the lint gate therefore only covers
   live code (`memdio/`, `memdio_rs/`, `scripts/`, `tests/`). Recorded 2026-12-21 by task
   s55-RUFFCI on explicit user instruction; no push/tag (U2–U5, U9, U10 untouched).
+
+## USER ACTION — D-023 (2026-12-22, explicit): v0.3.0 release executed by USER (U2–U5 complete)
+- **U2–U5 — EXECUTED by USER (2026-12-22); recorded here, not re-run by the agent.** **U2:** merged
+  to `main` at **`9ff871e`** — the CI, Rust and Parity workflows are **green on `main`**. **U3:**
+  annotated tag **`v0.3.0` → `9ff871e`** (tag object `304a896...`). **U4:** GitHub Release
+  **`v0.3.0`** published with assets `memdio-0.3.0-py3-none-any.whl`, `memdio-0.3.0.tar.gz` and
+  `SHA256SUMS.txt` (wheel sha256 `ad2e1601...`, sdist sha256 `3eb66028...`). **U5:** **memdio 0.3.0
+  published to PyPI.** This discharges the per-action authorizations behind **C7 gate 5**
+  (authorizations = U1–U5; U1 push was already user-side) and closes **C7 gate 3**; the gate 3 and
+  gate 5 rows in `plans/release-readiness-s42.md` are updated to **SATISFIED** per this record.
+  **U9 and U10 remain user-only and are NOT authorized by this record.** Recorded 2026-12-22 by
+  the release-record task on explicit user instruction; local commit only, no push/tag by the agent.

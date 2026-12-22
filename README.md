@@ -37,17 +37,24 @@ Everything lives in one SQLite database per user. No external services, no separ
 pip install memdio
 
 # quick check — memdio has no `--version` flag, so verify the install with pip:
-pip show memdio            # -> Name: memdio / Version: 0.3.0
+pip show memdio            # -> Name: memdio / Version: 0.3.1
 memdio list                # touches the local DB; proves the CLI end-to-end
 ```
+
+`pip install` takes roughly **15–30 s** (pure-Python wheel + dependencies).
+The **first** `memdio semantic-search` (or any semantic operation) also
+downloads the embedding model — ~65 MB, first run only, ~3.3 s cold vs
+~1.6 s warm (measured; see `bench-results/cold-start-0.3.0.md`). memdio
+prints a one-line notice on stderr before the download.
 
 The PyPI wheel is **pure-Python**: the Rust native extension
 (`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with
 maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md`).
 Set `MEMDIO_USE_RUST=1` with that wheel installed to activate the Rust
-codec (it passes a round-trip self-check first); without it memdio silently
-uses the bundled pure-Python fallback, so `MEMDIO_USE_RUST=1` alone is always
-safe. With semantic search support: `pip install "memdio[search]"`.
+codec (it passes a round-trip self-check first); without the wheel memdio
+prints one warning line on stderr and uses the bundled pure-Python
+fallback, so `MEMDIO_USE_RUST=1` alone is always safe. With semantic search
+support: `pip install "memdio[search]"`.
 
 ### Install from source (development)
 
