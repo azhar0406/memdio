@@ -1,0 +1,34 @@
+{
+  "quarantine_dir": "phase5-results/withdrawn-invalid-50458577521/",
+  "decision_vote_id": "v1797668103",
+  "decision_closed": "A",
+  "reason": "Run 50458577521 evidence was withdrawn as INVALID (concurrent-capture / manifest-defect per plans/work-p5-c13-stageB-blocked-s33). The old manifest archive URLs referenced the GITHUB JOB id instead of the authoritative ARTIFACT id, and the capture lacked the probe/budget/acceptance pre-publication checks. Bytes preserved verbatim; only the record metadata below was added.",
+  "preserved_intact": {
+    "old_run_dir": {
+      "original": "phase5-results/ci/50458577521/",
+      "now": "phase5-results/withdrawn-invalid-50458577521/ci-50458577521/",
+      "files": 171,
+      "bytes": 2844491
+    },
+    "old_final_json": {
+      "original": "phase5-results/c13-parity-ci-run.json",
+      "now": "phase5-results/withdrawn-invalid-50458577521/old-c13-parity-ci-run.json"
+    },
+    "old_final_txt": {
+      "original": "phase5-results/c13-parity-ci-run.txt",
+      "now": "phase5-results/withdrawn-invalid-50458577521/old-c13-parity-ci-run.txt"
+    }
+  },
+  "hashes_before_sha256": {
+    "c13-parity-ci-run.json": "3a7cff0b61ac81e3495eb112012f3d39ee2b825566ce7eeb69f90065e0c3b7b0",
+    "ci/50458577521/requests.jsonl": "a6e6dcdb58172c7df8ee475ee236d42fb260b8a14bdb4ef19e4c45dbb5171d14",
+    "ci/50458577521/matrix-jobs.json": "e1e874377a2463d96a2694bb728ce54b0ed39ab21bee63fce66d1fb9389c3024"
+  },
+  "hashes_after_sha256": {
+    "old-c13-parity-ci-run.json": "3a7cff0b61ac81e3495eb112012f3d39ee2b825566ce7eeb69f90065e0c3b7b0",
+    "ci-50458577521/requests.jsonl": "a6e6dcdb58172c7df8ee475ee236d42fb260b8a14bdb4ef19e4c45dbb5171d14",
+    "ci-50458577521/matrix-jobs.json": "e1e874377a2463d96a2694bb728ce54b0ed39ab21bee63fce66d1fb9389c3024"
+  },
+  "verification": "after-move sha256 equals before-move sha256 for every one of the 171 files (all preserved intact; no bytes edited/deleted). NOTE: the old JSON's own audit.matrix_jobs_sha256 was truncated to 56 hex chars (e1e874377a2463d96a2694bb728ce54b0ed39ab21bee63fce66d1fb9389c); the true on-disk hash is the full 64-char value above. The old JSON's recorded hash did not match its own file (another defect). Quarantined bytes are identical to their pre-move form.",
+  "note": "Prior invalid evidence kept in audited quarantine. Fresh valid run 50462900723 evidence published atomically at phase5-results/c13-parity-ci-run.json(.txt) and phase5-results/ci/50462900723/."
+}

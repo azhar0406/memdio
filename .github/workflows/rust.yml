@@ -39,7 +39,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.79.0"
+          toolchain: "1.85.0"
 
       - name: Cargo test
         working-directory: memdio-rs
@@ -54,6 +54,11 @@ jobs:
         # enters the default build / wheel. Compile it on every PR and push so a
         # criterion/clap_lex MSRV regression cannot merge unnoticed.
         run: cargo test --features bench --benches
+
+      - name: Rust byte parity test
+        working-directory: memdio-rs
+        # Phase 5 parity: run byte_parity test against golden vectors
+        run: cargo test --locked --test byte_parity
 
   rust-wheel:
     name: build wheel (maturin, ${{ matrix.os }}, Python ${{ matrix.python-version }})
@@ -95,7 +100,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.79.0"
+          toolchain: "1.85.0"
 
       - name: Install maturin
         run: python -m pip install --upgrade pip maturin

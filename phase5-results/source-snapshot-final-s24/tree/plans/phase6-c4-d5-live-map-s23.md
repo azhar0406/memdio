@@ -1,0 +1,104 @@
+# Phase 6 C4 — D5 live occurrence map (session 23)
+
+**Purpose:** the actual D5 occurrence map requested by the C4 review, not the unrelated Phase 5 staging manifest. This is a read-only snapshot and does not authorize deletion, staging, moves, or edits to source documents.
+
+## Snapshot, scope, and method
+
+- Snapshot date: 2026-12-17 UTC. Repository HEAD: `64fae9be3e4e729893fcbe87dc66d3e42e71062e`; branch: `phase5-parity`; worktree is dirty and shared.
+- Bounded live-document scope: `status.md`, `plans/phase-plan.md`, `plans/stale-claims-recheck.md`, `plans/phase6-execution-plan.md`, and `plans/phase6-ops-docs.md`.
+- Searched for whole-word `D5` (case-insensitive), all three duplicate filenames, and relevant duplicate/root-file/deletion/copy predicates. The inventory below includes every relevant match in those five files, including historical logs and indirect references. Generic lifecycle deletion/copy language unrelated to these three paths is not a D5 occurrence and is excluded.
+- Exact source lines are quoted without ellipses. Line numbers are snapshot locators only: concurrent edits can move lines. Re-find by the quoted text and re-hash the source before acting. Source hashes and line counts are recorded in §5.
+
+## 1. Live filesystem checks (checkout-local only)
+
+At this snapshot, each of the three names is absent at repository root; `.cao-tasks/20261205-phase0-resume/` is absent; and a checkout-wide `find` excluding `.git` found no matching duplicate filename. The referenced `d5-deletion-readiness-20261211.md` was also not found in this checkout. These checks establish **only absence in this checkout**, not absence from other branches, worktrees, remotes, backups, or historical commits. The old task-directory copies cannot be verified here.
+
+## 2. `status.md` — direct, indirect, and logged matches
+
+The first entries below are dated/contradictory status records, not commands to execute. The explicit DONE record also contains a now-unverifiable copy-presence assertion.
+
+| Line | Exact text | Classification / disposition |
+|---:|---|---|
+| 136 | `- **\`plans/phase-plan.md\` created (12,890 B)** — Phase 0 reconstructed at HIGH confidence from \`HANDOFF-2026-12-11.md\`, \`gate-ledger-recheck-20261211.md\`, \`backlog.md\`, \`e6-gate-run-checklist-draft.md\`, \`release-handoff-review*.md\` and the \`e4-*\`/\`c-*\`/\`d4-*\`/\`d5-*\` evidence files. Phases 1–6 are explicitly **INFERRED** (no authoritative Phase 1–6 spec exists in the repo) with per-phase confidence tags and 4 open questions for the user.` | Historical provenance text; filename/pattern references, not an assertion that the named root file currently exists. |
+| 142 | `Gate ledger E1–E4 done; **E5/E6 NOT STARTED**. \`phase0-commit = phase0-ci-verify = 6f7ba48\`, \`main = c1c4848\`. Rust CI 12/12 green; local 45/45 pytest + 43/43 cargo. D5: 3 duplicate root files ready for \`rm\`, nothing deleted. C and E5 runbooks re-frozen and APPROVED. D4 \`.gitignore\` corrected but uncommitted. \`HANDOFF-2026-12-11.md\` + auth packet written.` | Historical status that conflicts with later dated DONE entries and current checkout-local absence. Do not treat as current. |
+| 145 | `1. D5 — delete the 3 duplicate root files` | Historical pending-action list; not current authorization. |
+| 153 | `Order: D5 + D4 + C may start now; D only after C; E only after D is green; fleet stays held until all five are done, then Phase 1.` | Historical sequencing instruction; not a current action predicate. |
+| 159 | `| **D5** | delete 3 duplicate root files | ✅ DONE — supervisor-verified: all 3 root files absent (\`e4-auth-runbook-path-consistency-review.md\`, \`e6-gate-run-checklist-draft.md\`, \`manifest-pending-recheck.md\`); all 3 task-dir copies intact (2197/2047/768 B) |` | Dated DONE record corroborates the reported deletion, but the copies-intact clause is not verifiable now because the directory is absent in this checkout. Do not generalize the local check to other locations. |
+| 173 | `- **D5 ✅ · D4 ✅ (\`62096dd\`, both phase0 branches, origin \`6f7ba48\`, unpushed) · C ✅ (14/14, rust.yml matches) · D ✅ (E5 GREEN 18/18 both hosts, 0 BLOCKED) · E ⛔ NOT STARTED**` | Historical status summary; preserves the then-recorded outcome, not a present-tense filesystem assertion. |
+| 190 | `**Supervisor:** \`19c29b58\` (deepseek/deepseek-flash). Read the restart brief and status; D5/D4/C/D confirmed done per user and handoff.` | Historical supervisor handoff note. |
+| 849 | `- 2026-12-17 03:27 developer 36c0d448 done: Wrote plans/phase6-c4-prep-s23.md with verbatim old/new text for both C4 rows: D5 full-line replacement at phase-plan.md:55; row 10 BUMP/no-op (already corrected). / Flagged drift (L50→L55, claim #6→#4), gone .cao-tasks copies, C3-vs-C4 ownership. Read-only; no source edits, no git mutating commands. (plans/phase6-c4-prep-s23.md)` | Worklog/history; records earlier work and the copy-directory absence finding. |
+| 861 | `- 2026-12-17 03:53 developer 26f43868 done: Reworked phase6-c4-prep-s23 (rev 2): D5 handled as dated supersession addendum (ops-docs L101/L126), all four D5 lines inventoried, recheck defect + independent-owner amendment path, historical citation qualified (D-006 accurate, no D5 decision id), row-10 BUMP with exact 3-occurrence check. / Fail-closed P1-P8 validator: FAIL exit 1 on live tree, PASS exit 0 on simulated applied tree, FAIL on bot (plans/work-phase6-c4-prep-fix-s23.md)` | Worklog/history; not a live deletion predicate. |
+| 880 | `- Phase 6 prep status: C4 prep fix APPROVED; C6 checker fix prep APPROVED; C5 prep 160-row manifest under review; C1 prep needs README/reference inventory audit; C2 vote prep and link-checker audit fixes pending; link baseline fix CHANGES_REQUESTED (fix2 queued); archive summary fix under review; C3 live inventory fix under review; D5 occurrence map done and C4 addendum draft in progress. No Phase 6 moves/rewrites executed.` | Worklog/status text. This task now completes the occurrence-map deliverable; it does not perform a C4 addendum or any moves/rewrites. |
+
+## 3. `plans/phase-plan.md` — exact-name references and all four whole-word D5 occurrences
+
+| Line | Exact text | Classification / disposition |
+|---:|---|---|
+| 24 | `| \`e6-gate-run-checklist-draft.md\` | E6 sequence, artifacts, pass criteria |` | Inventory reference to a deleted-at-root name; preserve as historical inventory unless its owning editor determines otherwise. |
+| 26 | `| \`e3-decision-request-review.md\`, \`e4-*\`, \`manifest-pending-recheck.md\`, \`macos-wheel-check-proposal-review.md\`, \`wheel-link-validation-execution-review-2*.md\` | gate evidence and review outcomes |` | Inventory/pattern reference; not a present-existence claim. |
+| 55 | `| D5 duplicates | **READY, NOT DELETED** — 3 root files byte-identical and unreferenced; \`rm\` commands prepared; review APPROVED | \`d5-deletion-readiness-20261211.md\` |` | Stale present-tense status assertion; conflicts with later DONE history and current local absence. C4 target for a dated supersession treatment, not an instruction to delete. |
+| 63 | `| 1 | **D5** — delete 3 byte-identical root duplicates: \`e4-auth-runbook-path-consistency-review.md\`, \`e6-gate-run-checklist-draft.md\`, \`manifest-pending-recheck.md\` | destructive, local | none | task-dir copies stay; irreversible → user-only |` | Stale pending-action row and now-unverifiable task-dir-copy premise. No deletion authorization. |
+| 75 | `E5 GREEN on both hosts, E6 four runs PASS, D5/D4/C resolved, artifacts committed with SHA256s, tag cut. **Not met today.**` | Conditional phase exit criterion, not a present claim that D5 deletion is undone. Do not rewrite it as such. |
+| 86 | `1. D5 deletion (user-authorized) and D4 commit.` | Stale work-order step; historical plan instruction, not current authorization. |
+
+## 4. `plans/stale-claims-recheck.md` — active entry, verification, proposed correction, and summary
+
+This ACTIVE entry needs an independent owner to amend/close it. The map author must not edit the verification source or self-approve the change. The old `L50` target reference is stale (the current phase-plan D5 row is line 55); the proposed corrected sentence also falsely asserts that the absent task directory's copies remain.
+
+| Line | Exact text | Classification / disposition |
+|---:|---|---|
+| 76 | `### 4. D5 Deletion Status — ACTIVE` | Current ACTIVE heading; its ordinal is 4 in this file, not the `claim #6` cited by the execution plan. |
+| 78 | `**Claim from inventory:** \`phase-plan.md\` L50 claims D5 is "READY, NOT DELETED" but files are already deleted.` | Active recheck claim with stale line locator; retarget by text after independent verification. |
+| 80 | `**Live verification:**` | Introduces the cited historical and filesystem checks below. |
+| 81 | `- \`HANDOFF-2026-12-11-supervisor-restart.md\` L44: "✅ DONE | e4-auth-runbook-path-consistency-review.md, e6-gate-run-checklist-draft.md, manifest-pending-recheck.md deleted from root"` | Dated handoff evidence, not current checkout-wide proof. The handoff is not present in this checkout's bounded scope. |
+| 82 | `- File check: \`ls e4-auth-runbook-path-consistency-review.md e6-gate-run-checklist-draft.md manifest-pending-recheck.md\` → files not found at root` | Historical root-only check. The present map independently rechecked the root and checkout; neither proves absence elsewhere. |
+| 84 | `**Status:** ✅ ACTIVE — Deletion status stale in phase-plan.md` | ACTIVE classification remains unresolved pending an independent owner's amendment/closure. |
+| 86 | `**Corrected sentence:** \`phase-plan.md\` L50 should read: "**DONE**: deleted \`e4-auth-runbook-path-consistency-review.md\`, \`e6-gate-run-checklist-draft.md\`, \`manifest-pending-recheck.md\` from repo root; copies remain in \`.cao-tasks/20261205-phase0-resume/\`."` | Proposed correction has stale `L50` and unsupported/false-in-this-checkout copies clause. Do not apply verbatim. Independent owner should verify afresh and remove or carefully qualify the copies clause. |
+| 427 | `| **ACTIVE** | 15 | Branch SHA, E5/E6/D4/D5 status claims, fleet contradiction, Python CI workflow name, test elision, matrix caveat, Agent37 deletion pending, packet header/§2A/§2C/§4ci claims |` | Aggregate ACTIVE summary. Do not decrement its count or change it from this map alone; the independent owner must update the entry and recompute the summary. |
+
+## 5. `plans/phase6-execution-plan.md` — all direct D5 matches and archive context
+
+| Line | Exact text | Classification / disposition |
+|---:|---|---|
+| 29 | `- Stale claims from the inventory/recheck live almost entirely in **archived** files (\`.cao-tasks/.../gate-ledger-recheck-20261211.md\`, \`HANDOFF-*.md\`) — those are frozen by archiving and need **no edit**. The only claim in a **kept live** doc is \`plans/phase-plan.md\` (D5 row, cited in §3).` | Planning assertion is incomplete for this snapshot: the kept-live recheck itself has a D5 ACTIVE entry and unsupported copy clause. Treat archival statements as historical; do not edit archived files under this map. |
+| 88 | `| 9 | \`plans/phase-plan.md\` D5 row | fix "READY, NOT DELETED" → files deleted | C4 | \`plans/stale-claims-recheck.md\` claim #6 (file \`plans/stale-claims-recheck.md\`, "### 6. D5 Deletion Status — ACTIVE"); re-grep exact line at exec (\`phase-plan.md\` numbering shifted under concurrent edits). |` | Planned C4 row has stale claim ordinal and heading (actual heading is `### 4`); the target text also says “files deleted” without scope qualification. C4 should use the exact-text recheck and independent-owner boundary. |
+| 95 | `\`.cao-tasks/20261205-phase0-resume/gate-ledger-recheck-20261211.md\` and \`HANDOFF-2026-12-11-supervisor-restart.md\` hold the majority of the ACTIVE inventory claims (rust.yml MD5 \`f93482fb…\`, git-status \`M .gitignore\`, auth-packet header, etc.). They are archived records; D-006 already moved the 9 root artifacts there. Their claims are historical, not live.` | Archive/history predicate; corroborating scope distinction, but files/claims are not independently available for verification in this checkout. |
+| 137 | `2. **Zero stale claims from the inventory.** Re-run \`plans/stale-claims-recheck.md\`'s ACTIVE checks against the live tree. The only claim in a kept-live doc — \`plans/phase-plan.md\` D5 row (claim #6) — must be resolved **or** \`phase-plan.md\` archived. All other ACTIVE claims live in already-archived files (frozen).` | Future acceptance criterion, not a present deletion status. Its “only claim” and ordinal are inconsistent with the live recheck entry and need an owner to reconcile before using this criterion. |
+| 169 | `- **File set it may edit (disjoint):** \`plans/phase-plan.md\` (**via supersession addendum for D5 row**), and any kept-live doc whose re-grep finds a stale claim — but **never \`README.md\`** (C2 owns it) and **never archived files**.` | Ownership boundary. Keep independent ownership of the recheck amendment; this map makes no edits to the recheck or phase-plan. |
+
+## 6. `plans/phase6-ops-docs.md` — direct D5 references, exact names, and method predicates
+
+| Line | Exact text | Classification / disposition |
+|---:|---|---|
+| 47 | `**Already cleaned:** D5 deleted 3 byte-identical root duplicates (\`e4-auth-runbook-path-consistency-review.md\`, \`e6-gate-run-checklist-draft.md\`, \`manifest-pending-recheck.md\`) — \`HANDOFF-2026-12-11-supervisor-restart.md\` §4 row 1; sha256 identity evidence in \`d5-deletion-readiness-20261211.md\` (table, L5–9). The 7 files above are what remains.` | Historical assertion citing dated evidence not present in this checkout. Current root absence is independently observed; the evidence and “7 files” count are not revalidated here. |
+| 103 | `4. **Root scatter disposition** (execution phase, user-approved, D5-style): for each of the 7 files in §2.1, first re-verify byte-identity and reference-freedom (\`d5-deletion-readiness-20261211.md\` method: sha256 + \`cmp\` + \`git grep\`/\`rg\` reference check), then **move** (not delete) into the task dir under an \`archive/root-scatter-20261211/\` subfolder, preserving filenames so existing references in task-dir docs keep resolving. \`release-handoff-review-2.md\` is STALE (triage L11) — it gets a supersession banner pointing at \`release-handoff-review-3.md\` (task dir) before archiving. The two DIFFERS files (\`e3-decision-request-review.md\`, \`e4-runbook-result-accuracy.md\`) need a canonical-version ruling first (triage L50 already flags this).` | Future move plan; D5-style is a method reference, not authorization to act on these files. Its cited readiness source is absent locally; revalidate all predicates and user approval at execution time. |
+| 126 | `6. **Phase-plan Phase 0 table superseded.** \`plans/phase-plan.md\` Phase 0 rows (D4 "uncommitted", D5 "READY, NOT DELETED", E5/E6 "NOT STARTED") contradict handoff §4; P11 inventory items 1–3 confirm. The phase-plan needs a dated supersession addendum, not a rewrite (it is the user's unapproved reconstruction).` | Existing supersession-plan predicate; dated handoff/P11 evidence was not independently available here. Do not turn the conditional Phase 0 exit criterion at `phase-plan.md:75` into a claim that deletion is undone. |
+| 213 | `| W6 | Root-scatter archive moves (D5-method, user-approved) + supersession banners | W3 | archive manifest file |` | Future work-plan row. It concerns archive moves, not deletion of the three D5 files; still requires its stated approval and fresh checks. |
+| 236 | `Read in full or in cited sections this session: \`HANDOFF-2026-12-11-supervisor-restart.md\` (full), \`status.md\` (full), \`decisions.md\` (full), \`backlog.md\` (full), \`plans/phase-plan.md\` (full), \`gate-ledger-recheck-20261211.md\` (full), \`root-doc-triage-20261211.md\` (L1–50), \`d5-deletion-readiness-20261211.md\` (L1–20), \`stale-claims-sweep.md\` (header/legend), \`postfix-SOURCE_HASHES.txt\` (L1–30), \`DELIVERABLES-INDEX.md\` (L1–25), runbook headers + cited lines of \`e4-wheel-rebuild-runbook.md\`, \`e5-preflight-runbook.md\`, \`e6-execution-runbook.md\`, \`next-session-runbook.md\`, \`postfix-preflight-a37.txt\` (L5–6, L210), \`postfix-preflight-mac.txt\` (L40, L51), \`.cao-tasks/20261204-benchmark-machines/a37.py\` (full), \`dev-result.md\` (20261204, L1–80), \`mac-retry-result.md\` (grep-verified lines), root \`dev-result.md\` (L1–25), \`README.md\` (L1–40), the agent pointer files present on 2026-12-11 (full, historical read predating the D-010 cleanup on 2026-12-12), \`rust-ai-tooling.md\` (L1–50), \`plans/stale-claims-inventory.md\` (L1–30), \`plans/release-cut-workflow.md\` (L1–20). Git facts via read-only \`git rev-parse/log/show --stat/status/branch\`. File counts via \`ls\`/\`wc\`/\`cmp\`.` | Session-read inventory citing historical files/method; it is not current proof of their availability. |
+| 248 | `7. **Tracked-doc references to root scatter** — grep found references only in untracked plans/task-dir docs; whether any *tracked* file references them was not exhaustively proven (the D5-method reference check at execution time must redo this with \`git grep\` on the tracked set).` | Explicitly incomplete historical reference search. Re-run tracked-reference scan before any archive/move decision. |
+
+Unrelated generic deletion language in these documents (for example, cloud-instance lifecycle and old project-file disposition) was excluded because it does not refer to the three D5 filenames, their task-directory copies, or the D5 row/status predicate. The inventory is exhaustive for those D5-related predicates in the five named live documents, not for every generic occurrence of “delete” or “copy” in the repository.
+
+## 7. Independent-owner and execution boundary
+
+Do not edit `plans/stale-claims-recheck.md` from this mapping task. An independent owner must re-check the exact phase-plan row and filesystem from a fresh snapshot, correct the `L50`/`claim #6`/heading `#6` drift, resolve the unsupported copies assertion, decide whether the ACTIVE entry is closed, and update/recompute the summary row if warranted. A separate reviewer should verify that amendment. This map does not authorize a destructive command, staging, commit, push, move, archive, or Phase 6 rewrite.
+
+## 8. Unrelated Phase 5 manifest — historical and conditional only
+
+`plans/work-p5-evidence-commit-manifest-s23.md` is not the D5 map. Its commit/staging groupings and “must be staged” recommendations are historical observations from its recorded snapshot; they are **not** staging instructions or authorization. Use only after independent approval, fresh file-by-file scope review, and evidence review. In particular, that manifest records `c12-rust-verification-loop.txt` SHA256 `bf119d46ce560ca3db5070edf28980d270555a5ab19c031cc298565f429f0d6f`; the current untracked file has a different hash. The manifest predates/does not explain that drift. The file is absent from HEAD, so there is no tracked HEAD blob for a direct content comparison; the reason for the digest change is unresolved. Refresh the manifest and investigate/review the actual evidence before any staging decision. Current hashes are recorded in the work report; do not treat them as authorization.
+
+At the verification snapshot, the current manifest hash was `38ecf1f5d90a51bbe197b096dfef6467fd8137003298c9bad376d987c3ad431d` (126 lines) and the current untracked C12 transcript hash was `656002ca1a00ef21b3f1552791bbbf23ac63033c8a2f6592f65c71a31af76dc2` (247 lines). These are snapshot identifiers, not a content-drift explanation or staging approval.
+
+## 9. Source snapshot hashes
+
+SHA256 and line counts captured immediately before writing this map; the shared worktree may change them. Recompute before relying on any line locator.
+
+Concurrent-edit caveat: after that 889-line `status.md` snapshot was recorded, the file grew to 892 lines and its observed SHA256 became `52dc348cd4648b6bc23b9036112f9acb71e7aaa658a4fd7398be9c3445f02f54`. The mapped status lines cited above were re-read and remain at the same line numbers in that later snapshot, but the remainder of the file may have changed. Other source hashes below were rechecked unchanged at that time.
+
+| Live source | Lines | SHA256 |
+|---|---:|---|
+| `status.md` | 889 | `837e7401156577f652e7b4196d115fdb8ab47612068dcedf86e85269e4f2977c` |
+| `plans/phase-plan.md` | 185 | `6249014830a5dffac698d153086df0893c4d08bf65ddd16417631119f3ebee8b` |
+| `plans/stale-claims-recheck.md` | 461 | `d8cb406308b0f2c9c9fdfdba13b7f208e2be9a9ff47522ae24d8dd62b98870d7` |
+| `plans/phase6-execution-plan.md` | 276 | `6ee16d972a12d09082b8b4f1c2537227e298abb8f47f1eada70ecb5077fc3860` |
+| `plans/phase6-ops-docs.md` | 252 | `21a122e47453a1048b5605ffafa9965d90207382e35e93fc19e4bd21dd004630` |

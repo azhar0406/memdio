@@ -1,0 +1,4 @@
+captured_at_utc: 2026-12-17T04:34:00Z
+branch: phase5-parity
+HEAD: 64fae9be3e4e729893fcbe87dc66d3e42e71062e
+tracked_files: 527

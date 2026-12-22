@@ -1,0 +1,42 @@
+{
+ "generated_utc": "2026-12-19T08:23:14Z",
+ "run_id": 50462900723,
+ "run_attempt": 1,
+ "head_sha": "161747cc944f5c0fe5433ec53ba77c6623f98fac",
+ "stageA": {
+  "selection_bound": true,
+  "runs_page_sha_matches": true,
+  "cardinality_16": true,
+  "unique_job_ids_16": true,
+  "matrix_jobs_exact_bytes": true,
+  "canonical_names_16": true,
+  "artifacts_16": true,
+  "artifact_ids_unique_16": true,
+  "no_failure_artifacts": true
+ },
+ "stageB": {
+  "probe_ok": true,
+  "budget_ok": true,
+  "archives_16": true,
+  "logs_16": true,
+  "archive_urls_use_artifact_id": true,
+  "archive_urls_no_job_id": true,
+  "all_cells_junit_clean": true,
+  "all_cells_pytest_logs_nonempty": true
+ },
+ "integrity": {
+  "requests_recompute": true,
+  "requests_count": 38,
+  "extracted_files_recorded": 69
+ },
+ "secret_scan": {
+  "token_value_absent": true,
+  "token_prefixes_absent": true,
+  "authorization_headers_absent": true
+ },
+ "acceptance_summary": {
+  "all_pass": true,
+  "pass_count": 18,
+  "fail_count": 0
+ }
+}

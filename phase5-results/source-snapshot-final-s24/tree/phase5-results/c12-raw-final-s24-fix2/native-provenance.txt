@@ -1,0 +1,4 @@
+so_path=.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+d70bd1e9227e1c050398c1ea9938e2d3c0696820b0fb47f3031f4668b8bfd6a5  ../.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+size_bytes=9188200 mtime=Dec 17 07:46
+build_id=Build ID: 142fc95a3dfc257c9e60c4d83a6d8b58426d1da6

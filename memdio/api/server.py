@@ -6,6 +6,7 @@ Authentication via API key in Authorization header.
 
 import logging
 import os
+import threading
 from functools import lru_cache
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -27,6 +28,9 @@ app = FastAPI(
 
 # --- Storage per user (cached) ---
 
+_storage_cache_lock = threading.Lock()
+
+
 @lru_cache(maxsize=128)
 def _get_user_storage(user_id: str) -> StorageManager:
     user_path = os.path.join(DATA_ROOT, "users", user_id)
@@ -46,9 +50,13 @@ async def get_current_user(authorization: str = Header(...)) -> str:
     return user_id
 
 
-async def get_storage(user_id: str = Depends(get_current_user)) -> StorageManager:
-    """Get the user's isolated storage instance."""
-    return _get_user_storage(user_id)
+def get_storage(user_id: str = Depends(get_current_user)) -> StorageManager:
+    """Get the user's isolated storage instance without first-use races."""
+    # lru_cache is thread-safe but may invoke the factory twice for the same
+    # missing key. Serialize lookup + construction so concurrent first requests
+    # cannot initialize the same SQLite schema through multiple connections.
+    with _storage_cache_lock:
+        return _get_user_storage(user_id)
 
 
 # --- Models ---

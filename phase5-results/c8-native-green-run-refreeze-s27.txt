@@ -1,0 +1,57 @@
+# CRITERION 8 — NATIVE-REQUIRED GREEN RUN (REFREEZE s27)
+# Criterion: plans/phase5-exit-criteria.md criterion 8 ("Native-required gate fails when
+#   native extension is absent. Proof: run MEMDIO_PARITY_REQUIRE=1 … in a scratch venv without
+#   the built wheel; require nonzero exit and retain the result alongside the successful native
+#   run.") — this file is the SUCCESSFUL native run (the green leg); the red leg is the sibling
+#   evidence file phase5-results/c8-red-leg-scratch-venv-refreeze-s27.txt.
+# Repo: /home/node/work/memdio
+# Branch: phase5-parity
+# HEAD: e1b9066412d4eb7e9ed3dc483d6f527803f186cb (e1b9066)
+# UTC evidence header captured: 2026-12-18T14:34:00Z
+# Trigger: Phase 5 refreeze evidence re-execution per plans/work-p5-refreeze-plan-s27.md (section 2) and
+#          plans/work-p5-remaining-gate-s30.md row 8.
+# Working directory: /home/node/work/memdio
+# git status of memdio_rs/__init__.py at capture:  M memdio_rs/__init__.py
+#   (working-tree modification present; this run reflects the live uncommitted fix, not a snapshot)
+# Source hashes (working tree):
+#   tests/test_native_python_byte_parity.py  sha256 1b7c3a75a83a040336c0e338c23a4f23bebd5a000b6c19145c21db44e8205379
+#   tests/_parity_native.py                  sha256 01aacb2c3cc8596551402c3bcb8bc41c4eac11df913722d5801af5fe5bc9baaa
+#   pyproject.toml                           sha256 67d66590680aac0066e66882839460d1cb48f7de6976305a66ab6fac41887b4a
+# Native extension / build provenance (unchanged .so, no rebuild — Rust inputs byte-identical):
+#   path: .venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so
+#   sha256: d70bd1e9227e1c050398c1ea9938e2d3c0696820b0fb47f3031f4668b8bfd6a5
+#   size: 9188200
+#   abi: cpython-311-x86_64-linux-gnu (Python 3.11.2)
+# Versions:
+#   Python: Python 3.11.2
+#   Python executable: /home/node/work/memdio/.venv/bin/python
+#   pytest: pytest 9.2.0
+#   note: the bare pytest command is not on PATH in this environment; evidence is run via
+#         .venv/bin/python -m pytest, which is equivalent to a venv-local pytest.
+#   note on tmp: the default pytest tmp (/home/node/tmp/pytest-of-root, owned by uid 'node') is not
+#         writable when run as root, so --basetemp points at a root-owned dir; this is a host/permission
+#         detail only and does not affect parity results.
+# Exact command (env-assignment prefix included, verbatim as run):
+#   MEMDIO_PARITY_REQUIRE=1 .venv/bin/python -m pytest -q --basetemp=/tmp/c8-green-tmp #       tests/test_native_python_byte_parity.py tests/test_codec_determinism.py #       tests/test_codec_parity_matrix.py tests/test_loader_pipeline_parity.py #       tests/test_rust_dsp_cross_language.py
+# Environment: MEMDIO_PARITY_REQUIRE=1 (native-required gate; missing .so fails hard)
+#
+================================================================================
+RUN 1 (green leg — native wheel installed)
+command: /home/node/work/memdio/.venv/bin/python -m pytest -q --basetemp=/tmp/c8-green-tmp     tests/test_native_python_byte_parity.py tests/test_codec_determinism.py     tests/test_codec_parity_matrix.py tests/test_loader_pipeline_parity.py     tests/test_rust_dsp_cross_language.py
+cwd: /home/node/work/memdio
+env_extra: MEMDIO_PARITY_REQUIRE=1 (MEMDIO_PARITY_REQUIRE removed unless set here)
+UTC start: 2026-12-18T14:34:00Z
+UTC end: 2026-12-18T14:34:00Z
+exit code: 0
+stdout+stderr (verbatim, merged; complete):
+/home/node/work/memdio/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 88%]
+.........                                                                [100%]
+81 passed in 21.79s
+================================================================================
+VERIFY SUMMARY:
+  run 1 (green): exit code 0; output_bytes=874; "81 passed", "skipped" absent
+  GREEN-VERDICT=PASS

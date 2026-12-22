@@ -1,0 +1,20 @@
+content-length: 94302
+content-type: text/plain
+content-md5: NgihKSZbg6xfCbNkzZZvRA==
+last-modified: Sat, 19 Dec 2026 07:18:50 GMT
+accept-ranges: bytes
+etag: "0x8DF5DA054D996B5"
+server: Windows-Azure-Blob/1.0 Microsoft-HTTPAPI/2.0
+x-ms-request-id: c25bde18-a01e-006f-028d-8f1cf8000000
+x-ms-version: 2025-11-05
+x-ms-creation-time: Sat, 19 Dec 2026 07:18:50 GMT
+x-ms-lease-status: unlocked
+x-ms-lease-state: available
+x-ms-blob-type: BlockBlob
+x-ms-server-encrypted: true
+x-ms-access-tier: Hot
+x-ms-access-tier-inferred: true
+x-ms-last-access-time: Sat, 19 Dec 2026 07:18:50 GMT
+access-control-expose-headers: x-ms-request-id,Server,x-ms-version,Content-Type,ETag,Last-Modified,x-ms-creation-time,Content-MD5,x-ms-lease-status,x-ms-lease-state,x-ms-blob-type,x-ms-server-encrypted,x-ms-access-tier,x-ms-access-tier-inferred,Accept-Ranges,x-ms-last-access-time,Content-Length,Date,Transfer-Encoding
+access-control-allow-origin: *
+date: Sat, 19 Dec 2026 07:48:32 GMT

@@ -1,0 +1,28 @@
+Pinned commit: ba45d23d6b34c6e60fdc40d6da3d97ae5d64e5ef
+
+Runner command line (exactly as recorded in the phase4 mac runner log / task record):
+PHASE4_AUTHORIZED=1 PHASE4_REV=ba45d23 PHASE4_WHEEL_DIR=.cao-tasks/20261212-phase4-wheels PHASE4_PULL_DIR=phase4-results/mac ./memdio-rs/bench/mac_repeat_runner.sh --rev ba45d23 --rounds 5 --workload both
+
+Environment / provenance (from phase4-results/mac/.bench-host-ok.json and phase4-results/mac/results/):
+- Host platform: macOS-26.5-arm64-arm-64bit
+- Python: 3.12.13
+- .bench-host-ok.json: created_utc 2026-12-12T12:21:00Z, nonce a07687b32672d379e9c05af5fcbd0756, workdir_kind remote-$WORK
+
+Wheel sha256s (frozen wheels, .cao-tasks/20261212-phase4-wheels/):
+- memdio_rs-0.1.0-cp312-cp312-macosx_11_0_arm64.whl (cp312 macOS arm64): 884b3881a9e85c762e1993fed95cde03f100b99045e00e87944dc541cd411bdd
+- memdio-0.2.0-py3-none-any.whl (pure): 5d08acd3537d267e655ce1975485ff1fe264dd20d18856058554c4c7300abfa6
+
+Harness script sha256 at ba45d23 (git show ba45d23d6b34c6e60fdc40d6da3d97ae5d64e5ef:memdio-rs/bench/run_repeats.py | shasum -a 256):
+771cd858bfc664bb98e4582da323f9f9089b865c0918051bce325f7753d1a97b
+
+UTC range from the parity JSONs (top-level generated_utc):
+- long:  2026-12-12T12:03:36Z  (results/long/postfix-parity-mac.json)
+- short: 2026-12-12T12:21:08Z  (results/short/postfix-parity-mac.json)
+- Span: 2026-12-12T12:03:36Z -> 2026-12-12T12:21:08Z
+- Per-round timing files span 2026-12-12T12:03:05Z -> 2026-12-12T12:21:08Z (5 requested, 5 valid per cell; 0 invalid per cell)
+
+Gate artifacts (docs/releases/phase0):
+- mac short: bae307fe3434030b7f306762c8092d42c1697e3b8e3d6634a5bfebb629c9b7ba (gate_passed: false, exit_code 1 -- expected under E3 scope B)
+- mac long:  616a8f9d8b86343ad36b2f067d0d1a353a08a703f47e6aade5e85c9c98fdc448 (gate_passed: false, exit_code 1 -- expected under E3 scope B)
+
+Note: the current results/short tree is a re-run (created_utc 2026-12-12T12:21:00Z) superseding the archived pre-rerun artifacts (phase4-results/mac/archive-pre-rerun-20261212/); results/long is from the earlier run (generated 2026-12-12T12:03:36Z).

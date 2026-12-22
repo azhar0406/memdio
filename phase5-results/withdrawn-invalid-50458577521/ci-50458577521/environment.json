@@ -1,0 +1,8 @@
+{
+  "captured_utc": "2026-12-19T07:27:20Z",
+  "host_kernel": "7.0.0-38-generic",
+  "python_version": "3.11.2",
+  "request_budget_checked_before": true,
+  "credential_state": "unauthenticated (no GITHUB_TOKEN/GH_TOKEN; gh absent)",
+  "repository": "azhar0406/memdio"
+}

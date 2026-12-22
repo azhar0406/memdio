@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.057" timestamp="2026-12-19T08:03:27.328089+00:00" hostname="runnervmee2he"><testcase classname="tests.test_native_python_byte_parity" name="test_zlib_stream_c0_c5" time="0.001"><error message="failed on setup with &quot;tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified&quot;">@pytest.fixture(scope="module")
+    def rust():
+        """The compiled extension; hard-fails under MEMDIO_PARITY_REQUIRE=1."""
+&gt;       module = require_native()
+                 ^^^^^^^^^^^^^^^^
+
+tests/test_native_python_byte_parity.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/_parity_native.py:237: in require_native
+    return load_native()
+           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+so = None
+
+    def load_native(so: Optional[str] = None):
+        """Load the compiled extension directly, bypassing the shadowing package.
+    
+        Mirrors the ``rust()`` fixture body (L105-139): basename guard against stale
+        artifacts, ``spec_from_file_location`` with the PyInit_&lt;name&gt; base name, and
+        the DSP-bindings assertion. Raises ``NativeExtensionRequired`` /
+        ``RuntimeError`` on any problem; the skip-vs-fail decision belongs to
+        ``require_native()``.
+        """
+        if so is None:
+            so = find_extension()
+        if so is None:
+&gt;           raise NativeExtensionRequired(
+                "compiled memdio_rs_native extension not found (run 'maturin build' in "
+                "memdio-rs or pip install the wheel); parity cannot be verified"
+            )
+E           tests._parity_native.NativeExtensionRequired: compiled memdio_rs_native extension not found (run 'maturin build' in memdio-rs or pip install the wheel); parity cannot be verified
+
+tests/_parity_native.py:192: NativeExtensionRequired</error></testcase></testsuite></testsuites>

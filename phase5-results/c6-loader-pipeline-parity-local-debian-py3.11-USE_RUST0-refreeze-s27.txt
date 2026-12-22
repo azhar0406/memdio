@@ -1,0 +1,14 @@
+date_utc=2026-12-18T14:27:33Z
+HEAD=e1b9066412d4eb7e9ed3dc483d6f527803f186cb
+branch=phase5-parity
+git_status_memdio_rs_init_py= M memdio_rs/__init__.py
+origin=origin	git@github.com:azhar0406/memdio.git (fetch)
+uname=Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+python_version=Python 3.11.2
+pytest_version=pytest 9.2.0
+cmd=env MEMDIO_PARITY_REQUIRE=1 MEMDIO_USE_RUST=0 .venv/bin/python -m pytest -q tests/test_loader_pipeline_parity.py
+--- full pytest output ---
+............                                                             [100%]
+12 passed in 9.77s
+--- end pytest output ---
+exit_code=0

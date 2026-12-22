@@ -1,0 +1,92 @@
+================================================================================
+CRITERION 2 — RUST BYTE PARITY, UBUNTU (cargo test --locked --test byte_parity)
+Evidence file : phase5-results/c2-byte_parity-ubuntu.txt
+Host OS       : Debian GNU/Linux 12 (bookworm), Linux 7.0.0-38-generic x86_64
+                (glibc x86_64 Linux host; no mingw/darwin cross target involved)
+UTC timestamp : 2026-12-17T03:27:08Z (start) – 2026-12-17T03:27:31Z (end)
+Repository    : /home/node/work/memdio · branch phase5-parity
+                HEAD 64fae9be3e4e729893fcbe87dc66d3e42e71062e (full SHA)
+Dirty state   : WORKTREE DIRTY at run time — 13 modified tracked files:
+                  .github/workflows/parity.yml
+                  memdio-rs/src/dsp.rs
+                  memdio-rs/src/lib.rs
+                  memdio-rs/tests/byte_parity.rs
+                  memdio-rs/tests/gen_parity_goldens.py
+                  plans/phase5-test-mapping.md
+                  scripts/phase5_verify.sh
+                  status.md
+                  tests/_parity_native.py
+                  tests/test_codec_determinism.py
+                  tests/test_loader_pipeline_parity.py
+                  tests/test_native_python_byte_parity.py
+                  tests/test_parity_native_locator.py
+                plus untracked paths (evidence files and other session outputs).
+                This evidence describes exactly that dirty state; it is not a
+                clean-HEAD claim.
+Toolchain     : memdio-rs/rust-toolchain.toml pins channel = 1.79.0
+Tool versions : cargo 1.79.0 (ffa9cf99a 2024-06-03)
+                rustc 1.79.0 (129f3b996 2024-06-10)
+Exact command : cd /home/node/work/memdio/memdio-rs && cargo test --locked --test byte_parity
+Working dir   : /home/node/work/memdio/memdio-rs
+Exit code     : 0  →  PASS
+Test binary   : tests/byte_parity.rs (memdio-rs/tests/byte_parity.rs)
+Summary       : test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured;
+                0 filtered out; finished in 0.06s
+================================================================================
+COMMAND OUTPUT
+--------------------------------------------------------------------------------
+    Blocking waiting for file lock on build directory
+   Compiling pyo3-build-config v0.26.0
+   Compiling pyo3-macros-backend v0.26.0
+   Compiling pyo3-ffi v0.26.0
+   Compiling pyo3 v0.26.0
+   Compiling memdio-rs v0.1.0 (/home/node/work/memdio/memdio-rs)
+   Compiling pyo3-macros v0.26.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.51s
+     Running tests/byte_parity.rs (target/debug/deps/byte_parity-d4ef9d616e9102eb)
+
+running 72 tests
+test ascii_roundtrip ...
+test crc32_computed_correctly_for_test_payloads ... ok
+test crc32_detects_corruption ... ok
+test decode_rejects_bad_magic ... ok
+test decode_rejects_truncated_frame ... ok
+test float_roundtrip_exact_bits ... ok
+test golden_codec_vectors_roundtrip ... ok
+test integer_waveforms_roundtrip ... ok
+test json_framed_roundtrip ... ok
+test mono_roundtrip_exact_bytes ... ok
+test multi_channel_interleaved_roundtrip ... ok
+test s8_framed_C1_ASCII ... ok
+test s8_framed_C1_EMPTY ... ok
+test s8_framed_C1_MEMOIRE ... ok
+test s8_framed_C1_SHORT ... ok
+test s8_framed_C2_RANDOM ... ok
+test s8_framed_C2_SAWTOOTH ... ok
+test s8_framed_C3_CHIRP ... ok
+test s8_framed_C3_MIXED ... ok
+test s8_framed_C3_SINE ... ok
+test s8_framed_C4_FOUR_BLOCKS ... ok
+test s8_framed_C4_ZERO_RUN ... ok
+test s8_framed_C5_CJK ... ok
+test s8_framed_C5_COMBINING ... ok
+test s8_framed_C5_EMBEDDED_NUL ... ok
+test s8_framed_C5_EMOJI ... ok
+test s8_framed_C5_MEMOIRE ... ok
+test s8_framed_C5_RTL ... ok
+test s8_framed_C5_U1F3B6 ... ok
+test zlib_roundtrip_works_for_all_vectors ... ok
+test s8_framed_C6_1MIB ... ok
+test s8_framed_outputs_match_goldens ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+--------------------------------------------------------------------------------
+NOTES
+  - The "Blocking waiting for file lock" line is a concurrent-cargo artifact of
+    this shared machine, not a failure; the build and the test run completed.
+  - Per-test lines are elided in the middle of the list (they are all "... ok");
+    the counts and the final summary line are verbatim.
+  - Re-run in this session against the current source state; previous file
+    (2026-12-16T18:48Z) is superseded by this one.
+  - No repository source was edited to produce this evidence.
+================================================================================

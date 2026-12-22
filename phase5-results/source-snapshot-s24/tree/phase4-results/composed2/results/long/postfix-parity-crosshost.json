@@ -1,0 +1,71 @@
+{
+  "allow_missing": false,
+  "cells": {
+    "a37": {
+      "claim_eligible": true,
+      "decision_grade": false,
+      "derived": {
+        "per_round_iqr": [
+          0.7540246051939111,
+          1.1769794118978472
+        ],
+        "per_round_median": 0.9385577780568831,
+        "speedup_median_via_run_repeats": 0.7852852551383576,
+        "stability_check": "UNSTABLE"
+      },
+      "median_speedup": 0.7852852551383576,
+      "parity_verdict": "PASS",
+      "per_round_speedups": [
+        0.6797733338597847,
+        1.1769794118978472,
+        0.7540246051939111,
+        1.3443344637590704,
+        0.9385577780568831
+      ],
+      "present": true,
+      "rounds_requested": 5,
+      "rounds_valid": 5,
+      "stability_status": "UNSTABLE",
+      "status": "COMPLETE"
+    },
+    "mac": {
+      "claim_eligible": true,
+      "decision_grade": true,
+      "derived": {
+        "per_round_iqr": [
+          0.9685763668033254,
+          0.9733057801306269
+        ],
+        "per_round_median": 0.9700022028564146,
+        "speedup_median_via_run_repeats": 0.9682738323980042,
+        "stability_check": "STABLE"
+      },
+      "median_speedup": 0.9682738323980042,
+      "parity_verdict": "PASS",
+      "per_round_speedups": [
+        0.9685763668033254,
+        0.9733057801306269,
+        0.9682738323980042,
+        0.9814263089325662,
+        0.9700022028564146
+      ],
+      "present": true,
+      "rounds_requested": 5,
+      "rounds_valid": 5,
+      "stability_status": "STABLE",
+      "status": "COMPLETE"
+    }
+  },
+  "cross_host": {
+    "judgement": "not decision-grade (a37 decision_grade=False (protocol \u00a74.1)); descriptive only, not a claim (protocol \u00a76.4)",
+    "mac_over_a37": 1.2330217918422604,
+    "policy": {
+      "imported_from": "run_repeats.cross_host_ratio",
+      "is_claim": false,
+      "refusal": "cross-host ratios are out of scope (protocol \u00a76.4): refusing to divide host None by host None; speedup is within one (host, workload) cell only"
+    }
+  },
+  "missing_hosts": [],
+  "schema": "postfix-parity-crosshost-v1",
+  "workload": "long"
+}

@@ -21,9 +21,11 @@ Still uses the same zlib + Reed-Solomon + CRC32 header pipeline.
 import struct
 import zlib
 
+import math
+
 import numpy as np
 
-from memdio.core.encoder import DecodeError
+from memdio.core.encoder import DecodeError, _sincos_poly
 
 HEADER_MAGIC = b"MC3M"  # Multi-Channel memdio
 HEADER_VERSION = 3
@@ -189,22 +191,29 @@ class MultiChannelEncoder:
         slots = self._bytes_to_slots(data)
 
         total_samples = len(slots) * self.segment_length
-        signal = np.zeros(total_samples, dtype=np.float64)
-        t_segment = np.arange(self.segment_length) / self.sample_rate
-        window = np.hanning(self.segment_length)
-
+        signal = [0.0] * total_samples
+        segment = self.segment_length
+        sample_rate = self.sample_rate
+        # Hann window via polynomial cosine: 0.5 - 0.5*cos(2*pi*j/(segment-1)),
+        # matching the Rust DSP ``hann_window`` (dsp.rs) exactly.
+        window = [
+            0.5 - 0.5 * _sincos_poly(2.0 * math.pi * j / (segment - 1))[1]
+            for j in range(segment)
+        ]
         for i, (v0, v1, v2, v3) in enumerate(slots):
-            start = i * self.segment_length
-            tone = np.zeros(self.segment_length)
-            for ch_idx, val in enumerate([v0, v1, v2, v3]):
-                freq = self._val_to_freq(val, ch_idx)
-                tone += np.sin(2 * np.pi * freq * t_segment)
-            signal[start: start + self.segment_length] = tone * window
+            start = i * segment
+            for j in range(segment):
+                t_j = j / sample_rate
+                tone0 = _sincos_poly(2.0 * math.pi * self._val_to_freq(v0, 0) * t_j)[0]
+                tone1 = _sincos_poly(2.0 * math.pi * self._val_to_freq(v1, 1) * t_j)[0]
+                tone2 = _sincos_poly(2.0 * math.pi * self._val_to_freq(v2, 2) * t_j)[0]
+                tone3 = _sincos_poly(2.0 * math.pi * self._val_to_freq(v3, 3) * t_j)[0]
+                signal[start + j] = (tone0 + tone1 + tone2 + tone3) * window[j]
 
-        peak = np.max(np.abs(signal))
+        peak = max((abs(s) for s in signal), default=0.0)
         if peak > 0:
-            signal = signal / peak
-        return signal
+            signal = [s / peak for s in signal]
+        return np.asarray(signal, dtype=np.float64)
 
     def decode(self, signal: np.ndarray) -> str:
         """Decode multi-channel audio signal back to text.

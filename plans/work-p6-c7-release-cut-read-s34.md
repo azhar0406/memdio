@@ -1,0 +1,5 @@
+C7 is deferred pending the Phase 0 release this workflow produces: it needs D-001 resolved + explicit E6 go + user-approved plan (`release-cut-workflow.md:18`, `phase6-c7-deferred-plan-s24.md:228`).
+C7 consumes the release artifacts: evidence committed to `docs/releases/phase0/` (8 E6 report pairs + provenance) and plan-doc commits (`release-cut-workflow.md:25,43`).
+C7 needs `phase0-commit`/`phase0-ci-verify` fast-forwarded to the approved full candidate SHA via `git merge --ff-only` (`release-cut-workflow.md:51`).
+C7 needs the user-created annotated tag `v0.2.0` on the approved candidate SHA; user owns all tag/push/publish operations (`release-cut-workflow.md:55,57`). [Correction 2026-12-21: `v0.2.0` was created at `b2467ac` and published on 2026-12-11 (D-020); the assumption is superseded - the current cut targets `v0.3.0`.]
+C7 gates on Python-CI sequencing decision + CI evidence by commit SHA; user must decide fix-before-cut ordering (`release-cut-workflow.md:21`).

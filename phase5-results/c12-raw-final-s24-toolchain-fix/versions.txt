@@ -1,0 +1,16 @@
+branch=phase5-parity
+head=64fae9be3e4e729893fcbe87dc66d3e42e71062e
+utc_start=2026-12-17T07:47:22Z
+host=Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+hostname=a7yr9xquq7
+os=Debian GNU/Linux 12 (bookworm)
+pwd=/home/node/work/memdio
+rustc=rustc 1.85.0 (4d91de4e4 2025-02-17)
+cargo=cargo 1.85.0 (d73d2caf9 2024-12-31)
+rustfmt=rustfmt 1.8.0-stable (4d91de4e48 2025-02-17)
+clippy=clippy 0.1.85 (4d91de4e48 2025-02-17)
+machete=0.10.1
+cargo_deny=cargo-deny 0.22.3
+maturin=maturin 1.16.0
+python=Python 3.11.2
+toolchain=1.85.0-x86_64-unknown-linux-gnu (overridden by '/home/node/work/memdio/memdio-rs/rust-toolchain.toml')

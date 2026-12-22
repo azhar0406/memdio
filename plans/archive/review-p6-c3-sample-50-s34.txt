@@ -1,0 +1,54 @@
+# Independent 50-file stratified sample (s34 review). Deterministic selection; see review-p6-c3-rules-audit-s34.md §2.
+# Capture root /home/node/work/memdio, plans/ has 5999 files (5984 .md + 15 non-md), 16 untracked.
+# Strata: a-cited-live=12 b-archive-candidate=18 c-untracked=12 d-user-gated-control=5 e-nested-nonmd=3
+# idx	stratum	path
+01	a-cited-live	plans/phase-plan-r3.md
+02	a-cited-live	plans/phase-plan-r4.md
+03	a-cited-live	plans/phase-plan-r5.md
+04	a-cited-live	plans/phase-plan.md
+05	a-cited-live	plans/phase3-linux-targets.md
+06	a-cited-live	plans/phase6-c3-prep-s23.md
+07	a-cited-live	plans/phase6-chunk-precheck.md
+08	a-cited-live	plans/phase6-docs-consolidation-plan.md
+09	a-cited-live	plans/phase6-docs-merge-map.md
+10	a-cited-live	plans/phase6-execution-plan.md
+11	a-cited-live	plans/phase6-ops-docs.md
+12	a-cited-live	plans/readme-link-check-20261212.md
+13	b-archive-candidate	plans/action-items.md
+14	b-archive-candidate	plans/review-phase2-ci-fix-20261212.md
+15	b-archive-candidate	plans/review-work-p5-c12-latest-repro-aq-s26.md
+16	b-archive-candidate	plans/review-work-p5-c4-criteria-exact-aa-s26.md
+17	b-archive-candidate	plans/review-work-p5-low-criteria-15-bc-s26.md
+18	b-archive-candidate	plans/work-p5-c1-evidence-facts-sn-s26.md
+19	b-archive-candidate	plans/work-p5-c12-canonical-loop-s26.md
+20	b-archive-candidate	plans/work-p5-c13-blocker-facts-s26.md
+21	b-archive-candidate	plans/work-p5-c14-l1-45-rz-s26.md
+22	b-archive-candidate	plans/work-p5-c15-l1-41-sq-s26.md
+23	b-archive-candidate	plans/work-p5-c16-l1-40-sc-s26.md
+24	b-archive-candidate	plans/work-p5-c2-l1-35-tf-s26.md
+25	b-archive-candidate	plans/work-p5-c3-l1-10-br-s26.md
+26	b-archive-candidate	plans/work-p5-c5-l1-19-db-s26.md
+27	b-archive-candidate	plans/work-p5-c7-optout-claims-fix-s26.md
+28	b-archive-candidate	plans/work-p5-c8-red-repro-ag-s26.md
+29	b-archive-candidate	plans/work-p5-loader-ecc-contract-s27.md
+30	b-archive-candidate	plans/work-p5-tests-validators-i-s26.md
+31	c-untracked	plans/s33-worker-test.txt
+32	c-untracked	plans/temp_c8_lines.txt
+33	c-untracked	plans/work-p5-c15-fresh-s27.txt
+34	c-untracked	plans/work-p5-c15-rerun-s27.txt
+35	c-untracked	plans/work-p5-c16-ecc-fix-s27-cargo-byte-parity.txt
+36	c-untracked	plans/work-p5-c16-ecc-fix-s27-pytest.txt
+37	c-untracked	plans/work-p5-c16-ecc-tests-fix-s27-9file-run.txt
+38	c-untracked	plans/work-p5-c16-probe-postfix.txt
+39	c-untracked	plans/work-p5-c16-probe-prefix.txt
+40	c-untracked	plans/work-p5-c16-probe.py
+41	c-untracked	plans/work-p5-c16-probe2-postfix.txt
+42	c-untracked	plans/work-p5-c16-probe2.py
+43	d-user-gated-control	plans/e6-acceptance-checklist.md
+44	d-user-gated-control	plans/e6-verify-completion.md
+45	d-user-gated-control	plans/phase6-c2-rulings-brief.md
+46	d-user-gated-control	plans/phase6-user-gated-items.md
+47	d-user-gated-control	plans/release-cut-workflow.md
+48	e-nested-nonmd	plans/archive/CONSOLIDATION-SUMMARY.md
+49	e-nested-nonmd	plans/.tmp-d10-plans-state.json
+50	e-nested-nonmd	plans/work-p5-c6-exit-claims-s26.md`,content:

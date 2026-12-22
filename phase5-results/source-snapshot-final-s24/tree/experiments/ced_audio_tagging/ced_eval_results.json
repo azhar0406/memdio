@@ -1,0 +1,1763 @@
+{
+  "generated_at_utc": "2026-12-02T12:21:35Z",
+  "ced_cpp_repo": "https://github.com/localai-org/ced.cpp",
+  "ced_cpp_version": "736a4ee46a31d4ff38b41add65ce0f2cf1aaa05f",
+  "ced_cpp_version_pinned": "736a4ee46a31d4ff38b41add65ce0f2cf1aaa05f",
+  "ced_cpp_version_verified": true,
+  "ced_cpp_checkout": "/private/tmp/cederp",
+  "model_repo": "https://huggingface.co/mudler/ced-gguf",
+  "machine": {
+    "platform": "darwin",
+    "python": "3.14.6",
+    "numpy": "2.5.1"
+  },
+  "models": [
+    {
+      "label": "tiny",
+      "path": "/tmp/ced-models/ced-tiny-q8_0.gguf",
+      "size_bytes": 6211616
+    },
+    {
+      "label": "base",
+      "path": "/tmp/ced-models/ced-base-q8_0.gguf",
+      "size_bytes": 92252160
+    }
+  ],
+  "threads": 4,
+  "clips": [
+    {
+      "name": "ced_text_dog_mc",
+      "group": "memdio",
+      "duration_s": 0.44,
+      "targets": [
+        "dog",
+        "bark"
+      ],
+      "text": "The dog barked loudly by the river at sunset."
+    },
+    {
+      "name": "ced_text_dog_binary",
+      "group": "memdio",
+      "duration_s": 1.3,
+      "targets": [
+        "dog",
+        "bark"
+      ],
+      "text": "The dog barked loudly by the river at sunset."
+    },
+    {
+      "name": "ced_text_guitar_mc",
+      "group": "memdio",
+      "duration_s": 0.4,
+      "targets": [
+        "guitar"
+      ],
+      "text": "She played a jazz guitar solo on stage."
+    },
+    {
+      "name": "ced_text_guitar_binary",
+      "group": "memdio",
+      "duration_s": 1.2,
+      "targets": [
+        "guitar"
+      ],
+      "text": "She played a jazz guitar solo on stage."
+    },
+    {
+      "name": "ced_text_thunder_mc",
+      "group": "memdio",
+      "duration_s": 0.46,
+      "targets": [
+        "thunder"
+      ],
+      "text": "A thunderstorm rolled over the city last night."
+    },
+    {
+      "name": "ced_text_thunder_binary",
+      "group": "memdio",
+      "duration_s": 1.34,
+      "targets": [
+        "thunder"
+      ],
+      "text": "A thunderstorm rolled over the city last night."
+    },
+    {
+      "name": "ced_text_baby_mc",
+      "group": "memdio",
+      "duration_s": 0.42,
+      "targets": [
+        "baby",
+        "cry",
+        "infant"
+      ],
+      "text": "The baby cried until the ambulance arrived."
+    },
+    {
+      "name": "ced_text_baby_binary",
+      "group": "memdio",
+      "duration_s": 1.22,
+      "targets": [
+        "baby",
+        "cry",
+        "infant"
+      ],
+      "text": "The baby cried until the ambulance arrived."
+    },
+    {
+      "name": "ced_text_traffic_mc",
+      "group": "memdio",
+      "duration_s": 0.44,
+      "targets": [
+        "traffic",
+        "vehicle"
+      ],
+      "text": "Heavy city traffic blocked the intersection."
+    },
+    {
+      "name": "ced_text_traffic_binary",
+      "group": "memdio",
+      "duration_s": 1.3,
+      "targets": [
+        "traffic",
+        "vehicle"
+      ],
+      "text": "Heavy city traffic blocked the intersection."
+    },
+    {
+      "name": "ced_text_rain_mc",
+      "group": "memdio",
+      "duration_s": 0.4,
+      "targets": [
+        "rain"
+      ],
+      "text": "Rain drummed on the roof all afternoon."
+    },
+    {
+      "name": "ced_text_rain_binary",
+      "group": "memdio",
+      "duration_s": 1.2,
+      "targets": [
+        "rain"
+      ],
+      "text": "Rain drummed on the roof all afternoon."
+    },
+    {
+      "name": "ced_ctrl_silence",
+      "group": "control",
+      "duration_s": 3.0,
+      "targets": [],
+      "text": null
+    },
+    {
+      "name": "ced_ctrl_tone1k",
+      "group": "control",
+      "duration_s": 3.0,
+      "targets": [],
+      "text": null
+    },
+    {
+      "name": "ced_ctrl_noise",
+      "group": "control",
+      "duration_s": 3.0,
+      "targets": [],
+      "text": null
+    },
+    {
+      "name": "ced_real_guitar",
+      "group": "real",
+      "duration_s": 6.0,
+      "targets": [
+        "guitar"
+      ],
+      "text": null
+    },
+    {
+      "name": "ced_real_rooster",
+      "group": "real",
+      "duration_s": 6.0,
+      "targets": [
+        "rooster",
+        "chicken"
+      ],
+      "text": null
+    },
+    {
+      "name": "ced_real_thunder",
+      "group": "real",
+      "duration_s": 6.0,
+      "targets": [
+        "thunder",
+        "rain"
+      ],
+      "text": null
+    }
+  ],
+  "ced": {
+    "tiny": {
+      "model": "tiny",
+      "clips": [
+        {
+          "name": "ced_text_dog_mc",
+          "group": "memdio",
+          "duration_s": 0.44,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.7912
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.5407
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.3583
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.2806
+            },
+            {
+              "label": "Guitar",
+              "score": 0.1986
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.7912,
+          "n_scores_ge_0_1": 9,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.056
+        },
+        {
+          "name": "ced_text_dog_binary",
+          "group": "memdio",
+          "duration_s": 1.3,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.6624
+            },
+            {
+              "label": "Music",
+              "score": 0.4654
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.2217
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.1443
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.1092
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.6624,
+          "n_scores_ge_0_1": 5,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.048
+        },
+        {
+          "name": "ced_text_guitar_mc",
+          "group": "memdio",
+          "duration_s": 0.4,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.4248
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.3372
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.2379
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.2055
+            },
+            {
+              "label": "Effects unit",
+              "score": 0.2001
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.4248,
+          "n_scores_ge_0_1": 8,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0391
+        },
+        {
+          "name": "ced_text_guitar_binary",
+          "group": "memdio",
+          "duration_s": 1.2,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.512
+            },
+            {
+              "label": "Music",
+              "score": 0.4166
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.0987
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0916
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.0834
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.512,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0356
+        },
+        {
+          "name": "ced_text_thunder_mc",
+          "group": "memdio",
+          "duration_s": 0.46,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.4332
+            },
+            {
+              "label": "Effects unit",
+              "score": 0.2969
+            },
+            {
+              "label": "Distortion",
+              "score": 0.2506
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.2322
+            },
+            {
+              "label": "Plucked string instrument",
+              "score": 0.1782
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.4332,
+          "n_scores_ge_0_1": 7,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0652
+        },
+        {
+          "name": "ced_text_thunder_binary",
+          "group": "memdio",
+          "duration_s": 1.34,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.5598
+            },
+            {
+              "label": "Music",
+              "score": 0.4706
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1795
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.113
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.1047
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.5598,
+          "n_scores_ge_0_1": 5,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0306
+        },
+        {
+          "name": "ced_text_baby_mc",
+          "group": "memdio",
+          "duration_s": 0.42,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.2974
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.1883
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1546
+            },
+            {
+              "label": "Plucked string instrument",
+              "score": 0.0874
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0794
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.2974,
+          "n_scores_ge_0_1": 3,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.054
+        },
+        {
+          "name": "ced_text_baby_binary",
+          "group": "memdio",
+          "duration_s": 1.22,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.6284
+            },
+            {
+              "label": "Music",
+              "score": 0.6104
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.2891
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.1778
+            },
+            {
+              "label": "Piano",
+              "score": 0.0972
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.6284,
+          "n_scores_ge_0_1": 4,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.08
+        },
+        {
+          "name": "ced_text_traffic_mc",
+          "group": "memdio",
+          "duration_s": 0.44,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.3255
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.1384
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.0958
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.0942
+            },
+            {
+              "label": "Telephone",
+              "score": 0.0362
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.3255,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0192
+        },
+        {
+          "name": "ced_text_traffic_binary",
+          "group": "memdio",
+          "duration_s": 1.3,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.6117
+            },
+            {
+              "label": "Music",
+              "score": 0.4032
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1767
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.1478
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.1356
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.6117,
+          "n_scores_ge_0_1": 5,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0215
+        },
+        {
+          "name": "ced_text_rain_mc",
+          "group": "memdio",
+          "duration_s": 0.4,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.3422
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1714
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.1304
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.1183
+            },
+            {
+              "label": "Effects unit",
+              "score": 0.0455
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.3422,
+          "n_scores_ge_0_1": 4,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0184
+        },
+        {
+          "name": "ced_text_rain_binary",
+          "group": "memdio",
+          "duration_s": 1.2,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.568
+            },
+            {
+              "label": "Music",
+              "score": 0.5213
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1542
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.1235
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0829
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.568,
+          "n_scores_ge_0_1": 4,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0234
+        },
+        {
+          "name": "ced_ctrl_silence",
+          "group": "control",
+          "duration_s": 3.0,
+          "top5": [
+            {
+              "label": "Silence",
+              "score": 0.518
+            },
+            {
+              "label": "Music",
+              "score": 0.1327
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0366
+            },
+            {
+              "label": "Sine wave",
+              "score": 0.0265
+            },
+            {
+              "label": "Television",
+              "score": 0.014
+            }
+          ],
+          "top1": "Silence",
+          "top1_score": 0.518,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0249
+        },
+        {
+          "name": "ced_ctrl_tone1k",
+          "group": "control",
+          "duration_s": 3.0,
+          "top5": [
+            {
+              "label": "Sine wave",
+              "score": 0.5215
+            },
+            {
+              "label": "Beep, bleep",
+              "score": 0.4417
+            },
+            {
+              "label": "Dial tone",
+              "score": 0.0371
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0273
+            },
+            {
+              "label": "Busy signal",
+              "score": 0.0078
+            }
+          ],
+          "top1": "Sine wave",
+          "top1_score": 0.5215,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0276
+        },
+        {
+          "name": "ced_ctrl_noise",
+          "group": "control",
+          "duration_s": 3.0,
+          "top5": [
+            {
+              "label": "White noise",
+              "score": 0.3003
+            },
+            {
+              "label": "Static",
+              "score": 0.0969
+            },
+            {
+              "label": "Waterfall",
+              "score": 0.0947
+            },
+            {
+              "label": "Noise",
+              "score": 0.0722
+            },
+            {
+              "label": "Pink noise",
+              "score": 0.0649
+            }
+          ],
+          "top1": "White noise",
+          "top1_score": 0.3003,
+          "n_scores_ge_0_1": 1,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0259
+        },
+        {
+          "name": "ced_real_guitar",
+          "group": "real",
+          "duration_s": 6.0,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.7811
+            },
+            {
+              "label": "Guitar",
+              "score": 0.3973
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.395
+            },
+            {
+              "label": "Acoustic guitar",
+              "score": 0.3407
+            },
+            {
+              "label": "Plucked string instrument",
+              "score": 0.3368
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.7811,
+          "n_scores_ge_0_1": 7,
+          "target_hit_at_5": true,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0385
+        },
+        {
+          "name": "ced_real_rooster",
+          "group": "real",
+          "duration_s": 6.0,
+          "top5": [
+            {
+              "label": "Chicken, rooster",
+              "score": 0.9143
+            },
+            {
+              "label": "Fowl",
+              "score": 0.6735
+            },
+            {
+              "label": "Crowing, cock-a-doodle-doo",
+              "score": 0.505
+            },
+            {
+              "label": "Cluck",
+              "score": 0.4417
+            },
+            {
+              "label": "Livestock, farm animals, working animals",
+              "score": 0.4245
+            }
+          ],
+          "top1": "Chicken, rooster",
+          "top1_score": 0.9143,
+          "n_scores_ge_0_1": 6,
+          "target_hit_at_5": true,
+          "target_hit_at_1": true,
+          "classify_wall_s": 0.0323
+        },
+        {
+          "name": "ced_real_thunder",
+          "group": "real",
+          "duration_s": 6.0,
+          "top5": [
+            {
+              "label": "Thunder",
+              "score": 0.687
+            },
+            {
+              "label": "Thunderstorm",
+              "score": 0.6274
+            },
+            {
+              "label": "Rain",
+              "score": 0.6149
+            },
+            {
+              "label": "Rain on surface",
+              "score": 0.1538
+            },
+            {
+              "label": "Raindrop",
+              "score": 0.0739
+            }
+          ],
+          "top1": "Thunder",
+          "top1_score": 0.687,
+          "n_scores_ge_0_1": 4,
+          "target_hit_at_5": true,
+          "target_hit_at_1": true,
+          "classify_wall_s": 0.0314
+        }
+      ],
+      "groups": {
+        "memdio": {
+          "n": 12,
+          "target_hit_at_5_rate": 0.0,
+          "target_hit_at_1_rate": 0.0,
+          "unique_top1_labels": 2,
+          "median_wall_s": 0.0374
+        },
+        "real": {
+          "n": 3,
+          "target_hit_at_5_rate": 1.0,
+          "target_hit_at_1_rate": 0.667,
+          "unique_top1_labels": 3,
+          "median_wall_s": 0.0323
+        },
+        "control": {
+          "n": 3,
+          "labels": {
+            "ced_ctrl_silence": [
+              {
+                "label": "Silence",
+                "score": 0.518
+              },
+              {
+                "label": "Music",
+                "score": 0.1327
+              },
+              {
+                "label": "Sound effect",
+                "score": 0.0366
+              }
+            ],
+            "ced_ctrl_tone1k": [
+              {
+                "label": "Sine wave",
+                "score": 0.5215
+              },
+              {
+                "label": "Beep, bleep",
+                "score": 0.4417
+              },
+              {
+                "label": "Dial tone",
+                "score": 0.0371
+              }
+            ],
+            "ced_ctrl_noise": [
+              {
+                "label": "White noise",
+                "score": 0.3003
+              },
+              {
+                "label": "Static",
+                "score": 0.0969
+              },
+              {
+                "label": "Waterfall",
+                "score": 0.0947
+              }
+            ]
+          }
+        }
+      },
+      "similarity": {
+        "memdio": {
+          "mean_pairwise_cosine": 0.9632,
+          "mean_top5_jaccard": 0.5355,
+          "min_cosine": 0.8924,
+          "max_cosine": 0.9975,
+          "pairs": 66
+        },
+        "real": {
+          "mean_pairwise_cosine": 0.9243,
+          "mean_top5_jaccard": 0.0,
+          "min_cosine": 0.8893,
+          "max_cosine": 0.98,
+          "pairs": 3
+        }
+      }
+    },
+    "base": {
+      "model": "base",
+      "clips": [
+        {
+          "name": "ced_text_dog_mc",
+          "group": "memdio",
+          "duration_s": 0.44,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.2046
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.0715
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.0589
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.0501
+            },
+            {
+              "label": "Speech",
+              "score": 0.0459
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.2046,
+          "n_scores_ge_0_1": 1,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.065
+        },
+        {
+          "name": "ced_text_dog_binary",
+          "group": "memdio",
+          "duration_s": 1.3,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.5134
+            },
+            {
+              "label": "Music",
+              "score": 0.4962
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1517
+            },
+            {
+              "label": "Theremin",
+              "score": 0.126
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.0705
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.5134,
+          "n_scores_ge_0_1": 4,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0481
+        },
+        {
+          "name": "ced_text_guitar_mc",
+          "group": "memdio",
+          "duration_s": 0.4,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.1766
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.077
+            },
+            {
+              "label": "Speech",
+              "score": 0.0674
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.0579
+            },
+            {
+              "label": "Vehicle",
+              "score": 0.0511
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.1766,
+          "n_scores_ge_0_1": 1,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0438
+        },
+        {
+          "name": "ced_text_guitar_binary",
+          "group": "memdio",
+          "duration_s": 1.2,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.3246
+            },
+            {
+              "label": "Music",
+              "score": 0.3159
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0873
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.073
+            },
+            {
+              "label": "Electronic music",
+              "score": 0.0474
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.3246,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0588
+        },
+        {
+          "name": "ced_text_thunder_mc",
+          "group": "memdio",
+          "duration_s": 0.46,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.2583
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.1207
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.0965
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.0861
+            },
+            {
+              "label": "Vehicle",
+              "score": 0.0601
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.2583,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0613
+        },
+        {
+          "name": "ced_text_thunder_binary",
+          "group": "memdio",
+          "duration_s": 1.34,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.4026
+            },
+            {
+              "label": "Music",
+              "score": 0.4002
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.114
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0965
+            },
+            {
+              "label": "Theremin",
+              "score": 0.0635
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.4026,
+          "n_scores_ge_0_1": 3,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.078
+        },
+        {
+          "name": "ced_text_baby_mc",
+          "group": "memdio",
+          "duration_s": 0.42,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.1484
+            },
+            {
+              "label": "Vehicle",
+              "score": 0.0789
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.0634
+            },
+            {
+              "label": "Speech",
+              "score": 0.0534
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.0524
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.1484,
+          "n_scores_ge_0_1": 1,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0522
+        },
+        {
+          "name": "ced_text_baby_binary",
+          "group": "memdio",
+          "duration_s": 1.22,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.5166
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.5051
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1494
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0867
+            },
+            {
+              "label": "Keyboard (musical)",
+              "score": 0.0751
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.5166,
+          "n_scores_ge_0_1": 3,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0702
+        },
+        {
+          "name": "ced_text_traffic_mc",
+          "group": "memdio",
+          "duration_s": 0.44,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.1236
+            },
+            {
+              "label": "Vehicle",
+              "score": 0.0686
+            },
+            {
+              "label": "Speech",
+              "score": 0.0498
+            },
+            {
+              "label": "Cacophony",
+              "score": 0.0472
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.046
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.1236,
+          "n_scores_ge_0_1": 1,
+          "target_hit_at_5": true,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0527
+        },
+        {
+          "name": "ced_text_traffic_binary",
+          "group": "memdio",
+          "duration_s": 1.3,
+          "top5": [
+            {
+              "label": "Synthesizer",
+              "score": 0.3979
+            },
+            {
+              "label": "Music",
+              "score": 0.3719
+            },
+            {
+              "label": "Theremin",
+              "score": 0.1505
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1064
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0906
+            }
+          ],
+          "top1": "Synthesizer",
+          "top1_score": 0.3979,
+          "n_scores_ge_0_1": 4,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0584
+        },
+        {
+          "name": "ced_text_rain_mc",
+          "group": "memdio",
+          "duration_s": 0.4,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.1332
+            },
+            {
+              "label": "Vehicle",
+              "score": 0.0727
+            },
+            {
+              "label": "Speech",
+              "score": 0.055
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.0532
+            },
+            {
+              "label": "Clatter",
+              "score": 0.049
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.1332,
+          "n_scores_ge_0_1": 1,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0561
+        },
+        {
+          "name": "ced_text_rain_binary",
+          "group": "memdio",
+          "duration_s": 1.2,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.4691
+            },
+            {
+              "label": "Synthesizer",
+              "score": 0.4308
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.1206
+            },
+            {
+              "label": "Electronic music",
+              "score": 0.0662
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0648
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.4691,
+          "n_scores_ge_0_1": 3,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0712
+        },
+        {
+          "name": "ced_ctrl_silence",
+          "group": "control",
+          "duration_s": 3.0,
+          "top5": [
+            {
+              "label": "Silence",
+              "score": 0.5066
+            },
+            {
+              "label": "Music",
+              "score": 0.1072
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0403
+            },
+            {
+              "label": "Speech",
+              "score": 0.029
+            },
+            {
+              "label": "Television",
+              "score": 0.0165
+            }
+          ],
+          "top1": "Silence",
+          "top1_score": 0.5066,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0794
+        },
+        {
+          "name": "ced_ctrl_tone1k",
+          "group": "control",
+          "duration_s": 3.0,
+          "top5": [
+            {
+              "label": "Beep, bleep",
+              "score": 0.5316
+            },
+            {
+              "label": "Sine wave",
+              "score": 0.4269
+            },
+            {
+              "label": "Dial tone",
+              "score": 0.0333
+            },
+            {
+              "label": "Sound effect",
+              "score": 0.0279
+            },
+            {
+              "label": "Chirp tone",
+              "score": 0.0187
+            }
+          ],
+          "top1": "Beep, bleep",
+          "top1_score": 0.5316,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.132
+        },
+        {
+          "name": "ced_ctrl_noise",
+          "group": "control",
+          "duration_s": 3.0,
+          "top5": [
+            {
+              "label": "White noise",
+              "score": 0.2889
+            },
+            {
+              "label": "Static",
+              "score": 0.1604
+            },
+            {
+              "label": "Waterfall",
+              "score": 0.0911
+            },
+            {
+              "label": "Spray",
+              "score": 0.0574
+            },
+            {
+              "label": "Pink noise",
+              "score": 0.0442
+            }
+          ],
+          "top1": "White noise",
+          "top1_score": 0.2889,
+          "n_scores_ge_0_1": 2,
+          "target_hit_at_5": false,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.0759
+        },
+        {
+          "name": "ced_real_guitar",
+          "group": "real",
+          "duration_s": 6.0,
+          "top5": [
+            {
+              "label": "Music",
+              "score": 0.8373
+            },
+            {
+              "label": "Guitar",
+              "score": 0.5238
+            },
+            {
+              "label": "Musical instrument",
+              "score": 0.517
+            },
+            {
+              "label": "Plucked string instrument",
+              "score": 0.4684
+            },
+            {
+              "label": "Acoustic guitar",
+              "score": 0.448
+            }
+          ],
+          "top1": "Music",
+          "top1_score": 0.8373,
+          "n_scores_ge_0_1": 7,
+          "target_hit_at_5": true,
+          "target_hit_at_1": false,
+          "classify_wall_s": 0.1159
+        },
+        {
+          "name": "ced_real_rooster",
+          "group": "real",
+          "duration_s": 6.0,
+          "top5": [
+            {
+              "label": "Chicken, rooster",
+              "score": 0.9173
+            },
+            {
+              "label": "Fowl",
+              "score": 0.6792
+            },
+            {
+              "label": "Crowing, cock-a-doodle-doo",
+              "score": 0.5885
+            },
+            {
+              "label": "Cluck",
+              "score": 0.4676
+            },
+            {
+              "label": "Bird",
+              "score": 0.3648
+            }
+          ],
+          "top1": "Chicken, rooster",
+          "top1_score": 0.9173,
+          "n_scores_ge_0_1": 6,
+          "target_hit_at_5": true,
+          "target_hit_at_1": true,
+          "classify_wall_s": 0.1187
+        },
+        {
+          "name": "ced_real_thunder",
+          "group": "real",
+          "duration_s": 6.0,
+          "top5": [
+            {
+              "label": "Thunderstorm",
+              "score": 0.8935
+            },
+            {
+              "label": "Thunder",
+              "score": 0.8739
+            },
+            {
+              "label": "Rain",
+              "score": 0.7684
+            },
+            {
+              "label": "Rain on surface",
+              "score": 0.2209
+            },
+            {
+              "label": "Raindrop",
+              "score": 0.1848
+            }
+          ],
+          "top1": "Thunderstorm",
+          "top1_score": 0.8935,
+          "n_scores_ge_0_1": 5,
+          "target_hit_at_5": true,
+          "target_hit_at_1": true,
+          "classify_wall_s": 0.1313
+        }
+      ],
+      "groups": {
+        "memdio": {
+          "n": 12,
+          "target_hit_at_5_rate": 0.083,
+          "target_hit_at_1_rate": 0.0,
+          "unique_top1_labels": 2,
+          "median_wall_s": 0.0586
+        },
+        "real": {
+          "n": 3,
+          "target_hit_at_5_rate": 1.0,
+          "target_hit_at_1_rate": 0.667,
+          "unique_top1_labels": 3,
+          "median_wall_s": 0.1187
+        },
+        "control": {
+          "n": 3,
+          "labels": {
+            "ced_ctrl_silence": [
+              {
+                "label": "Silence",
+                "score": 0.5066
+              },
+              {
+                "label": "Music",
+                "score": 0.1072
+              },
+              {
+                "label": "Sound effect",
+                "score": 0.0403
+              }
+            ],
+            "ced_ctrl_tone1k": [
+              {
+                "label": "Beep, bleep",
+                "score": 0.5316
+              },
+              {
+                "label": "Sine wave",
+                "score": 0.4269
+              },
+              {
+                "label": "Dial tone",
+                "score": 0.0333
+              }
+            ],
+            "ced_ctrl_noise": [
+              {
+                "label": "White noise",
+                "score": 0.2889
+              },
+              {
+                "label": "Static",
+                "score": 0.1604
+              },
+              {
+                "label": "Waterfall",
+                "score": 0.0911
+              }
+            ]
+          }
+        }
+      },
+      "similarity": {
+        "memdio": {
+          "mean_pairwise_cosine": 0.9387,
+          "mean_top5_jaccard": 0.5051,
+          "min_cosine": 0.8618,
+          "max_cosine": 0.9994,
+          "pairs": 66
+        },
+        "real": {
+          "mean_pairwise_cosine": 0.9432,
+          "mean_top5_jaccard": 0.0,
+          "min_cosine": 0.9037,
+          "max_cosine": 0.9834,
+          "pairs": 3
+        }
+      }
+    }
+  },
+  "memdio_codec_cost": {
+    "multichannel": {
+      "encode_median_ms": 1.93,
+      "decode_median_ms": 3.17,
+      "clip_duration_s": 0.427,
+      "iterations": 90
+    },
+    "binary": {
+      "encode_median_ms": 2.51,
+      "decode_median_ms": 4.9,
+      "clip_duration_s": 1.26,
+      "iterations": 90
+    }
+  },
+  "baseline": {
+    "method": "RMS + spectral centroid + spectral flatness, 3 heuristic labels",
+    "median_wall_s": 0.002064,
+    "clips": [
+      {
+        "name": "ced_text_dog_mc",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2253,
+          "centroid_hz": 2128.0207,
+          "flatness": 0.0008
+        },
+        "wall_s": 0.00175
+      },
+      {
+        "name": "ced_text_dog_binary",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.4328,
+          "centroid_hz": 1719.7301,
+          "flatness": 0.0004
+        },
+        "wall_s": 0.00926
+      },
+      {
+        "name": "ced_text_guitar_mc",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2244,
+          "centroid_hz": 2065.0012,
+          "flatness": 0.0007
+        },
+        "wall_s": 0.00189
+      },
+      {
+        "name": "ced_text_guitar_binary",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.4328,
+          "centroid_hz": 1850.5685,
+          "flatness": 0.0004
+        },
+        "wall_s": 0.0008
+      },
+      {
+        "name": "ced_text_thunder_mc",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2253,
+          "centroid_hz": 2148.1925,
+          "flatness": 0.0007
+        },
+        "wall_s": 0.00042
+      },
+      {
+        "name": "ced_text_thunder_binary",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.4328,
+          "centroid_hz": 1776.9999,
+          "flatness": 0.0004
+        },
+        "wall_s": 0.00607
+      },
+      {
+        "name": "ced_text_baby_mc",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2253,
+          "centroid_hz": 2058.9665,
+          "flatness": 0.0007
+        },
+        "wall_s": 0.0016
+      },
+      {
+        "name": "ced_text_baby_binary",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.4328,
+          "centroid_hz": 1749.8989,
+          "flatness": 0.0004
+        },
+        "wall_s": 0.00514
+      },
+      {
+        "name": "ced_text_traffic_mc",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2253,
+          "centroid_hz": 2110.561,
+          "flatness": 0.0008
+        },
+        "wall_s": 0.00486
+      },
+      {
+        "name": "ced_text_traffic_binary",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.4328,
+          "centroid_hz": 1948.1323,
+          "flatness": 0.0005
+        },
+        "wall_s": 0.00416
+      },
+      {
+        "name": "ced_text_rain_mc",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2245,
+          "centroid_hz": 2078.9139,
+          "flatness": 0.0007
+        },
+        "wall_s": 0.00108
+      },
+      {
+        "name": "ced_text_rain_binary",
+        "group": "memdio",
+        "top1": "Tonal sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.4328,
+          "centroid_hz": 1811.9553,
+          "flatness": 0.0005
+        },
+        "wall_s": 0.00352
+      },
+      {
+        "name": "ced_real_guitar",
+        "group": "real",
+        "top1": "Mixed sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.1154,
+          "centroid_hz": 1004.9484,
+          "flatness": 0.2266
+        },
+        "wall_s": 0.01073
+      },
+      {
+        "name": "ced_real_rooster",
+        "group": "real",
+        "top1": "Mixed sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.2793,
+          "centroid_hz": 2272.2081,
+          "flatness": 0.4384
+        },
+        "wall_s": 0.00206
+      },
+      {
+        "name": "ced_real_thunder",
+        "group": "real",
+        "top1": "Mixed sound",
+        "target_hit_at_5": false,
+        "features": {
+          "rms": 0.0969,
+          "centroid_hz": 1116.7455,
+          "flatness": 0.2936
+        },
+        "wall_s": 0.00155
+      }
+    ],
+    "groups": {
+      "memdio": {
+        "n": 12,
+        "target_hit_at_5_rate": 0.0
+      },
+      "real": {
+        "n": 3,
+        "target_hit_at_5_rate": 0.0
+      }
+    }
+  }
+}

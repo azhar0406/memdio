@@ -1,0 +1,25 @@
+# CRITERION 10 — NO-_PYMC-OUTSIDE-DSP GREP (REFREEZE s27)
+# Repo: /home/node/work/memdio
+# Branch: phase5-parity
+# HEAD: e1b9066412d4eb7e9ed3dc483d6f527803f186cb (e1b9066)
+# Host: Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+# OS: Debian GNU/Linux 12 (bookworm), Linux 7.0.0-38-generic x86_64
+# UTC evidence header captured: 2026-12-18T14:28:59Z
+# Trigger: Phase 5 refreeze evidence re-execution per plans/work-p5-refreeze-plan-s27.md (section 2) and plans/work-p5-remaining-gate-s30.md
+# Tool versions: Python 3.11.2 (.venv/bin/python -> /usr/bin/python3); grep (GNU grep) 3.8; GNU bash 5.2.15(1)-release (x86_64-pc-linux-gnu)
+# git status --porcelain -uno at capture (tracked modifications; source unmodified by this evidence run):
+#    M PARITY.md
+#    M decisions.md
+#    M memdio-issues.md
+#    M memdio-rs/README.md
+#    M memdio_rs/__init__.py
+#    M plans/phase5-exception-ledger.md
+#    M status.md
+# Command (exact): ! grep -rn "_PyMC" tests/test_*parity*.py tests/test_codec_parity_matrix.py PARITY.md | grep -v DSP
+
+Exit code: 0 (expected: 0 — every _PyMC mention is DSP-context, filtered by grep -v DSP)
+Output:
+    (no output — empty match set)
+Context (all _PyMC lines pre-filter, all DSP-scoped):
+    PARITY.md:20:`_PyMC` (`tests/test_rust_dsp_cross_language.py` **L163–171**) appears only as a DSP-signal cross-check; it must not be the source of any framing/header/ECC assertion.
+    PARITY.md:46:| N5 | `_PyMC` DSP sub-reference | `tests/test_rust_dsp_cross_language.py` L163–171 | `dsp.rs` | byte-exact recovery only; never framing | Its `_prepare_data` raises `NotImplementedError`; it defines no framing bytes |

@@ -1,8 +1,14 @@
 # Phase 0 Evidence Index
 
+> **Historical index, backing files unavailable, not verified.**
+> Retained as a historical record only. Backing trees `.cao-tasks/20261205-phase0-resume/` and
+> `docs/history/artifacts-2026-12-11/` are unavailable (USER RULING 2026-12-21, `decisions.md`).
+> This index **must not be cited as evidence anywhere.**
+
 **Status:** planning artifact (P12). Read-only pass: file headers only, no content audit, no execution.
 **Generated:** 2026-12-11, planning-only worker session, Gate E held.
-**Repository state when generated:** HEAD = `phase0-ci-verify` @ `62096dd`; origin still `6f7ba48`; 0 tags.
+**Repository state when generated (historical, 2026-12-11):** HEAD = `phase0-ci-verify` @ `62096dd`; origin still `6f7ba48`; 0 tags.
+**Repository state (current, measured 2026-12-21T06:44:31Z):** HEAD = `27f04b5` @ `phase6-archive`; origin `phase6-archive` = `48c3ee3`; `v0.2.0` tag present (1 tag).
 
 **Paths updated 2026-12-11 after root-artifact archival** — Moved `.md` artifacts from repo root to `docs/history/artifacts-2026-12-11/`. Archive location confirmed in `docs/history/artifacts-2026-12-11/INDEX.md`.
 

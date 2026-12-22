@@ -1,0 +1,51 @@
+================================================================================
+CRITERION 1 — GOLDEN VECTORS STABLE (no drift)
+Evidence file : phase5-results/c1-goldens-check.txt
+Host OS       : Debian GNU/Linux 12 (bookworm), Linux 7.0.0-38-generic x86_64
+UTC timestamp : 2026-12-17T03:23:47Z (start) – 2026-12-17T03:23:59Z (end)
+Repository    : /home/node/work/memdio · branch phase5-parity
+                HEAD 64fae9be3e4e729893fcbe87dc66d3e42e71062e (full SHA)
+Dirty state   : WORKTREE DIRTY at run time — `git status --porcelain` showed
+                63 entries just before the run and 72 while composing this file
+                (the difference is evidence files created this session). Of
+                those entries, 13 are modified tracked files:
+                  .github/workflows/parity.yml
+                  memdio-rs/src/dsp.rs
+                  memdio-rs/src/lib.rs
+                  memdio-rs/tests/byte_parity.rs
+                  memdio-rs/tests/gen_parity_goldens.py
+                  plans/phase5-test-mapping.md
+                  scripts/phase5_verify.sh
+                  status.md
+                  tests/_parity_native.py
+                  tests/test_codec_determinism.py
+                  tests/test_loader_pipeline_parity.py
+                  tests/test_native_python_byte_parity.py
+                  tests/test_parity_native_locator.py
+                This evidence describes exactly that dirty state; it is not a
+                clean-HEAD claim.
+Interpreter   : Python 3.11.2 — /home/node/work/memdio/.venv/bin/python
+Tool versions : uv 0.13.5 (x86_64-unknown-linux-gnu); python 3.11.2
+                (Rust toolchain not used by this command; the crate side of the
+                repo is pinned to 1.79.0 by memdio-rs/rust-toolchain.toml)
+Exact command : uv run python memdio-rs/tests/gen_parity_goldens.py --check
+Working dir   : /home/node/work/memdio
+Exit code     : 0  →  PASS
+================================================================================
+COMMAND OUTPUT
+--------------------------------------------------------------------------------
+--check OK: no drift
+EXIT=0
+--------------------------------------------------------------------------------
+GOLDEN FILES COMPARED BY --check
+  tests/parity_vectors/codec_vectors.json   (goldens + metadata; host-metadata
+                                             fields are excluded from the stable
+                                             comparison, see stable_document())
+  tests/parity_vectors/signals.bin          (raw LE f64 sidecar, sha256-pinned)
+  memdio-rs/tests/parity_goldens.rs         (const golden bytes + sha256 pins)
+--------------------------------------------------------------------------------
+NOTES
+  - Re-run in this session against the current source state; previous file
+    (2026-12-16T18:47Z) is superseded by this one.
+  - No repository source was edited to produce this evidence.
+================================================================================

@@ -1,0 +1,11 @@
+# Review — P5 C16 D4 citation audit (s27)
+
+**Verdict: CHANGES_REQUESTED**
+
+The substantive D4 conclusion reproduces: `memdio_rs/__init__.py` has three historical commits and no `_rs_decode`/`ImportError` substitution; scoped `sincos_poly` history is `7817d95` only while repo-wide history is 15 commits; the real `45525e6` silent zlib fallbacks and their removal by `7d93cd8` (multichannel) and `7817d95` (encoder) are grounded. The working-tree-versus-HEAD correction and c11 scope caveat also verify. However, two rows in the citation audit do not reproduce as written.
+
+## Required changes
+
+1. **Restore the correct `_loader.py` line anchors instead of “correcting” them to wrong lines.** `plans/work-p5-c16-d4-citation-audit-s27.md:30` claims the raises are at `:75`/`:79` and the handler at `:81`; the derivative fix repeats this at `plans/work-p5-c16-d4-history-ground-fix-s27.md:81-82`. Live `memdio_rs/_loader.py` has the opt-in `raise ImportError` at **`:75`**, the self-check `raise ImportError` at **`:80`**, and `except Exception as _exc` at **`:83`**. Line 79 is `_FALLBACK_REASON = _why`, and line 81 is blank. The original history-ground citation was correct. Correct both derivative reports and make the audit's count/correction summary at `plans/work-p5-c16-d4-citation-audit-s27.md:37-40` consistent with that finding.
+
+2. **Repair the companion path and its quoted line-184 evidence.** The live command shown at `plans/work-p5-c16-d4-citation-audit-s27.md:33` names `phase5-c16-truncation-companion-draft-fix-s24.md` at repo root, but that path does not exist; the file is `plans/phase5-c16-truncation-companion-draft-fix-s24.md`. Moreover, its `:184` is the D4 register row saying the historical pre-H8 claim is “unverified”; it does **not** contain the quoted “D4 history record — no s27 artifact documents…” sentence. That sentence is at `plans/work-p5-c16-completion-readiness-s27.md:69-70` (with `:105` also saying D4 history is absent), while companion `:380` separately repeats “historical pre-H8 claim unverified.” Correct row 18's path, quotation and evidence allocation, and add the missing `plans/` prefix to the proposed-annotation target at `plans/work-p5-c16-d4-citation-audit-s27.md:52-54`.

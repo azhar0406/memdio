@@ -85,6 +85,17 @@ c1c4848 feat(benchmark): add CED and Atto evaluations; finish V4 provenance
 
 **Corrected sentence:** `phase-plan.md` L50 should read: "**DONE**: deleted `e4-auth-runbook-path-consistency-review.md`, `e6-gate-run-checklist-draft.md`, `manifest-pending-recheck.md` from repo root; copies remain in `.cao-tasks/20261205-phase0-resume/`."
 
+> **2026-12-20 amendment (independent owner, Phase 6 C4 gate).** The "copies remain in
+> `.cao-tasks/20261205-phase0-resume/`" clause above is stale: `.cao-tasks/20261205-phase0-resume/`
+> is absent from this checkout (verified absent, `phase6-c4-execution-checklist-fix-s24.md` Step 0.4).
+> This D5 entry is **Resolved by dated supersession** addendum pending insertion in
+> `plans/phase-plan.md` by the C4 executor (Step 1, `phase6-c4-execution-checklist-fix-s24.md` §1),
+> per the supervisor decision recorded in `decisions.md` ("2026-12-20 Phase 6 C4 gate opening").
+> The historical lines above are preserved unrewritten; once the C4 executor inserts the
+> supersession addendum, it supersedes the stale "copies remain" clause. See also
+> `plans/phase6-c4-prep-s23.md` §3 (P1/P2/P4) and the execution-plan amendment in
+> `plans/phase6-execution-plan.md` row 9 / check 2.
+
 ---
 
 ### 5. D4 Commit Status — ACTIVE

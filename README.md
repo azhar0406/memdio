@@ -17,6 +17,8 @@ Everything lives in one SQLite database per user. No external services, no separ
 
 ## Performance
 
+> **UNVERIFIED — needs Phase 4 benchmark data confirmed.**
+
 | Operation | Time |
 |-----------|------|
 | Store memory | 67ms¹ |
@@ -28,6 +30,26 @@ Everything lives in one SQLite database per user. No external services, no separ
 ¹ These are single-run measurements from development. Provenance (host, n, date) not found in the repo. For verified timing results with median+n statistics, see Phase 4 results (`phase4-results/mac2/results/`). For the four-cell cross-host composition (Mac Mini short/long + Agent37 short/long, with Agent37 non-decision grade), see `phase4-results/composed2/`.
 
 ## Installation
+
+### Install from PyPI
+
+```bash
+pip install memdio
+
+# quick check — memdio has no `--version` flag, so verify the install with pip:
+pip show memdio            # -> Name: memdio / Version: 0.3.0
+memdio list                # touches the local DB; proves the CLI end-to-end
+```
+
+The PyPI wheel is **pure-Python**: the Rust native extension
+(`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with
+maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md`).
+Set `MEMDIO_USE_RUST=1` with that wheel installed to activate the Rust
+codec (it passes a round-trip self-check first); without it memdio silently
+uses the bundled pure-Python fallback, so `MEMDIO_USE_RUST=1` alone is always
+safe. With semantic search support: `pip install "memdio[search]"`.
+
+### Install from source (development)
 
 ```bash
 pip install -e .

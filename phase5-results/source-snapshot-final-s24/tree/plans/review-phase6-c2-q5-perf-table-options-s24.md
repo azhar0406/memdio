@@ -1,0 +1,16 @@
+# Review — Phase 6 C2 Q5 performance-table options, session 24
+
+**Verdict: CHANGES_REQUESTED.** The checklist correctly recognizes that existing schema evidence does not source the performance figures, but its implementation scope and benchmark instructions are contradictory or unsupported.
+
+## Required changes
+
+1. **Correct the current state, ruling, and exact edit boundary** (`plans/phase6-c2-q5-perf-table-options-s24.md:3,15–39,85–106`). README currently has **no** UNVERIFIED banner. Treat B as a recommendation unless a recorded user decision is cited; the execution plan explicitly gates Q5 on a user decision (`plans/phase6-execution-plan.md:195–201`). C2 owns original README L18–26 only (`:155–158`); the proposed edit to L27–30 is outside that scope and contradicts the claim it is inside L18–26. Specify an exact in-window insertion, such as a banner between the heading and table, that leaves every existing table row and the L28 footnote unchanged; or clearly block the after-table placement pending an authorized scope expansion. State that adding a banner changes README, even if existing lines are preserved, and include post-edit diff and full-gate checks.
+
+2. **Repair the Option A evidence plan** (`:43–81`). New benchmarks cannot be mapped into existing frozen Phase 4 round documents, and the C14 accuracy-schema evidence is not a latency-results manifest. Require a separately authorized benchmark owner/host, realistic workload definition for each of the five operations, at least five measured repeats, median/IQR, host, date, commit and workload/environment provenance, immutable new raw artifacts, and traceable per-row summaries. Explicitly distinguish evidence for new replacement measurements from verification of the exact existing single-run figures. Preserve existing Phase 4 artifacts byte-for-byte; link only where actually relevant. Remove the unsupported claim that a README-only text edit breaks parity tests, or cite a concrete dependency and required check.
+
+3. **Fix fact and citation errors** (`:9–11,49–57,68–70,96–100`). The raw `bench_gate.md` files *are* Phase 4 measurement output, but their 20.015 ms and 3.215 ms standalone codec measurements are not the README 15 ms retrieval figure; do not say the README values occur in those gates. `profiling/run_memdio.py` does not exist; use `profiling/profile_memdio.py` and distinguish its real store/retrieve/FTS coverage and semantic proxy from actual semantic search and MCP cold-start. A 150 ms latency is not a speedup claim; D-007 defers the specific Phase 0 semantic ≥1.3x gate and does not prohibit reporting supported latency. Identify the 67.7275 ms value as a37 **long**, not “short long.” Describe C14's recorded four-fixture PASS as historical schema/reaggregation evidence, not as fresh execution or performance proof.
+
+## Verified
+
+- README L22–26 contains 67ms, 15ms, <1ms, 150ms, 127ms; L28 is the existing single-run/provenance footnote. Both cited raw gate files exist and explicitly label their measurements standalone memdio_rs informational.
+- C14 JSON records PASS for four fixtures and their reaggregation checks; its schema is not performance evidence. No README/source edits, Git mutations or local benchmarks were performed.

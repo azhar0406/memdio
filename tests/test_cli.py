@@ -115,3 +115,20 @@ def test_create_key_command(monkeypatch, tmp_path):
     assert result.exit_code == 0
     assert "API key for alice: memdio_" in result.stdout
     assert "won't be shown again" in result.stdout
+
+
+def test_serve_refuses_second_instance_cleanly(monkeypatch, tmp_path):
+    from memdio.api.lock import SingleInstance
+
+    lock_path = tmp_path / "serve.lock"
+    monkeypatch.setenv("MEMDIO_SERVE_LOCK", str(lock_path))
+    first = SingleInstance(str(lock_path))
+    first.acquire()
+    try:
+        result = runner.invoke(app, ["serve", "--host", "127.0.0.1", "--port", "0"])
+    finally:
+        first.release()
+
+    assert result.exit_code == 3
+    assert "already running" in result.stderr
+    assert "Only one memdio API server instance may run at a time" in result.stderr

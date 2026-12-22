@@ -1,9 +1,69 @@
 """Audio encoders for memdio — convert text to frequency-encoded audio."""
 
+import math
 import struct
 import zlib
 
 import numpy as np
+
+# --- Range-reduced, libm-free sinusoid (shared polynomial, H8) ----------------
+# Mirror of ``memdio-rs/src/dsp.rs::sincos_poly``. Both sides evaluate the exact
+# same fixed operation order so the generated float64 signals are bit-identical:
+#
+#   k = floor(x * (2/pi) + 0.5)                       # nearest pi/2 multiple
+#   r = x - k*(pi/2)_hi - k*(pi/2)_lo                 # Cody-Waite two-term split
+#   z = r*r
+#   sin ~= r + r*z*P,  ~= (1 - 0.5*z) + z*z*Q,       # Horner for P and Q
+# quadrant rotation by (k mod 4).
+#
+# Every intermediate is an IEEE-754 correctly rounded +,-,* or / (no FMA
+# contraction, no libm call), so Python and Rust doubles agree bit-for-bit.
+TWO_OVER_PI = 0.6366197723675814
+PIO2_HI = 1.5707963267341256
+PIO2_LO = 6.077094383272197e-11
+# Minimax coefficients in DESCENDING degree (Horner seed first): P6..P1, Q6..Q1.
+_SIN_COEFFS = (
+    0.000000000000000000000000000000000158969099521155,
+    -0.0000000000000000025050760253406867,
+    2.75573137070700676789e-06,
+    -1.98412698295895385996e-04,
+    8.33333333332248946124e-03,
+    -0.16666666666666632,
+)
+_COS_COEFFS = (
+    -1.13596475577881948265e-11,
+    2.08757472102987356667e-09,
+    -2.75573143513906633035e-07,
+    2.48015872894767294178e-05,
+    -1.38888888888741095749e-03,
+    0.041666666666666600,
+)
+
+
+def _sincos_poly(x: float) -> "tuple[float, float]":
+    """Return ``(sin x, cos x)`` via the range-reduced shared polynomial."""
+    k = math.floor(x * TWO_OVER_PI + 0.5)
+    r = x - k * PIO2_HI
+    r = r - k * PIO2_LO
+    z = r * r
+    # Horner evaluation of the minimax polynomials on [-pi/4, pi/4].
+    p = 0.0
+    for c in _SIN_COEFFS:
+        p = p * z + c
+    q = 0.0
+    for c in _COS_COEFFS:
+        q = q * z + c
+    s = r + r * z * p
+    c = 1.0 - 0.5 * z + z * z * q
+    match int(k) & 3:
+        case 0:
+            return s, c
+        case 1:
+            return c, -s
+        case 2:
+            return -s, -c
+        case _:
+            return -c, s
 
 # Header format: magic (4 bytes) + version (1 byte) + data_length (4 bytes) + crc32 (4 bytes)
 HEADER_MAGIC = b"MEM3"
@@ -51,7 +111,10 @@ class SimpleEncoder:
             end_idx = min(start_idx + segment_length, len(t))
             if start_idx < len(t):
                 segment_t = t[start_idx:end_idx]
-                signal[start_idx:end_idx] = np.sin(2 * np.pi * freq * segment_t)
+                for k in range(len(segment_t)):
+                    signal[start_idx + k] = (
+                        _sincos_poly(2.0 * math.pi * freq * float(segment_t[k]))[0]
+                    )
 
         if np.max(np.abs(signal)) > 0:
             signal = signal / np.max(np.abs(signal))
@@ -108,13 +171,16 @@ class BinaryEncoder:
         raw = text.encode("utf-8")
         compressed = zlib.compress(raw, level=6)
 
-        # Apply ECC if available
-        try:
-            from memdio.core.ecc import ReedSolomonECC
-            ecc = ReedSolomonECC()
-            payload = ecc.encode(compressed)
-        except ImportError:
-            payload = compressed
+        # Apply ECC unconditionally: it is a hard requirement of the MEM3 wire
+        # format (payload length and CRC are computed over the RS-encoded
+        # bytes). Fail loudly if the ECC layer (and its hard dependency
+        # ``reedsolo``) is unavailable instead of silently producing a
+        # zlib-only payload with a different wire format. Mirrors
+        # ``memdio/core/multichannel.py``.
+        from memdio.core.ecc import ReedSolomonECC
+
+        ecc = ReedSolomonECC()
+        payload = ecc.encode(compressed)
 
         crc = zlib.crc32(payload) & 0xFFFFFFFF
         header = struct.pack(HEADER_FORMAT, HEADER_MAGIC, HEADER_VERSION, len(payload), crc)
@@ -146,15 +212,16 @@ class BinaryEncoder:
                 f"CRC mismatch: expected {expected_crc:#010x}, got {actual_crc:#010x}"
             )
 
-        # Decode ECC if available
-        try:
-            from memdio.core.ecc import ReedSolomonECC
-            from reedsolo import ReedSolomonError
+        # Decode ECC unconditionally: the payload was RS-encoded at encode time
+        # (a hard requirement of the MEM3 wire format), so a missing ECC layer
+        # must fail loudly with a typed ImportError rather than silently
+        # returning the raw payload. Mirrors ``memdio/core/multichannel.py``.
+        from memdio.core.ecc import ReedSolomonECC
+        from reedsolo import ReedSolomonError
 
-            ecc = ReedSolomonECC()
+        ecc = ReedSolomonECC()
+        try:
             decompressed_payload = ecc.decode(payload)
-        except ImportError:
-            decompressed_payload = payload
         except ReedSolomonError as e:
             raise DecodeError("unrecoverable/corrupt memory blob") from e
 
@@ -167,16 +234,23 @@ class BinaryEncoder:
         """Encode text to audio signal."""
         data = self._prepare_data(text)
         total_samples = len(data) * self.segment_length
-        signal = np.zeros(total_samples, dtype=np.float64)
-        t_segment = np.arange(self.segment_length) / self.sample_rate
-        window = np.hanning(self.segment_length)
-
+        signal = [0.0] * total_samples
+        segment = self.segment_length
+        sample_rate = self.sample_rate
+        # t_segment[j] = j / sample_rate (matches memdio_rs._encode_bytes exactly).
+        # Hann window via polynomial cosine: 0.5 - 0.5*cos(2*pi*j/(segment-1)).
+        window = [
+            0.5 - 0.5 * _sincos_poly(2.0 * math.pi * j / (segment - 1))[1]
+            for j in range(segment)
+        ]
         for i, byte_val in enumerate(data):
             freq = self._byte_to_freq(byte_val)
-            start = i * self.segment_length
-            signal[start : start + self.segment_length] = (
-                np.sin(2 * np.pi * freq * t_segment) * window
-            )
+            start = i * segment
+            for j in range(segment):
+                t_j = j / sample_rate
+                signal[start + j] = (
+                    _sincos_poly(2.0 * math.pi * freq * t_j)[0] * window[j]
+                )
 
         peak = np.max(np.abs(signal))
         if peak > 0:

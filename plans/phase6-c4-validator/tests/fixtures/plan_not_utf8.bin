@@ -1,0 +1,20 @@
+> **SUPERSEDED (frozen history, R1).** Current revision: `plans/phase-plan-r5.md`
+> (chain r1 → r2 → r3 → r4 → r5). E6 is complete (4/4 runs ACCEPTED) and `v0.2.0` is
+> released; any status row below that says otherwise is stale. `plans/phase-plan-evidence-audit.md`
+> lists this file's stale claims.
+
+# memdio — Phase 0–6 Plan (RECONSTRUCTED)
+
+**Status:** reconstruction only. No implementation started, nothing committed, pushed, deleted, or run on any remote host.
+**Author:** supervisor (deepseek/deepseek-flash), 2026-12-11, with the fleet held and zero workers running.
+**Reviewed by:** nobody yet. This document is unapproved until the user reviews it.
+
+---
+
+## How this document was built, and how much to trust it
+
+Sources read (all in-repo):
+
+| Source | Used for |
+|---|---|
+| `.cao-tasks/20261205-phase0-resume/HANDOFF-2026-12-11.md` | Phase 0 state, the four pending authoriza���

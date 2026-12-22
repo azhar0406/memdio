@@ -1,0 +1,57 @@
+C13 — Parity CI run evidence (human-readable sidecar)
+============================================================
+Run id          : 50462900723
+Run attempt     : 1
+Head SHA        : 161747cc944f5c0fe5433ec53ba77c6623f98fac
+Expected SHA    : 161747cc944f5c0fe5433ec53ba77c6623f98fac  (approved match)
+Branch / event  : phase5-parity/push
+Status/ concl.  : completed/success
+Workflow        : .github/workflows/parity.yml (Parity)
+Captured (UTC)  : 2026-12-19T08:17:35Z
+Host            : kernel 7.0.0-38-generic, python 3.11.2
+
+Matrix cells    : 16 cells, all success  (JSON: macos-latest py3.11 rust=0, macos-latest py3.11 rust=1, macos-latest py3.12 rust=0, macos-latest py3.12 rust=1, macos-latest py3.13 rust=0, macos-latest py3.13 rust=1, macos-latest py3.14 rust=0, macos-latest py3.14 rust=1, ubuntu-latest py3.11 rust=0, ubuntu-latest py3.11 rust=1, ubuntu-latest py3.12 rust=0, ubuntu-latest py3.12 rust=1, ubuntu-latest py3.13 rust=0, ubuntu-latest py3.13 rust=1, ubuntu-latest py3.14 rust=0, ubuntu-latest py3.14 rust=1)
+JUnit artifacts : 16 (7-day retention)
+Failure artifacts: 0
+
+Per-cell (root junit.xml transcript):
+  macos-latest py3.11 rust=0 tests=39 f=0 e=0  log=macos-latest-py3.11-rust0.log
+  macos-latest py3.11 rust=1 tests=39 f=0 e=0  log=macos-latest-py3.11-rust1.log
+  macos-latest py3.12 rust=0 tests=39 f=0 e=0  log=macos-latest-py3.12-rust0.log
+  macos-latest py3.12 rust=1 tests=39 f=0 e=0  log=macos-latest-py3.12-rust1.log
+  macos-latest py3.13 rust=0 tests=39 f=0 e=0  log=macos-latest-py3.13-rust0.log
+  macos-latest py3.13 rust=1 tests=39 f=0 e=0  log=macos-latest-py3.13-rust1.log
+  macos-latest py3.14 rust=0 tests=39 f=0 e=0  log=macos-latest-py3.14-rust0.log
+  macos-latest py3.14 rust=1 tests=39 f=0 e=0  log=macos-latest-py3.14-rust1.log
+  ubuntu-latest py3.11 rust=0 tests=39 f=0 e=0  log=ubuntu-latest-py3.11-rust0.log
+  ubuntu-latest py3.11 rust=1 tests=39 f=0 e=0  log=ubuntu-latest-py3.11-rust1.log
+  ubuntu-latest py3.12 rust=0 tests=39 f=0 e=0  log=ubuntu-latest-py3.12-rust0.log
+  ubuntu-latest py3.12 rust=1 tests=39 f=0 e=0  log=ubuntu-latest-py3.12-rust1.log
+  ubuntu-latest py3.13 rust=0 tests=39 f=0 e=0  log=ubuntu-latest-py3.13-rust0.log
+  ubuntu-latest py3.13 rust=1 tests=39 f=0 e=0  log=ubuntu-latest-py3.13-rust1.log
+  ubuntu-latest py3.14 rust=0 tests=39 f=0 e=0  log=ubuntu-latest-py3.14-rust0.log
+  ubuntu-latest py3.14 rust=1 tests=39 f=0 e=0  log=ubuntu-latest-py3.14-rust1.log
+
+Endpoints (exact):
+  runs : GET https://api.github.com/repos/azhar0406/memdio/actions/workflows/parity.yml/runs?branch=phase5-parity&per_page=100
+  jobs : GET https://api.github.com/repos/azhar0406/memdio/actions/runs/50462900723/attempts/1/jobs?per_page=100
+
+Audit files (relative to repo root):
+  primary json  : phase5-results/c13-parity-ci-run.json
+  sidecar       : phase5-results/c13-parity-ci-run.txt
+  run dir       : phase5-results/ci/50462900723/  (matrix-jobs.json, requests.jsonl, response-sha256.json, artifact-inventory.json, raw/, headers/, artifacts/, job-logs/, _archives/)
+    matrix-jobs.json          sha256 bf49d604d1c30b5e5c54b762f2a2b12ec7138def1ac87dd70d646b9e58603f15
+    workflow-at-sha-parity.yml sha256 1f46e54350659e919f4e705b18b1c1a29f529953b1b71f77625be0934dfdffbb
+    runs.body (runs page)     sha256 32e9ffd5c0edc209ea35022e3b3cffdda5498e9733eb02b6a8d0770d4684ea75
+    requests.jsonl            sha256 6d67a0ff872a9d72773ce625569b65635d73f0a79921527b1873820632bfa7bd
+    artifact-inventory.json   sha256 17af075479ad853e13f5883a94b8763c8d9af6eda93a78f7ed0d8c6bd579bbf8
+
+Provenance / verification (independently re-derived, not trusted booleans):
+  - Selection: latest relevant Parity run == run 50462900723, completed/success, approved SHA == head_sha (record plans/work-p5-c13-expected-sha-50462900723-s33.md).
+  - Archive download URLs use the GITHUB API ARTIFACT id (https://api.github.com/repos/azhar0406/memdio/artifacts/<id>/zip) in all 16 cells; none use a job id (RC2 defect fixed).
+  - Probe download OK (302->200, valid ZIP); download budget 4943/5000 remaining >= 25 + N; no partial set.
+  - All 16 root junit.xml: tests>0, failures=0, errors=0; every cell has nonempty pytest-logs/.
+  - Secret scan clean: no token value, no gh[pous]_ prefix, no Authorization: header in any saved file.
+
+Credential handling: Authorization sent only on hop 0 to api.github.com, stripped on all redirects (RC2); signed URLs redacted; no secret in evidence.
+Retention note: workflow artifacts are 7-day; the 90-day evidence-policy gap remains OPEN. No workflow change authorized.

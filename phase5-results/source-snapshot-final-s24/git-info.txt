@@ -1,0 +1,10 @@
+captured_at_utc: 2026-12-17T07:51:12Z
+branch: phase5-parity
+HEAD: 64fae9be3e4e729893fcbe87dc66d3e42e71062e
+tracked_files: 527
+modified_tracked_files: 24
+untracked_files_total: 1014
+untracked_files_in_snapshot: 1014
+entries: 1542
+identity_digest: faa149c6a9bf7737f64632ed40cd8f4f1984f702b7d1a6d3a2b0b4f2df802e88
+manifest_sha256: b3944c7e104ee8cce409534b268f9e3b1b907e71b4f2b302c378eb11dc435808

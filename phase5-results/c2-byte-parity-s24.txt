@@ -1,0 +1,102 @@
+P5 Criterion 2 - byte_parity test rerun (session 24)
+========================================================
+Command:            cd memdio-rs && cargo test --locked --test byte_parity
+Working directory:  /home/node/work/memdio/memdio-rs
+UTC (pre-run):      2026-12-17T06:51:06Z
+UTC (written):      2026-12-17T06:51:53Z
+cargo version:      cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc version:      rustc 1.100.1 (20ddd0171 2026-11-25)
+host:               a7yr9xquq7
+uname -a:           Linux a7yr9xquq7 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+HEAD:               64fae9be3e4e729893fcbe87dc66d3e42e71062e (branch phase5-parity)
+snapshot manifest:  phase5-results/source-snapshot-s24/manifest.json
+manifest sha256:    dbaf5a1d4f64b6e7f6b83588ea549fa0f49d7a9a402a2ca83fce0d6db1a5cd91
+snapshot id:        p5-stable-s24-20261217T043400Z-07a76158
+manifest identity:  07a761583aa39d6cdc0e06b89557b7a8f6b97242bb36e16f115bbb68f2015a55
+--------------------------------------------------------
+Full test output (stdout+stderr, verbatim):
+--------------------------------------------------------
+   Compiling pyo3-ffi v0.29.3
+   Compiling pyo3 v0.29.3
+   Compiling memdio-rs v0.1.0 (/home/node/work/memdio/memdio-rs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.53s
+     Running tests/byte_parity.rs (target/debug/build/memdio-rs/a4c9dd1a50661069/out/byte_parity-a4c9dd1a50661069)
+
+running 72 tests
+test crc32_computed_correctly_for_test_payloads ... ok
+test s1_header_1b_matches_golden_c1_a ... ok
+test header_structure_is_correct ... ok
+test s1_header_C1_BFF ... ok
+test s1_header_C1_B00 ... ok
+test s1_header_C0_EMPTY ... ok
+test s1_header_C1_A ... ok
+test s1_header_C2_B222 ... ok
+test s1_header_C2_B224 ... ok
+test s1_header_C2_B255 ... ok
+test s1_header_C2_B223 ... ok
+test s1_header_C3_RAND64 ... ok
+test s1_header_C4_ALTERNATING ... ok
+test s1_header_C2_B446 ... ok
+test s1_header_C4_FF_RUN ... ok
+test s1_header_C4_ALLBYTE_X8 ... ok
+test s1_header_C4_ZERO_RUN ... ok
+test s1_header_C4_TWO_BLOCKS ... ok
+test s1_header_C5_CJK ... ok
+test s1_header_C5_COMBINING ... ok
+test s1_header_C5_EMBEDDED_NUL ... ok
+test s1_header_C5_EMOJI ... ok
+test s1_header_C2_B669 ... ok
+test s1_header_C5_MEMOIRE ... ok
+test s1_header_C5_RTL ... ok
+test s1_header_C5_U1F3B6 ... ok
+test s1_header_empty_bytes_match_golden ... ok
+test s4_malformed_bad_magic_detected ... ok
+test s4_malformed_bad_version_detected ... ok
+test s4_malformed_crc_flip_detected ... ok
+test s1_header_C4_FOUR_BLOCKS ... ok
+test s4_malformed_length_overrun_detected ... ok
+test s4_malformed_truncated_header_detected ... ok
+test s5_mc3m_framed_c0_matches_golden ... ok
+test s1_header_C3_RAND4096 ... ok
+test s5_mc3m_framed_match_goldens ... ok
+test s5_slots_empty_matches_golden ... ok
+test s5_mc3m_slots_match_goldens ... ok
+test s1_header_C6_1MIB ... ok
+test s2_zlib_streams_match_goldens ... ok
+test s8_framed_C0_EMPTY ... ok
+test s8_framed_C1_A ... ok
+test s8_framed_C1_B00 ... ok
+test s8_framed_C1_BFF ... ok
+test s8_framed_C2_B223 ... ok
+test s8_framed_C2_B222 ... ok
+test s8_framed_C2_B224 ... ok
+test s8_framed_C2_B255 ... ok
+test s8_framed_C2_B446 ... ok
+test s8_framed_C2_B669 ... ok
+test s6_signal_c1_bff_matches_golden_full_comparison ... ok
+test s8_framed_C3_RAND64 ... ok
+test s6_signal_c1_b00_matches_golden_full_comparison ... ok
+test s8_framed_C4_ALTERNATING ... ok
+test s8_framed_C4_ALLBYTE_X8 ... ok
+test s8_framed_C4_FF_RUN ... ok
+test s8_framed_C4_ZERO_RUN ... ok
+test s8_framed_C5_CJK ... ok
+test s8_framed_C4_FOUR_BLOCKS ... ok
+test s8_framed_C5_COMBINING ... ok
+test s8_framed_C5_EMBEDDED_NUL ... ok
+test s8_framed_C5_EMOJI ... ok
+test s8_framed_C5_MEMOIRE ... ok
+test s8_framed_C5_RTL ... ok
+test s8_framed_C4_TWO_BLOCKS ... ok
+test s8_framed_C5_U1F3B6 ... ok
+test s8_framed_C3_RAND4096 ... ok
+test s4_rs_encoding_matches_goldens_for_zlib_outputs ... ok
+test s8_framed_C6_1MIB ... ok
+test s1_headers_match_goldens_for_all_vectors ... ok
+test zlib_roundtrip_works_for_all_vectors ... ok
+test s8_framed_outputs_match_goldens ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+--------------------------------------------------------
+EXIT CODE: 0

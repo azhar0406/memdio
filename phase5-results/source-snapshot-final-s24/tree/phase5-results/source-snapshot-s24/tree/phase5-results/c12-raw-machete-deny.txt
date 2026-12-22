@@ -1,0 +1,17 @@
+=== cargo machete ===
+$ cargo machete
+error: no such command: `machete`
+
+	View all installed commands with `cargo --list`
+	Find a package to install `machete` with `cargo search cargo-machete`
+[exit code: 101]
+
+=== cargo deny check ===
+$ cargo deny check
+error: no such command: `deny`
+
+	Did you mean `bench`?
+
+	View all installed commands with `cargo --list`
+	Find a package to install `deny` with `cargo search cargo-deny`
+[exit code: 101]

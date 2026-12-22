@@ -1,0 +1,7 @@
+rustc 1.85.0 (4d91de4e4 2025-02-17)
+cargo 1.85.0 (d73d2caf9 2024-12-31)
+rustfmt 1.8.0-stable (4d91de4e48 2025-02-17)
+clippy 0.1.85 (4d91de4e48 2025-02-17)
+0.10.1
+cargo-deny 0.22.3
+maturin 1.16.0

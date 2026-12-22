@@ -106,3 +106,17 @@ class TestStorageManager:
         storage._has_vector = False
         with pytest.raises(RuntimeError):
             storage.semantic_search("anything")
+
+
+def test_shared_storage_is_safe_across_worker_threads(storage):
+    """One cached StorageManager can be shared by concurrent API workers."""
+    import concurrent.futures
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        ids = list(pool.map(lambda i: storage.store(f"threaded memory {i}"), range(16)))
+
+    assert len(set(ids)) == 16
+    assert storage.stats()["total_memories"] == 16
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        contents = list(pool.map(storage.retrieve, ids))
+    assert sorted(contents) == sorted(f"threaded memory {i}" for i in range(16))
