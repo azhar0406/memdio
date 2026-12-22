@@ -63,6 +63,41 @@ memdio = "memdio.cli.main:app"
 [tool.hatch.build.targets.wheel]
 packages = ["memdio", "memdio_rs"]
 
+# PyPI source distribution limited to packaging-relevant sources.
+# Repo-internal evidence/ops trees (plans/, phase5-results/, benchmarks,
+# status.md, backlog.md, decisions.md, NEEDS_USER.md, memdio-issues.md,
+# tmp/, .cao-tasks, .github) are internal records, not part of the
+# distribution; memdio-rs ships its sources (Cargo.lock, Cargo.toml,
+# build.rs, src/, tests/, bench/) but NOT the target/ build dir.
+[tool.hatch.build.targets.sdist]
+include = [
+  "/memdio",
+  "/memdio_rs",
+  "/tests",
+  "/memdio-rs",
+  "/docs/releases",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+exclude = [
+  "/memdio-rs/target",
+  "/plans",
+  "/phase5-results",
+  "/tmp",
+  "/benchmarks",
+  "/status.md",
+  "/backlog.md",
+  "/decisions.md",
+  "/NEEDS_USER.md",
+  "/memdio-issues.md",
+  "/.cao-tasks",
+  "/.github",
+  "*.log",
+  "*.bak",
+]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 # The committed Phase-5 evidence snapshots (phase5-results/**/tree/...) contain
