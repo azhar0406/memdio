@@ -57,9 +57,11 @@ Already ported in `memdio-rs/` (2,463 LOC, pyo3 cdylib `memdio_rs_native`, parit
 | Codec payload: zlib | `flate2` 1.1.11 (already used by memdio-rs, zlib backend) | 1.1.11 | MIT OR Apache-2.0 | 1.67 | 2026-11-06 | keep |
 | Codec payload: RS-ECC, CRC32, tone encode/decode | memdio-rs in-tree (`lib.rs`, `multichannel.rs`, `dsp.rs`) | — | repo Apache-2.0 | 1.85 pin | in-tree | keep; no crate needed |
 | FLAC **decode** (stored `flac_blob`) | `symphonia` | 0.6.1 | MPL-2.0 | 1.85 | 2026-08-13 | **proven in this spike (§4)**; pure Rust; MPL-2.0 file-level copyleft is link-compatible |
-| FLAC **encode** (store writes) | — gap — | — | — | — | — | no maintained pure-Rust encoder: `claxon` 0.4.3 decode-only, 2020-08 stale; `flac` 0.5.0 BSD-3, 2016, binding-only. Options: bind libFLAC, keep Python as writer during transition, or WAV (Python reads WAV fine — proven §4b) |
+| FLAC **encode** (store writes) | `flacenc` (embeddable encoder library; companion CLI `flacenc-bin`) | 0.5.1 | Apache-2.0 | none declared in index metadata | 2025-12-18 | candidate (reviewer-flagged; re-verified on crates.io 2026-12-22). README: "basic modules for building application-customized FLAC encoder in your rust programs"; its own decode is experimental. **Round-trip vs memdio's format NOT evaluated in this spike (see §4 caveat)** |
+| FLAC **encode** (alternative) | `rusty_flac` | 0.6.1 | Apache-2.0 | 1.85 | 2026-12-22 (released today) | candidate (reviewer-flagged; re-verified on crates.io): "Fast, lossless FLAC encoder and decoder in pure Rust: no C, no required dependencies, no_std ready". **Evaluation not performed** |
+| FLAC encode — format note | — | — | — | — | — | stored blobs are FLAC / **PCM_16** / 48 kHz mono (verified with `soundfile.info` on `prod-copy.db` blobs during the review round) → 16-bit PCM encoding suffices, which both candidates cover. Earlier decode-only candidates remain unsuitable: `claxon` 0.4.3 (2020, decode-only), `flac` 0.5.0 (2016, binding-only). Interim container proven Python-readable in §4(b): WAV |
 | WAV fixtures | `hound` | 3.5.1 | Apache-2.0 | n/a | 2023-09-25 | fine; spike used a hand-rolled 40-line WAV writer instead |
-| SQLite | `rusqlite` → actually `rusqlite`? **`rusqlite`** (bundled) | 0.44.0 | MIT | **1.89** | 2026-12-10 | used in spike; **forces the 1.85 toolchain pin up to ≥ 1.89** |
+| SQLite | `rusqlite` (bundled) | 0.44.0 | MIT | **1.89** | 2026-12-10 | used in spike; **forces the 1.85 toolchain pin up to ≥ 1.89** |
 | Vector search | in-tree cosine (embeddings are 384-d f32; 3,196 rows = 4.9 MB) | — | — | — | — | bare `vector_full_scan` measured 54 ms (§3) — brute force is fine; `sqlite-vec` 0.1.10-alpha.4 (MIT/Apache-2.0, 2026-05) still alpha, optional later |
 | CLI | `clap` | 4.6.10 | MIT OR Apache-2.0 | 1.85 | 2026-11-24 | fine |
 | MCP server surface | `rmcp` | 3.17.0 | Apache-2.0 | **1.88** | 2026-12-22 (active) | viable; pin ≥ 1.88 |
@@ -69,7 +71,7 @@ Already ported in `memdio-rs/` (2,463 LOC, pyo3 cdylib `memdio_rs_native`, parit
 | RS-ECC crate (considered) | `reed-solomon-erasure` | 6.0.0 | MIT | n/a | 2022-09-23 **stale** | rejected — already reimplemented in memdio-rs |
 | ANN extension dependency | `sqliteai-vector` 1.2.0 (the vendor extension memdio loads) | — | **Apache-2.0** (LICENSE.md verified in wheel dist-info, §0) | — | — | a Rust port can bypass it entirely with in-tree cosine |
 
-**MSRV finding:** memdio-rs pins 1.85.0 (`rust-toolchain.toml`). `rusqlite` 0.44 needs 1.89, `rmcp` needs 1.88, `ort` needs 1.92 — a port adopting them must raise the pin to ≥ 1.92 (host toolchain here is 1.100.1; everything in this spike built without issue).
+**MSRV finding:** memdio-rs pins 1.85.0 (`rust-toolchain.toml`). `rusqlite` 0.44 needs 1.89, `rmcp` needs 1.88, `ort` needs 1.92 — a port adopting them must raise the pin to ≥ 1.92 (host toolchain here is 1.100.1; everything in this spike built without issue). The encoder candidates add no pressure beyond that: `rusty_flac` 0.6.1 declares MSRV 1.85 (fits the current pin), `flacenc` 0.5.1 declares no `rust-version` in the index (treat as unknown until verified against the build in CI).
 
 ## 3. COLD START (the number a Rust port has to beat)
 
@@ -93,7 +95,16 @@ Breakdown of the 64 s warm `semantic_search` (venv030, cached model, direct inst
 - the exact JOIN `semantic_search` runs — `FROM vector_full_scan(...) v JOIN memories m ON m.rowid=v.rowid AND m.is_current = 1`: **63.55 s**.
 - `EXPLAIN QUERY PLAN`: `SEARCH m USING INDEX idx_memories_current (is_current=?)` then `SCAN v VIRTUAL TABLE INDEX 1:` — SQLite drives the join from the 3,196-row is_current index and asks the virtual table for one rowid at a time; the extension re-filters per lookup → O(n) re-scans (≈20 ms × 3,196).
 
-**Conclusion for the port decision: the number a Rust port must beat is 63.5 s — but ~63 s of it is a SQLite query-plan artifact, NOT the search algorithm (the scan itself is 54 ms). A one-line SQL fix (materialise `vector_full_scan` as a subquery so the 3-row result drives the join) recovers it in pure Python.** The Rust port must be justified by other returns (startup latency without Python, no interpreter/RAM footprint, single-binary distribution), not by beating 63 s.
+**Conclusion for the port decision: the number a Rust port must beat is 63.5 s — but ~63 s of it is a SQLite query-plan artifact, NOT the search algorithm (the scan itself is 54 ms).** The fix was then **measured, not just proposed**: materialising the ANN scan as a subquery (exact SQL below) was run on the same copy, same 384-d query vector, same connection role as the app:
+
+```sql
+SELECT m.id, m.content, m.created_at, v.distance, m.event_date, m.document_date
+FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
+JOIN memories m ON m.rowid = v.rowid AND m.is_current = 1
+ORDER BY v.distance
+```
+
+Result: original JOIN **63.67 s** → rewritten **0.0524 s** (≈1200×); query plan flips to `SCAN vector_full_scan` + `SEARCH m USING INTEGER PRIMARY KEY (rowid=?)`. Result-equivalence on the 384-d probe vector: both forms return the **same set of (id, distance) rows**; the sequence differs only because the existing SQL has no ORDER BY (its rows came in JOIN order) while the rewrite orders by distance — i.e. the rewrite also fixes an ordering bug the Python code papered over by truncating to top_k. Harness: `sqlfix_measure.py` in the spike dir. The Rust port must be justified by other returns (startup latency without Python, no interpreter/RAM footprint, single-binary distribution), not by beating 63 s — that 63 s is now a measured Python-side fix, not a hypothesis.
 
 ## 4. COMPATIBILITY PROOF
 
@@ -106,22 +117,22 @@ Store under test: a **fresh store written by the PyPI 0.3.0 wheel** (`testhome/m
 | (a) Rust reads Python | `compat decode test-rw.db rout` — for every row: symphonia FLAC→f64 mono samples → `dsp_decode_bytes` → `mc3m_decode`; `cmp` vs `StorageManager.retrieve(id)` (Python's own reference decode) | **PASS 5/5 byte-equal** (`CASE-A: equal=5 diff=0 of 5`) | per-row `ROW i BYTE-EQUAL`; Python ref decode also matched stored `content` for all 5 rows, so the diff is against real text, not a bug-mirror |
 | (b) Rust writes, Python reads | `compat write rwback/index.db "Rust-written memory — café ☕ 東京 🎵 mixed 0123456789 round trip"` — `mc3m_encode` + `dsp_encode_bytes`, WAV f32 mono 48 k container inserted with `encoder_version=3`; Python `retrieve(id)` | **PASS — byte-equal readback** (`PY READBACK byte-equal: True`) | Python's `_flac_blob_to_signal` uses `soundfile`, which reads WAV as happily as FLAC; soundfile sniffed format by magic |
 | (c) wire byte-parity | `compat wire` vs Python `MultiChannelEncoder._prepare_data(text)` (same probe text) | **PASS — byte-equal**, 86 B both sides | MC3M header + CRC32 + zlib + Reed-Solomon framing identical (reedsolo-compatible RS params, already proven in `tests/test_native_python_byte_parity.py`) |
-| (d) production-size decode smoke | (a) is against a 5-row store; the FLAC bytes in the 3,196-row `prod-copy.db` are the same format family, 381,837,059 B | not individually diffed | §3 already proved Rust-side format plausibility at wire level on 100-row `small-copy`-derived rows |
+| (d) production-size decode sweep | `compat decode prod-copy.db rout-prod` — all **3,196 rows / 381,837,059 B of FLAC** from the production-size copy through the same Rust pipeline | **PASS 3196/3196** — every Rust-decoded text is byte-identical to the stored `content` column (`sweep.log`: `SUMMARY ok=3196 fail=0`; second pass diffed the 3,196 written files against the DB: `byte-equal=3196 DIFFER=0 missing=0`) | 48.6 s wall single-threaded (`sweep.time`: real 48.596 s). All 3,196 rows carry `encoder_version = 3`, so there is no legacy-version coverage gap in this sweep |
 
-Caveats (recorded honestly): (b) uses a hand-rolled **WAV** container because there is no maintained pure-Rust FLAC encoder (§2). A real port that must write FLAC would shell out to `flac`, use a binding, or extend symphonia's encoder work; for read-only retrieval (the hot path) symphonia is sufficient and proven here.
+Caveats (recorded honestly): (b) uses a hand-rolled **WAV** container because no FLAC encoder was wired into the spike. Pure-Rust encoder candidates do exist (§2: `flacenc` 0.5.1, `rusty_flac` 0.6.1, both Apache-2.0) — **their round-trip against memdio's sample format (stored blobs are FLAC/PCM_16/48 kHz mono, verified with `soundfile.info` on `prod-copy.db` blobs) and Python read-back parity were NOT evaluated in this spike**; that evaluation is the first task of a write-path port. For read-only retrieval (the hot path) symphonia is sufficient and now proven at production scale by (d).
 
 ## 5. PACKAGING
 
 What exists today, verified this session:
 
 - **maturin wheel path proven**: `docs/releases/phase0/provenance.md` records built wheels `memdio_rs-0.1.0-*.whl` (x86_64 manylinux) produced by maturin from `memdio-rs` — the Python-extension packaging route already works and is how 0.3.x ships its Rust codec.
-- **standalone binary path proven right here**: `cargo build --release` in `/home/node/work/memdio/memdio-rs` (1.0 s incremental; deps warm) emits `libmemdio_rs_native.so` + `.rlib`; the spike bin linking the rlib gives a 5.6 MB static-ish CLI (bundled SQLite, `ldd`: libc/libm/libgcc_s/libz only — no libpython needed at runtime, no interpreter, no venv). A real `memdio-cli` would additionally need a FLAC encoder (§2) and clap; both low-risk.
+- **standalone binary path proven right here**: `cargo build --release` in `/home/node/work/memdio/memdio-rs` (1.0 s incremental; deps warm) emits `libmemdio_rs_native.so` + `.rlib`; the spike bin linking the rlib gives a 5.6 MB static-ish CLI (bundled SQLite, `ldd`: libc/libm/libgcc_s/libz only — no libpython needed at runtime, no interpreter, no venv). A real `memdio-cli` would additionally need a FLAC encoder (§2 — candidates identified and license-clean; round-trip evaluation pending) and clap; both low-risk.
 - `cargo` here is a kache shim with `target_directory=/home/node/cargo-target` shared across projects — irrelevant to the port itself, relevant to anyone reproducing these numbers.
 
 What publishing would take (not done — no push/upload per task rules):
 
 - crates.io: the names `memdio`, `memdio-rs`, `memdio_rs`, `memdio-cli` are **all free** (crates.io checked 2026-12-22). Cargo.toml is ready for publish (description/license/categories present, version 0.1.0). `cargo package --allow-dirty --no-verify` would be the first smoke test.
-- MSRV gate per the project guide: **currently violated for the recommended set** — `rusqlite` 0.44 (1.89), `rmcp` (1.88), `ort` (1.92) all exceed the repo's 1.85.0 pin. Options: raise the pin (guide permits after MSRV check — all are ≥ 1.85 and the host toolchain is 1.100), or pin older versions (`rusqlite` ≤0.37-era, `rmcp` 1.x) with a cost in age. Recommend raising to 1.92.0 when the port starts; for now memdio-rs itself (deps: flate2 1.67, pyo3 1.83) still builds at the 1.85 pin.
+- MSRV gate per the project guide: **currently violated for the recommended set** — `rusqlite` 0.44 (1.89), `rmcp` (1.88), `ort` (1.92) all exceed the repo's 1.85.0 pin. Options: raise the pin (guide permits after MSRV check — all are ≥ 1.85 and the host toolchain is 1.100), or pin older versions (`rusqlite` ≤0.37-era, `rmcp` 1.x) with a cost in age. Recommend raising to 1.92.0 when the port starts; for now memdio-rs itself builds at the 1.85 pin because its actual dependencies are `flate2` **1.1.11** (MSRV 1.67) and `pyo3` **0.29** (MSRV 1.83) — the 1.67/1.83 numbers are MSRVs, not dependency versions.
 - Wheel matrix: existing wheel is manylinux x86_64 only. Linux aarch64 + macOS + Windows wheels are unbuilt (untested — see NOT proven). The maturin CI config exists and covers the x86_64 manylinux case.
 - CLI distribution alternative: single static musl binary (`x86_64-unknown-linux-musl`, bundled SQLite already, no glibc), no PyPI involvement at all — most attractive for the no-Python deployment story the port would actually sell (§3).
 
@@ -129,7 +140,7 @@ What publishing would take (not done — no push/upload per task rules):
 
 Reading of the evidence:
 
-1. **The 63.5 s is a SQL bug, not a Rust case** (§3). A one-line Python fix (materialise the ANN scan, join against the 3-row result) removes ~63 s today. Any Rust port that doesn't also fix its query design will reproduce the same 63 s. This de-risks the decision: don't rewrite-to-Rust for a performance number that a patch fixes.
+1. **The 63.5 s is a SQL bug, not a Rust case** (§3). The measured fix (materialise the ANN scan as a subquery, join against the small result) takes 63.67 s → **0.0524 s** today, in pure Python. Any Rust port that doesn't also fix its query design will reproduce the same 63 s. This de-risks the decision: don't rewrite-to-Rust for a performance number that a measured patch fixes.
 2. **Codec parity is proven and already shipped** (§4, plus 2,463 LOC of parity-tested memdio-rs in CI). A port does not need to re-prove encode/decode — it needs the storage/query layer around it.
 3. **The real port cost is the storage layer**: `storage.py` alone is 979 LOC of Python (schema, WAL migrations, FTS5, contradictions, embeddings, sqliteai-vector loading), plus cli/mcp/utils/etc. — Python total 3,843 LOC. The Rust crates all check out (§2: active maintenance, permissive licenses, proven decode in (a)).
 
@@ -137,12 +148,12 @@ Suggested order if the port proceeds:
 
 | Phase | Scope | Est. effort | Evidence basis |
 |---|---|---|---|
-| P0 | **Fix the JOIN plan in Python** (subquery the scan) — independent of any port | ½ day + tests | §3: 63.55 s → expected <1 s |
+| P0 | **Fix the JOIN plan in Python** (subquery the scan, add ORDER BY v.distance) — independent of any port | ½ day + tests | §3 **measured**: 63.67 s → 0.0524 s, result set identical, ordering bug also fixed |
 | P1 | Read path in Rust: open store (rusqlite), FTS5 search, brute-force cosine on embeddings, symphonia FLAC→signal, memdio-rs decode. Ships as `memdio search/list/get` — read-only, zero write-compat risk | ~2–3 weeks | §4(a) proves the decode half; cosine over 3,196×384 f32 is a non-event |
-| P2 | Write path in Rust: needs FLAC encode (bind `flac` CLI or a binding; symphonia encoder is not stable) + embedding generation (`ort` running the fastembed ONNX model, ~65 MB) | ~3–4 weeks, highest risk | §2 gaps: encoder + ONNX parity both unproven |
+| P2 | Write path in Rust: FLAC encode via a pure-Rust candidate (§2: `flacenc` / `rusty_flac` — license-clean, no C needed) + embedding generation (`ort` running the fastembed ONNX model, ~65 MB) | ~3–4 weeks, highest risk | encoder candidates verified to exist but **round-trip unevaluated**; ONNX embedding parity unmeasured — these two evaluations gate P2 |
 | P3 | MCP/HTTP surface (`rmcp`/`axum`), single-binary distribution | ~1 week | crates active (§2) |
 
-**GO/NO-GO recommendation: conditional GO for P0+P1; HOLD on P2.** P0 is free money regardless. P1 is low-risk, high-certainty (read-only, decode proven byte-equal, no Python needed on the read path). P2 waits on (i) a stable pure-Rust or easily-bound FLAC encoder and (ii) an embedding-parity experiment (Rust `ort` running the same ONNX model — cosine drift vs Python fastembed quantifies the migration risk). The whole-port rewrite of 3,843 Python LOC is not justified by the cold-start number (that number is a SQL artifact); it is justified only by the no-Python-runtime story (single binary, ~3.3× lower RAM: 358 MB → ~10–20 MB for the read path, no interpreter), and that argument only needs P1.
+**GO/NO-GO recommendation: conditional GO for P0+P1; HOLD on P2.** P0 is free money regardless (measured 1,216× above). P1 is low-risk, high-certainty (read-only, decode proven byte-equal at production scale — 3,196/3,196 in §4(d), no Python needed on the read path). P2's HOLD is **no longer justified by a missing encoder crate** — pure-Rust candidates exist and are license-clean (§2) — but by two un-evaluated items: (i) a FLAC-encoder round-trip evaluation (`flacenc` / `rusty_flac` encoding PCM_16 blobs that `soundfile`/`StorageManager.retrieve` read back identically), and (ii) an embedding-parity experiment (Rust `ort` running the same ONNX model — cosine drift vs Python fastembed quantifies the migration risk). Both encoder candidates are young (`flacenc` 2025-12-18, `rusty_flac` 2026-12-22), so item (i) must include a stability/battery check regardless of which is chosen. The whole-port rewrite of 3,843 Python LOC is not justified by the cold-start number (that number is a SQL artifact); it is justified only by the no-Python-runtime story (single binary, ~3.3× lower RAM: 358 MB → ~10–20 MB for the read path, no interpreter), and that argument only needs P1.
 
 ## What was NOT proven
 
@@ -150,7 +161,8 @@ Suggested order if the port proceeds:
 - **ANN index behaviour is not evaluated**: production uses `sqliteai-vector`'s `_sqliteai_vector` virtual table (its own index, unverified quality/latency at 10k+ scale); the spike only measured brute-force scan (54 ms at 3,196 rows) and the buggy JOIN. At 10k/100k rows the brute-force read path in P1 stays fine (~150 ms / 1.5 s), but nobody has measured the virtual table's own recall.
 - **Embedding parity** (Rust `ort` ONNX vs Python `fastembed`): unmeasured; P2 risk. The stored `embedding` JSON column format and the ONNX model I/O were read but no Rust inference ran.
 - **Windows/macOS**: no build, no wheel, no CI matrix checked on those targets.
-- **No FLAC encoder in pure Rust exists today** (§2) — the write path in any port needs a binding or CLI dependency.
+- **FLAC encoder round-trip not performed** — pure-Rust candidates exist (§2: `flacenc` 0.5.1, `rusty_flac` 0.6.1, both Apache-2.0, both recent), but neither was evaluated against memdio's sample format (FLAC/PCM_16/48 kHz mono) nor verified for Python read-back in this spike; the (b) write proof used a WAV container instead.
+- **SQL fix measured once** — the 63.67 s → 0.0524 s rewrite was timed on the production-size copy in one warm run with a single connection; plan stability under concurrent writers / cold SQLite cache was not tested.
 - **No load/concurrency testing**: all measurements were single-process sequential.
 - **The production DB was never written by this spike** — before/after fingerprints and the additivity analysis (§0) show the only change was 3 sibling agents' memo rows. The fingerprint sha/mtime/size moved, but row-level comparison proves 3,196/3,196 original rows byte-identical.
 - **FTS-only CLI paths** (`memdio search`, `list`) on the production copy ran in 0.15–0.23 s but `memdio search -k 3` exited rc=2 (arg-syntax mismatch at 0.3.0) — noted, not investigated.
