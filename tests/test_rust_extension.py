@@ -157,23 +157,29 @@ class TestRustSourceCompiles:
             )
             assert result.returncode == 0, result.stderr
             return
-        # Fallback: cargo with the pyo3 RUSTFLAGS workaround documented across the
-        # repo's checks. The macOS Homebrew Python 3.14 path is used; if it is not
-        # present, the test fails loudly rather than silently passing.
+        # Fallback when maturin is absent: plain `cargo build --release` with
+        # PYO3_PYTHON pointing at the running interpreter.
+        #
+        # On macOS with a Homebrew/Framework Python, plain cargo cannot link
+        # libpython (the framework dir is not on the default linker search path),
+        # so the Homebrew python@3.14 `-L`/`-l python3.14` flags are needed.
+        # Those flags are macOS-only: on Linux they make ld fail with
+        # "cannot find -lpython3.14" for every crate build script. On Linux the
+        # flags are therefore omitted entirely (verified: plain cargo build
+        # succeeds there with pyo3's `extension-module` feature).
+        fallback_env = dict(os.environ, PYO3_PYTHON=sys.executable)
+        if sys.platform == "darwin":
+            fallback_env["RUSTFLAGS"] = (
+                "-L native=/opt/homebrew/opt/python@3.14/"
+                "Frameworks/Python.framework/Versions/3.14/lib "
+                "-l python3.14"
+            )
         result = subprocess.run(
             ["cargo", "build", "--release"],
             cwd=MEMDIO_RS_DIR,
             capture_output=True,
             text=True,
-            env=dict(
-                os.environ,
-                PYO3_PYTHON=sys.executable,
-                RUSTFLAGS=(
-                    "-L native=/opt/homebrew/opt/python@3.14/"
-                    "Frameworks/Python.framework/Versions/3.14/lib "
-                    "-l python3.14"
-                ),
-            ),
+            env=fallback_env,
         )
         assert "error[" not in result.stderr, result.stderr
         assert result.returncode == 0, result.stderr
