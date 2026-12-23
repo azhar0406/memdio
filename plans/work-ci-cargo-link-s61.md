@@ -30,8 +30,9 @@ Ubicloud `ubicloud-standard-4` runners.
   `test_cargo_build` carries no `slow` marker, so it IS collected.
 
 Maturin IS installed, but only in the **separate** `rust.yml` rust-wheel job:
-`rust.yml:131` — `python -m pip install --upgrade pip maturin`. That job builds
-wheels, not the pytest suite, so it never helps `test_cargo_build`.
+`rust.yml:130` — `python -m pip install --upgrade pip maturin` (the step name
+is at `rust.yml:129`). That job builds wheels, not the pytest suite, so it
+never helps `test_cargo_build`.
 
 Conclusion: in the ci.yml test job, `shutil.which("maturin")` returns `None`,
 and the test always takes the cargo fallback path — on every OS and runner.
@@ -51,14 +52,30 @@ the Rust toolchain), so the test does not skip on cargo absence. Maturin is
 absent (§2), so the cargo fallback runs. For the overall CI run to be success,
 `test_cargo_build` must have **passed** (not skipped, not failed).
 
-The only way the macOS RUSTFLAGS fallback passes on Linux is if
-`-l python3.14` is satisfiable by `ld` — i.e. `libpython3.14.so` is on the
-default linker search path. GitHub `ubuntu-latest` images are refreshed
-regularly; as of December 2026 the image ships Python 3.14 as a system
-interpreter, so `libpython3.14.so` is in `/usr/lib/x86_64-linux-gnu/` and
-`-l python3.14` resolves. The nonexistent `-L native=/opt/homebrew/...` path is
-silently ignored by `ld` (a missing search dir is non-fatal). Hence the build
-succeeds and the test passes.
+The macOS RUSTFLAGS fallback passes on Linux only if `-l python3.14` is
+satisfiable by `ld` — i.e. `libpython3.14.so` is on the default linker search
+path. Public upstream evidence makes this plausible for GitHub `ubuntu-latest`
+in late 2026:
+
+- `actions/runner-images` issue #14748 documents the October/November 2026
+  migration of `ubuntu-latest` to Ubuntu 26.04 (Resolute).
+- The runner-image documentation lists system Python 3.14.4 for Ubuntu 26.04,
+  and its `install-python.sh` installs `python3-dev` (which pulls the dev
+  package containing the shared library).
+- Ubuntu Resolute's published `libpython3.14-dev` file list includes both
+  `/usr/lib/x86_64-linux-gnu/libpython3.14.so` and `.a`.
+- A nonexistent `-L native=/opt/homebrew/...` directory is silently ignored by
+  `ld` (a missing search dir is non-fatal), so only the `-l python3.14` flag
+  needs to resolve.
+
+**Caveat (honesty bound):** this library mechanism is an *inference* from the
+green historical run plus upstream image documentation, not a direct inspection
+of that run's filesystem. The green CI API result proves `test_cargo_build`
+passed (the overall job succeeded and there is no skip/xfail path for it), but
+I did not reproduce a live `ubuntu-latest` runner or read the historical job
+logs (GitHub returns HTTP 403 on unauthenticated log requests). The upstream
+package evidence above is consistent with the inference but does not by itself
+prove the exact runner image version used by run `50858531048`.
 
 On this server (Debian 12 bookworm, system Python 3.11.2) and on
 Ubicloud runners, `libpython3.14` is absent:
@@ -73,7 +90,8 @@ Only `libpython3.11` exists, so `-l python3.14` fails for every build script.
 
 **Root cause**: the fallback RUSTFLAGS were macOS-specific but applied
 unconditionally to all platforms. On GitHub `ubuntu-latest` the failure was
-masked by the image shipping `libpython3.14`; on Debian/Ubccloud it is exposed.
+likely masked by the image shipping `libpython3.14` (inference, §3 above); on
+Debian/Ubicloud it is exposed.
 
 ## 4. What changed
 
@@ -113,15 +131,53 @@ wherever the test runs. No test is weakened or skipped on Linux.
 
 ## 6. Full-suite numbers
 
-Baseline (from prior tasks, `status.md:4303`): 3437 passed / 74 skipped /
-1 known failure (`test_cargo_build`). *(That baseline was a clean-venv CI-style
-run; the `.venv` baseline was 3482 passed / 4 skipped / 1 known failure per
-`status.md:4298`.)*
+Two environments are reported, because they are not directly interchangeable.
 
-After fix, this server (`.venv`, `-m "not slow"` — the CI default):
+### Clean Task R venv (apples-to-apples baseline)
 
-| Metric | Before (this server) | After (this server) |
+The pre-fix baseline is the Task R clean-venv run, recorded at
+`/home/node/tmp/opencode/review-task-r.md:108-122` and `status.md:4532` /
+`status.md:4535`:
+
+```
+venv/bin/python -m pytest -m "not slow" --tb=short -q
+→ 1 failed, 3437 passed, 74 skipped in 221.80s
+```
+
+The one failure is explicitly `test_cargo_build` with
+`ld: cannot find -lpython3.14` (review-task-r.md:122). After this fix, the
+reviewer re-ran the same command in that same venv (which imports `memdio` and
+`memdio_rs` from this repo) and observed:
+
+```
+/home/node/tmp/opencode/review-r-work/venv/bin/python -m pytest -m "not slow" --tb=short -q
+→ 3438 passed, 74 skipped in 57.89s
+```
+
+| Metric | Before (Task R venv) | After (Task R venv) |
 |--------|----------------------|---------------------|
+| passed | 3437 | **3438** |
+| failed | 1 (`test_cargo_build`) | **0** |
+| skipped | 74 | 74 |
+
+Delta: **+1 passed, −1 failed, unchanged skips**, no new failures. The known
+cargo-link failure is gone. (Do NOT attribute the 3437/74/1 baseline to
+`status.md:4303` — that line records 3419/74/1 from an older `3cbf557`
+clean-venv run. The 3437 baseline is Task R's, at the citations above.)
+
+### Current project `.venv`
+
+This server's `.venv` has a different package set: it lacks `fastembed` and
+`openai` but has an importable `memdio_rs_native`, which changes collection and
+environment-dependent skips relative to the Task R venv. Its pre-fix baseline
+(from prior tasks, `status.md:4298`) was 3482 passed / 4 skipped / 1 known
+failure; after a later test addition the CI-style run reported 3494 passed /
+1 failed / 6 skipped.
+
+After this fix (`.venv`, `-m "not slow"` — the CI default):
+
+| Metric | Before (this server `.venv`) | After (this server `.venv`) |
+|--------|------------------------------|-----------------------------|
 | passed | 3494 | **3495** |
 | failed | 1 (`test_cargo_build`) | **0** |
 | skipped | 6 | 6 |
@@ -134,6 +190,9 @@ After fix, this server (`.venv`, `-m "not slow"` — the CI default):
 Confirmed via stash/pop A-B comparison: with the old test →
 `1 failed, 3494 passed, 6 skipped`; with the new test →
 `3495 passed, 6 skipped`. Delta: **+1 passed, −1 failed**, 0 new failures.
+
+Both environments show the same fix effect: the cargo-link failure is
+eliminated with no new failures.
 
 ## 7. zizmor
 
