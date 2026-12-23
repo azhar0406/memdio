@@ -2,6 +2,20 @@
 
 All notable changes to memdio are documented here.
 
+## Unreleased
+
+### Query-plan fix: materialized-subquery rewrite for vector similarity JOIN
+- `memdio/core/storage.py`: both vector-similarity JOINs (`semantic_search`
+  and `_find_similar`) now materialize the `vector_full_scan` result as a
+  subquery before joining against `memories`, with `ORDER BY v.distance`.
+  On a 3,196-row production store this takes the semantic-search query from
+  **63.67 s → 0.0524 s** (measured, same query vector, same connection role).
+  The old plan drove the join from `idx_memories_current` and scanned the
+  virtual table one rowid at a time (O(n) re-filtering); the new plan scans
+  the vector subquery first and searches `memories` by integer primary key.
+  Storage format, result set, and result ordering (now explicitly by
+  distance) are unchanged. No version bump (stays 0.3.1).
+
 ## 0.3.1 — 2026-12-22 (patch: clearer fallback / first-run UX; no speed-up code)
 
 ### Rust opt-in: no longer silent when the extension is missing

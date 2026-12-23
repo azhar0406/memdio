@@ -468,9 +468,10 @@ class StorageManager:
         query_vec = json.dumps(embedding)
         rows = self._conn.execute(
             """SELECT m.id, m.content, m.created_at, v.distance
-                FROM vector_full_scan('memories', 'embedding', ?, ?) v
+                FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
                 JOIN memories m ON m.rowid = v.rowid
-                WHERE m.is_current = 1""",
+                WHERE m.is_current = 1
+                ORDER BY v.distance""",
             (query_vec, limit + 5),  # fetch extra to account for filtering
         ).fetchall()
 
@@ -839,9 +840,10 @@ class StorageManager:
         current_filter = "" if include_superseded else "AND m.is_current = 1"
         rows = self._conn.execute(
             f"""SELECT m.id, m.content, m.created_at, v.distance, m.event_date, m.document_date
-                FROM vector_full_scan('memories', 'embedding', ?, ?) v
+                FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
                 JOIN memories m ON m.rowid = v.rowid
-                {current_filter}""",
+                {current_filter}
+                ORDER BY v.distance""",
             (query_vec, top_k + 10),  # fetch extra for filtering
         ).fetchall()
 
