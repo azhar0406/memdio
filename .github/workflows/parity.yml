@@ -13,7 +13,7 @@ on:
 # This workflow verifies byte-identical parity between the Python fallback and Rust
 # native implementations across the full matrix of OS, Python versions, and Rust modes.
 #
-# Matrix: os [ubicloud-standard-4, macos-latest] × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
+# Matrix: os [ubicloud-standard-4, avrea-macos-26-8-vcpu] × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
 #
 # Per-surface exact assertions (per ruling B v1797096405):
 # - Header bytes (S1): MEM3 header <4sBII>
@@ -30,16 +30,18 @@ on:
 jobs:
   parity:
     name: ${{ matrix.os }} py${{ matrix.python-version }} rust=${{ matrix.rust }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubicloud-standard-4' || 'avrea-macos-26-8-vcpu' }}
 
-    # macOS cells are non-blocking: public macOS runners are frequently
-    # unavailable ("not acquired"/runner-capacity). Keep ubuntu cells blocking.
+    # macOS cells are non-blocking: Avrea macOS runners may be occasionally
+    # unavailable. Keep ubuntu cells blocking.
     continue-on-error: ${{ matrix.os == 'macos-latest' }}
 
     strategy:
       fail-fast: false
       matrix:
-        os: [ubicloud-standard-4, macos-latest]
+        # macOS cells run only on push to main, v* tags, and manual dispatch.
+        # Branch pushes and PRs run Linux cells only to limit Avrea spend.
+        os: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))) && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         rust: ["0", "1"]
 
