@@ -549,3 +549,13 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
 - **Remedy:** always **check for leftover `opencode serve --service` / watch processes before any
   restart** so stale workers are reaped before a fresh start. Local commit only; no push/tag
   (U2–U5, U9, U10 untouched).
+
+## USER ACTION — D-025 (2026-12-23, explicit): v0.3.2 release executed by USER (U2–U5 complete)
+- **U2–U5 — EXECUTED by USER (2026-12-23); recorded here, not re-run by the agent.** **U2:** merged
+  to `main` at **`422c387`**. **U3:** annotated tag **`v0.3.2`**. **U4:** GitHub Release
+  **`v0.3.2`** published with assets `memdio-0.3.2-py3-none-any.whl`, `memdio-0.3.2.tar.gz` and
+  `SHA256SUMS.txt` (wheel sha256 `8e13aa5425ca022eae1418cf30151f18df1344dbd2fbd26e070cc1fd1eccf526`,
+  sdist sha256 `02eb59ecaca69bce7871036ebac755d0b672b000e540d57d4eea9cbb95f634ab`). **U5:** **memdio
+  0.3.2 published to PyPI** with both files. **v0.3.1 remains an unpublished tag.** Agents performed
+  **no** release step; merge, tag, release and PyPI remain user-only (U2–U5). Recorded 2026-12-23
+  on explicit user instruction; local commit only, no push/tag by the agent.
