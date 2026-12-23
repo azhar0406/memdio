@@ -43,9 +43,11 @@ memdio list                # touches the local DB; proves the CLI end-to-end
 
 `pip install` takes roughly **15–30 s** (pure-Python wheel + dependencies).
 The **first** `memdio semantic-search` (or any semantic operation) also
-downloads the embedding model — ~65 MB, first run only, ~3.3 s cold vs
-~1.6 s warm (measured; see `bench-results/cold-start-0.3.0.md`). memdio
-prints a one-line notice on stderr before the download.
+downloads the embedding model — ~67 MB (measured: 5 files, 67,179,163 bytes
+downloaded; 67,181,387 bytes of regular files on disk in the FastEmbed
+cache, 18 files + 6 symlinks, i.e. ~64.1 MiB), first run only, ~3.3 s cold
+vs ~1.6 s warm (timings measured; see `bench-results/cold-start-0.3.0.md`).
+memdio prints a one-line notice on stderr before the download.
 
 The PyPI wheel is **pure-Python**: the Rust native extension
 (`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with

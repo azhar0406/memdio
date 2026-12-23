@@ -240,10 +240,13 @@ def _extract_event_date(content: str, document_date: str | None = None) -> str |
 
 # Printed once (first run only) to stderr just before FastEmbed downloads the
 # embedding model. Cold-start measurement (bench-results/cold-start-0.3.0.md,
-# v0.3.0): the first semantic-search takes ~3.3 s, dominated by this ~65 MB
+# v0.3.0): the first semantic-search takes ~3.3 s, dominated by this ~67 MB
 # download; warm runs are ~1.6 s. v0.3.1 only announces it — no speed-up code,
-# no format change.
-_FIRST_RUN_MODEL_NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
+# no format change. Size measured in a clean venv (Task R, fastembed 0.10.0):
+# 5 files, 67,179,163 bytes downloaded; FastEmbed cache on disk then holds
+# 67,181,387 bytes of regular files (18 files + 6 symlinks; du -sb 67,226,806)
+# — ~67.2 MB / 64.1 MiB.
+_FIRST_RUN_MODEL_NOTICE = "memdio: downloading embedding model (~67 MB), first run only"
 
 
 def _embed_model_is_cached(model_name: str) -> bool:

@@ -35,8 +35,11 @@ All notable changes to memdio are documented here.
 
 ### First-run embedding-model download notice
 - `StorageManager._get_embedder()` (`memdio/core/storage.py`) now prints one
-  line to stderr just before the ~65 MB FastEmbed model is downloaded:
-  `memdio: downloading embedding model (~65 MB), first run only`
+  line to stderr just before the ~67 MB FastEmbed model is downloaded:
+  `memdio: downloading embedding model (~67 MB), first run only`
+  Size measured in a clean venv (fastembed 0.10.0, Task R): 5 files,
+  67,179,163 bytes downloaded; FastEmbed cache on disk 67,181,387 bytes of
+  regular files (18 files + 6 symlinks; `du -sb` 67,226,806 bytes), ~64.1 MiB.
   Cache detection is best-effort (`_embed_model_is_cached` mirrors fastembed's
   `models--<org>--<name>` cache layout; on any introspection error the notice
   is suppressed so warm runs stay silent). Nothing else in the search path

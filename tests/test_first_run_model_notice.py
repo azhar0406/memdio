@@ -2,10 +2,11 @@
 
 ``StorageManager._get_embedder()`` lazy-loads the FastEmbed ONNX model. When
 the model is not in the local cache yet the next construction downloads it
-(~65 MB, see bench-results/cold-start-0.3.0.md), and from 0.3.1 memdio prints
+(~67 MB download: 5 files, 67,179,163 bytes; FastEmbed cache on disk
+67,181,387 bytes of regular files — measured, Task R), and from 0.3.1 memdio prints
 ONE line to stderr right before that happens:
 
-    memdio: downloading embedding model (~65 MB), first run only
+    memdio: downloading embedding model (~67 MB), first run only
 
 The tests keep the network out of the loop: ``fastembed.TextEmbedding`` is
 replaced by a stub, and ``FASTEMBED_CACHE_PATH`` points at an empty tmp dir
@@ -22,7 +23,7 @@ import fastembed  # noqa: E402
 
 from memdio.core.storage import DEFAULT_EMBED_MODEL, StorageManager  # noqa: E402
 
-NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
+NOTICE = "memdio: downloading embedding model (~67 MB), first run only"
 
 
 _REAL_SUPPORTED_MODELS = fastembed.TextEmbedding.list_supported_models()

@@ -5,7 +5,7 @@ stubbed FastEmbed. This adds the end-to-end check: run the installed ``memdio``
 CLI in a subprocess (with the ``[search]`` extra -- ``fastembed`` and
 ``sqliteai-vector`` -- installed) and assert the one-line notice
 
-    memdio: downloading embedding model (~65 MB), first run only
+    memdio: downloading embedding model (~67 MB), first run only
 
 appears on stderr exactly once on a cold cache and is absent on a warm cache.
 The model weights loading is stubbed via a ``sitecustomize.py`` shim on
@@ -26,7 +26,7 @@ import pytest
 pytest.importorskip("fastembed", reason="semantic-search extra not installed")
 pytest.importorskip("sqlite_vector", reason="sqliteai-vector not installed")
 
-NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
+NOTICE = "memdio: downloading embedding model (~67 MB), first run only"
 DEFAULT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 # Real fastembed layout: the model's HF source repo, not the public alias.
 MODEL_FOLDER = "models--Qdrant--bge-small-en-v1.5-onnx-Q"
