@@ -535,3 +535,17 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   gate 5 rows in `plans/release-readiness-s42.md` are updated to **SATISFIED** per this record.
   **U9 and U10 remain user-only and are NOT authorized by this record.** Recorded 2026-12-22 by
   the release-record task on explicit user instruction; local commit only, no push/tag by the agent.
+
+## DECISION — D-024 (2026-12-23): v0.3.1 tag unreleased (MEMDIO_USE_RUST not wired); leftover service process kept stale workers
+- **v0.3.1 — TAG EXISTS BUT NEVER RELEASED (2026-12-23, user-created).** The `v0.3.1` tag was
+  created by the user but was **not** released, because the CLI does **not** wire
+  `MEMDIO_USE_RUST`; a release there would not use the Rust build. It is **superseded by
+  `v0.3.2`**, which stands in as the effective release for that line. Recorded 2026-12-23 by
+  task L on explicit user instruction.
+- **Incident — stale worker sessions after terminal close.** A leftover `opencode serve
+  --service` process kept **stale worker sessions alive** after the worker terminals were closed
+  and committed drift. The drifted commits **`3349bf7`, `395f265`, `9a4c929`** survive only in
+  the **local** branch `drift-backup-20261223` and were **never pushed**.
+- **Remedy:** always **check for leftover `opencode serve --service` / watch processes before any
+  restart** so stale workers are reaped before a fresh start. Local commit only; no push/tag
+  (U2–U5, U9, U10 untouched).
