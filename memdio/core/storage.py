@@ -240,28 +240,46 @@ def _extract_event_date(content: str, document_date: str | None = None) -> str |
 
 # Printed once (first run only) to stderr just before FastEmbed downloads the
 # embedding model. Cold-start measurement (bench-results/cold-start-0.3.0.md,
-# v0.3.0): the first semantic-search takes ~3.3 s, dominated by this ~65 MB
+# v0.3.0): the first semantic-search takes ~3.3 s, dominated by this ~67 MB
 # download; warm runs are ~1.6 s. v0.3.1 only announces it — no speed-up code,
-# no format change.
-_FIRST_RUN_MODEL_NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
+# no format change. Size measured in a clean venv (Task R, fastembed 0.10.0):
+# 5 files, 67,179,163 bytes downloaded; FastEmbed cache on disk then holds
+# 67,181,387 bytes of regular files (18 files + 6 symlinks; du -sb 67,226,806)
+# — ~67.2 MB / 64.1 MiB.
+_FIRST_RUN_MODEL_NOTICE = "memdio: downloading embedding model (~67 MB), first run only"
 
 
 def _embed_model_is_cached(model_name: str) -> bool:
     """Best-effort: True when the FastEmbed model is already in the local cache.
 
     Used only to decide whether to print ``_FIRST_RUN_MODEL_NOTICE``, so any
-    introspection problem is treated as "cached" (stay silent). Mirrors
-    fastembed's own cache layout (``<cache_dir>/models--<org>--<name>``, see
-    fastembed.common.model_management); a half-written cache counts as cached
-    here even when fastembed itself still re-downloads — a missing notice is
-    always the cheaper error.
+    introspection problem is treated as "cached" (stay silent). Resolves the
+    Hugging Face repo FastEmbed actually downloads from via its own model
+    registry (``TextEmbedding.list_supported_models()``; e.g. model
+    ``BAAI/bge-small-en-v1.5`` lives under
+    ``models--Qdrant--bge-small-en-v1.5-onnx-Q``), then checks that repo's
+    folder under FastEmbed's own cache dir (``define_cache_dir(None)``). A
+    half-written cache counts as cached here even when fastembed itself still
+    re-downloads — a missing notice is always the cheaper error.
     """
     try:
+        from fastembed import TextEmbedding
         from fastembed.common.utils import define_cache_dir
         from huggingface_hub.file_download import repo_folder_name
 
+        repo_id = model_name
+        try:
+            for entry in TextEmbedding.list_supported_models():
+                if str(entry.get("model", "")).lower() == model_name.lower():
+                    hf_source = (entry.get("sources") or {}).get("hf")
+                    if hf_source:
+                        repo_id = hf_source
+                    break
+        except Exception:  # noqa: BLE001 - fall back to the model name
+            pass
+
         cache_dir = define_cache_dir(None)
-        folder = repo_folder_name(repo_id=model_name, repo_type="model")
+        folder = repo_folder_name(repo_id=repo_id, repo_type="model")
         return (cache_dir / folder).is_dir()
     except Exception:  # noqa: BLE001 - notice is best-effort, never break search
         return True
@@ -468,9 +486,10 @@ class StorageManager:
         query_vec = json.dumps(embedding)
         rows = self._conn.execute(
             """SELECT m.id, m.content, m.created_at, v.distance
-                FROM vector_full_scan('memories', 'embedding', ?, ?) v
+                FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
                 JOIN memories m ON m.rowid = v.rowid
-                WHERE m.is_current = 1""",
+                WHERE m.is_current = 1
+                ORDER BY v.distance""",
             (query_vec, limit + 5),  # fetch extra to account for filtering
         ).fetchall()
 
@@ -839,9 +858,10 @@ class StorageManager:
         current_filter = "" if include_superseded else "AND m.is_current = 1"
         rows = self._conn.execute(
             f"""SELECT m.id, m.content, m.created_at, v.distance, m.event_date, m.document_date
-                FROM vector_full_scan('memories', 'embedding', ?, ?) v
+                FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
                 JOIN memories m ON m.rowid = v.rowid
-                {current_filter}""",
+                {current_filter}
+                ORDER BY v.distance""",
             (query_vec, top_k + 10),  # fetch extra for filtering
         ).fetchall()
 

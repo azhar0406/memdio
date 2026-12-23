@@ -37,23 +37,28 @@ Everything lives in one SQLite database per user. No external services, no separ
 pip install memdio
 
 # quick check — memdio has no `--version` flag, so verify the install with pip:
-pip show memdio            # -> Name: memdio / Version: 0.3.1
+pip show memdio            # -> Name: memdio / Version: 0.3.2
 memdio list                # touches the local DB; proves the CLI end-to-end
 ```
 
 `pip install` takes roughly **15–30 s** (pure-Python wheel + dependencies).
 The **first** `memdio semantic-search` (or any semantic operation) also
-downloads the embedding model — ~65 MB, first run only, ~3.3 s cold vs
-~1.6 s warm (measured; see `bench-results/cold-start-0.3.0.md`). memdio
-prints a one-line notice on stderr before the download.
+downloads the embedding model — ~67 MB (measured: 5 files, 67,179,163 bytes
+downloaded; 67,181,387 bytes of regular files on disk in the FastEmbed
+cache, 18 files + 6 symlinks, i.e. ~64.1 MiB), first run only, ~3.3 s cold
+vs ~1.6 s warm (timings measured; see `bench-results/cold-start-0.3.0.md`).
+memdio prints a one-line notice on stderr before the download.
 
 The PyPI wheel is **pure-Python**: the Rust native extension
 (`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with
-maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md`).
-Set `MEMDIO_USE_RUST=1` with that wheel installed to activate the Rust
-codec (it passes a round-trip self-check first); without the wheel memdio
-prints one warning line on stderr and uses the bundled pure-Python
-fallback, so `MEMDIO_USE_RUST=1` alone is always safe. With semantic search
+maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md` and
+its [correction](docs/releases/v0.3.0/correction.md)).
+`memdio_rs._loader` implements a `MEMDIO_USE_RUST=1` opt-in when imported
+directly, but it is **not wired** into memdio's codec path yet: nothing in
+the `memdio` CLI, REST API, MCP server or `StorageManager` imports the
+loader, so `MEMDIO_USE_RUST=1` currently changes nothing for
+`memdio encode` / `memdio decode` (and the CLI prints no Rust warning).
+Storage always uses the bundled pure-Python codec. With semantic search
 support: `pip install "memdio[search]"`.
 
 ### Install from source (development)
