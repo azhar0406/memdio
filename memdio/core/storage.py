@@ -250,18 +250,33 @@ def _embed_model_is_cached(model_name: str) -> bool:
     """Best-effort: True when the FastEmbed model is already in the local cache.
 
     Used only to decide whether to print ``_FIRST_RUN_MODEL_NOTICE``, so any
-    introspection problem is treated as "cached" (stay silent). Mirrors
-    fastembed's own cache layout (``<cache_dir>/models--<org>--<name>``, see
-    fastembed.common.model_management); a half-written cache counts as cached
-    here even when fastembed itself still re-downloads — a missing notice is
-    always the cheaper error.
+    introspection problem is treated as "cached" (stay silent). Resolves the
+    Hugging Face repo FastEmbed actually downloads from via its own model
+    registry (``TextEmbedding.list_supported_models()``; e.g. model
+    ``BAAI/bge-small-en-v1.5`` lives under
+    ``models--Qdrant--bge-small-en-v1.5-onnx-Q``), then checks that repo's
+    folder under FastEmbed's own cache dir (``define_cache_dir(None)``). A
+    half-written cache counts as cached here even when fastembed itself still
+    re-downloads — a missing notice is always the cheaper error.
     """
     try:
+        from fastembed import TextEmbedding
         from fastembed.common.utils import define_cache_dir
         from huggingface_hub.file_download import repo_folder_name
 
+        repo_id = model_name
+        try:
+            for entry in TextEmbedding.list_supported_models():
+                if str(entry.get("model", "")).lower() == model_name.lower():
+                    hf_source = (entry.get("sources") or {}).get("hf")
+                    if hf_source:
+                        repo_id = hf_source
+                    break
+        except Exception:  # noqa: BLE001 - fall back to the model name
+            pass
+
         cache_dir = define_cache_dir(None)
-        folder = repo_folder_name(repo_id=model_name, repo_type="model")
+        folder = repo_folder_name(repo_id=repo_id, repo_type="model")
         return (cache_dir / folder).is_dir()
     except Exception:  # noqa: BLE001 - notice is best-effort, never break search
         return True

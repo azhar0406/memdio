@@ -25,11 +25,18 @@ from memdio.core.storage import DEFAULT_EMBED_MODEL, StorageManager  # noqa: E40
 NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
 
 
+_REAL_SUPPORTED_MODELS = fastembed.TextEmbedding.list_supported_models()
+
+
 class _FakeTextEmbedding:
     """Stands in for fastembed.TextEmbedding; construction never downloads."""
 
     def __init__(self, model_name, *args, **kwargs):
         self.model_name = model_name
+
+    @classmethod
+    def list_supported_models(cls):
+        return _REAL_SUPPORTED_MODELS
 
     def embed(self, texts):
         for _ in texts:
@@ -57,13 +64,52 @@ def test_first_run_prints_download_notice(tmp_path, monkeypatch, capsys):
     assert captured.err.count(NOTICE) == 1  # exactly one line, warm runs silent
 
 
-def test_warm_run_is_silent(tmp_path, monkeypatch, capsys):
-    """Model already cached -> no notice at all (warm run stays quiet)."""
+def _real_cache_layout(cache):
+    """Create the cache tree fastembed really produces for a cached model.
+
+    Layout observed after a real ``TextEmbedding(DEFAULT_EMBED_MODEL)`` run:
+    the model's HF source repo (``Qdrant/bge-small-en-v1.5-onnx-Q`` for
+    ``BAAI/bge-small-en-v1.5``) under fastembed's cache dir, with
+    ``refs/main``, ``blobs/``, ``snapshots/<rev>/`` files, metadata and
+    ``CACHEDIR.TAG``. File contents are irrelevant to the cache probe.
+    """
     from huggingface_hub.file_download import repo_folder_name
 
+    from fastembed.text.text_embedding import TextEmbedding as RealTextEmbedding
+
+    repo = None
+    for entry in RealTextEmbedding.list_supported_models():
+        if entry["model"] == DEFAULT_EMBED_MODEL:
+            repo = entry["sources"]["hf"]
+            break
+    assert repo and repo != DEFAULT_EMBED_MODEL, "expected a distinct HF source repo"
+    folder = cache / repo_folder_name(repo_id=repo, repo_type="model")
+    rev = "aa8f8b060edb00e03bfdd08813a2949946c8ba55"
+    (folder / "refs").mkdir(parents=True)
+    (folder / "refs" / "main").write_text(rev, encoding="utf-8")
+    (folder / "blobs").mkdir()
+    (folder / "blobs" / "75305659f7795d4549f0e23688b52fa20a32f925").write_bytes(b"")
+    snap = folder / "snapshots" / rev
+    snap.mkdir(parents=True)
+    for name in (
+        "config.json",
+        "model_optimized.onnx",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+    ):
+        (snap / name).write_bytes(b"")
+    (folder / "files_metadata.json").write_text("{}", encoding="utf-8")
+    (folder / "trees").mkdir()
+    (folder / "trees" / f"{rev}.json").write_text("{}", encoding="utf-8")
+    (cache / "CACHEDIR.TAG").write_text("Signature: 8a477f597d28d172789f06886806bc55", encoding="utf-8")
+    return folder
+
+
+def test_warm_run_is_silent(tmp_path, monkeypatch, capsys):
+    """Real fastembed cache layout present -> no notice at all."""
     cache = tmp_path / "fe-cache"
-    folder = cache / repo_folder_name(repo_id=DEFAULT_EMBED_MODEL, repo_type="model")
-    folder.mkdir(parents=True)
+    _real_cache_layout(cache)
     monkeypatch.setenv("FASTEMBED_CACHE_PATH", str(cache))
     storage = _make_storage(tmp_path, monkeypatch)
     try:
@@ -72,3 +118,45 @@ def test_warm_run_is_silent(tmp_path, monkeypatch, capsys):
         storage.close()
     captured = capsys.readouterr()
     assert NOTICE not in captured.err
+
+
+def test_wrong_model_name_folder_is_not_treated_as_cached(tmp_path, monkeypatch, capsys):
+    """Regression: a folder named after the model alias is not fastembed's cache.
+
+    fastembed caches under the HF source repo (models--Qdrant--...), not the
+    public model name (models--BAAI--...); an empty alias folder must not
+    silence the first-run notice.
+    """
+    from huggingface_hub.file_download import repo_folder_name
+
+    cache = tmp_path / "fe-cache"
+    alias_folder = cache / repo_folder_name(repo_id=DEFAULT_EMBED_MODEL, repo_type="model")
+    alias_folder.mkdir(parents=True)
+    monkeypatch.setenv("FASTEMBED_CACHE_PATH", str(cache))
+    storage = _make_storage(tmp_path, monkeypatch)
+    try:
+        storage._get_embedder()
+    finally:
+        storage.close()
+    captured = capsys.readouterr()
+    assert captured.err.count(NOTICE) == 1
+
+
+def test_notice_only_on_cold_cache_then_silent(tmp_path, monkeypatch, capsys):
+    """Empty cache -> one notice; real layout written -> silent on the next call."""
+    cache = tmp_path / "fe-cache"
+    monkeypatch.setenv("FASTEMBED_CACHE_PATH", str(cache))
+
+    storage = _make_storage(tmp_path, monkeypatch)
+    try:
+        storage._get_embedder()
+        cap1 = capsys.readouterr()
+        assert cap1.err.count(NOTICE) == 1
+        _real_cache_layout(cache)
+        # Force a fresh embedder load to re-run the probe against the now-populated cache.
+        storage._embedder = None
+        storage._get_embedder()
+        cap2 = capsys.readouterr()
+        assert NOTICE not in cap2.err
+    finally:
+        storage.close()

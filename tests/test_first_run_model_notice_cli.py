@@ -28,16 +28,24 @@ pytest.importorskip("sqlite_vector", reason="sqliteai-vector not installed")
 
 NOTICE = "memdio: downloading embedding model (~65 MB), first run only"
 DEFAULT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
-MODEL_FOLDER = "models--BAAI--bge-small-en-v1.5"
+# Real fastembed layout: the model's HF source repo, not the public alias.
+MODEL_FOLDER = "models--Qdrant--bge-small-en-v1.5-onnx-Q"
+_REAL_REV = "aa8f8b060edb00e03bfdd08813a2949946c8ba55"
 
 _SITECUSTOMIZE = """\
 try:
     import numpy as _np
     import fastembed as _fe
 
+    _orig = _fe.TextEmbedding
+
     class _FakeTextEmbedding:
         def __init__(self, model_name="BAAI/bge-small-en-v1.5", *args, **kwargs):
             self.model_name = model_name
+
+        @classmethod
+        def list_supported_models(cls):
+            return _orig.list_supported_models()
 
         def embed(self, texts):
             for _ in texts:
@@ -74,6 +82,20 @@ def _run_cli(args, *, home: Path, cache: Path, shim: Path):
     )
 
 
+def _populate_real_cache(cache: Path) -> None:
+    folder = cache / MODEL_FOLDER
+    (folder / "refs").mkdir(parents=True)
+    (folder / "refs" / "main").write_text(_REAL_REV, encoding="utf-8")
+    (folder / "blobs").mkdir()
+    snap = folder / "snapshots" / _REAL_REV
+    snap.mkdir(parents=True)
+    for name in ("config.json", "model_optimized.onnx", "tokenizer.json"):
+        (snap / name).write_bytes(b"")
+    (cache / "CACHEDIR.TAG").write_text(
+        "Signature: 8a477f597d28d172789f06886806bc55", encoding="utf-8"
+    )
+
+
 @pytest.fixture
 def cli_env(tmp_path):
     home = tmp_path / "home"
@@ -104,7 +126,7 @@ def test_first_run_notice_through_real_cli(tmp_path, cli_env):
 def test_warm_cache_is_silent_through_real_cli(tmp_path, cli_env):
     home, shim = cli_env
     cache = tmp_path / "warm-cache"
-    (cache / MODEL_FOLDER).mkdir(parents=True)
+    _populate_real_cache(cache)
 
     enc = _run_cli(["encode", "task j warm cache notice"], home=home, cache=cache, shim=shim)
     assert enc.returncode == 0, enc.stderr
