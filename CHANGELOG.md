@@ -2,9 +2,9 @@
 
 All notable changes to memdio are documented here.
 
-## 0.3.2 — 2026-12-23 (patch: query-plan fix, first-run notice, docs correction; no speed-up code)
+## 0.3.2 — 2026-12-23 (patch: query-plan fix, first-run notice, docs correction, vector-query speed-up)
 
-> v0.3.1 was tagged by the user on 2026-12-22 but never published (no GitHub
+> v0.3.1 was tagged by the user on 2026-12-23 (05:48 UTC) but never published (no GitHub
 > Release, no PyPI); it is superseded by 0.3.2, which folds the unpublished
 > 0.3.1 changes and the `Unreleased` query-plan fix into one release.
 
@@ -19,6 +19,7 @@ All notable changes to memdio are documented here.
   the vector subquery first and searches `memories` by integer primary key.
   Storage format, result set, and result ordering (now explicitly by
   distance) are unchanged.
+- Measured end-to-end encode speed-up (from `plans/work-encode-timing-s57.md`): `memdio encode on a copy of a 3,222-memory store (~398 MB): median 87.5 s (0.3.0, 3 runs, 73.7-88.2 s) -> 1.0 s (0.3.2, 3 runs, 0.9-1.5 s); identical top results; OS page cache not dropped; text of 50+ characters runs a second similarity query that was not timed`.
 
 ### Rust opt-in warning in `_loader.py` — NOT wired into the memdio CLI yet
 - `memdio_rs/_loader.py`: when `MEMDIO_USE_RUST` is opted in but the compiled
@@ -59,7 +60,7 @@ All notable changes to memdio are documented here.
   cache, silent when cached in `tests/test_first_run_model_notice.py`; real
   CLI subprocess notice test and docs/warning wording guard added.
 
-## 0.3.0 — 2026-12-21 (release prep; not yet published to PyPI)
+## 0.3.0 — 2026-12-22
 
 ### Rust native extension with `MEMDIO_USE_RUST` opt-in
 > **Correction (2026-12-23, shipped with 0.3.2):** the `MEMDIO_USE_RUST`
