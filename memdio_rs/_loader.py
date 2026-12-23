@@ -1,13 +1,21 @@
 """Optional compiled ``memdio_rs`` extension with a pure-Python fallback.
 
-This module is the single import point for memdio's Rust-accelerated codecs. It
-implements the ``MEMDIO_USE_RUST=1`` opt-in from the Phase 0 plan:
+This module is the import point for memdio's Rust-accelerated codecs when it is
+imported directly. It implements the ``MEMDIO_USE_RUST=1`` opt-in from the
+Phase 0 plan:
 
 * If the compiled extension (``memdio_rs_native``) is importable AND it
   actually loads and exposes the expected attributes, it is used.
-* Otherwise — including when ``MEMDIO_USE_RUST`` is unset — memdio falls back to
+* Otherwise — including when ``MEMDIO_USE_RUST`` is unset — it falls back to
   the bundled pure-Python implementation in ``memdio_rs`` (same API), so every
   code path keeps working regardless of whether the extension built.
+
+NOTE: this loader is **not wired into memdio's codec path yet** — no
+application code (the `memdio` CLI, REST API, MCP server or `StorageManager`)
+imports it, so the ``MEMDIO_USE_RUST=1`` opt-in currently has no effect on the
+shipped ``memdio encode`` / ``memdio decode`` path, which always uses the
+pure-Python codec. It is correct only when imported directly (tests, benchmark
+harness).
 
 The compiled extension is opt-in on purpose: memdio core must remain fully
 functional (and its public API / database format unchanged) when the native
@@ -97,7 +105,7 @@ except Exception as _exc:  # compiled extension missing, failed to load, or not 
         # the pure-Python fallback below takes over. Behaviour is unchanged.
         sys.stderr.write(
             "memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed;"
-            " using pure Python\n"
+            " using pure Python (the opt-in is NOT wired into memdio's codec path yet)\n"
         )
     _py = importlib.import_module("memdio_rs")
 
