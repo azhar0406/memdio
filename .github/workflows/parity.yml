@@ -13,7 +13,7 @@ on:
 # This workflow verifies byte-identical parity between the Python fallback and Rust
 # native implementations across the full matrix of OS, Python versions, and Rust modes.
 #
-# Matrix: os [ubicloud-standard-4, avrea-macos-26-8-vcpu] × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
+# Matrix: os [ubuntu-latest, macos-latest] (mapped via runs-on to ubicloud-standard-4 / avrea-macos-26-8-vcpu) × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
 #
 # Per-surface exact assertions (per ruling B v1797096405):
 # - Header bytes (S1): MEM3 header <4sBII>
@@ -133,7 +133,7 @@ jobs:
             | tee "$PWD/pytest-logs/parity-pytest.log"
 
       - name: Native-required gate (red leg)
-        if: matrix.os == 'ubicloud-standard-4' && matrix.python-version == '3.11' && matrix.rust == '0'
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' && matrix.rust == '0'
         shell: bash
         run: |
           set -euo pipefail

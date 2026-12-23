@@ -61,6 +61,10 @@ No macOS cells. Single job `test` runs on `ubicloud-standard-4` (Linux only).
 This is an upper-bound estimate; actual minutes may be lower. Linux cells
 run on ubicloud-standard-4 at no Avrea cost.
 
+**Red-leg gate:** the Native-required gate step's `if:` uses the abstract
+`matrix.os == 'ubuntu-latest'` value (not the concrete runner label), so it
+matches the ubuntu cell correctly under the new matrix.
+
 ## How to test with ONE manual workflow_dispatch
 
 1. **Push** the commit to a branch (e.g. `phase6-archive`) — do NOT push to
