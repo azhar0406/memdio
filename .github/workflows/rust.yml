@@ -6,6 +6,7 @@ permissions:
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 # Rust (pyo3) build and integration tests for the `memdio-rs` crate.
 #
@@ -22,6 +23,13 @@ on:
 # step in the `rust-wheel` job — it fails the build if the built extension either
 # has no undefined CPython symbols or has a DT_NEEDED dependency on libpython.
 # Do NOT claim it unconditionally here; the check is what makes it true.
+#
+# The `rust-wheel` matrix uses abstract OS labels [ubuntu-latest, macos-latest],
+# mapped via `runs-on` to ubicloud-standard-4 / avrea-macos-26-8-vcpu. macOS cells
+# run only on push to main, v* tags, and manual dispatch; branch pushes and PRs
+# run Linux cells only. macOS cells are non-blocking (continue-on-error keyed to
+# the abstract matrix value). OS-gated steps compare the abstract matrix value,
+# never the concrete runner label.
 jobs:
   rust-test:
     name: cargo test (Python ${{ matrix.python-version }})
@@ -67,11 +75,18 @@ jobs:
 
   rust-wheel:
     name: build wheel (maturin, ${{ matrix.os }}, Python ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubicloud-standard-4' || 'avrea-macos-26-8-vcpu' }}
+
+    # macOS cells are non-blocking: Avrea macOS runners may be occasionally
+    # unavailable. Keep ubuntu cells blocking.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+
     strategy:
       fail-fast: false
       matrix:
-        os: [ubicloud-standard-4, macos-latest]
+        # macOS cells run only on push to main, v* tags, and manual dispatch.
+        # Branch pushes and PRs run Linux cells only to limit Avrea spend.
+        os: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))) && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
         python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
@@ -151,7 +166,9 @@ jobs:
         # to `readelf` and making the pipeline exit 141 under `pipefail` — a false
         # failure that would break a correct wheel. The glob array + `find -print
         # -quit` avoid `ls | head` / `find | head` the same way.
-        if: runner.os == 'Linux'
+        # Gated on the ABSTRACT matrix value (ubuntu-latest), not the concrete
+        # runner label — the `runs-on` mapping selects the ubicloud runner.
+        if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           set -euo pipefail
@@ -193,7 +210,9 @@ jobs:
         # END-blocks read all input — no `grep -q`/`head` early exit, so no
         # SIGPIPE (exit 141) under `pipefail`. The glob array + `find -print
         # -quit` avoid `ls | head` / `find | head` the same way.
-        if: runner.os == 'macOS'
+        # Gated on the ABSTRACT matrix value (macos-latest), not the concrete
+        # runner label — the `runs-on` mapping selects the Avrea macOS runner.
+        if: matrix.os == 'macos-latest'
         shell: bash
         run: |
           set -euo pipefail
