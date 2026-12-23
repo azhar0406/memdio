@@ -1,5 +1,8 @@
 name: Parity
 
+permissions:
+  contents: read
+
 on:
   push:
   pull_request:
@@ -10,7 +13,7 @@ on:
 # This workflow verifies byte-identical parity between the Python fallback and Rust
 # native implementations across the full matrix of OS, Python versions, and Rust modes.
 #
-# Matrix: os [ubuntu-latest, macos-latest] × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
+# Matrix: os [ubicloud-standard-4, macos-latest] × Python [3.11, 3.12, 3.13, 3.14] × MEMDIO_USE_RUST [0, 1]
 #
 # Per-surface exact assertions (per ruling B v1797096405):
 # - Header bytes (S1): MEM3 header <4sBII>
@@ -36,20 +39,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubicloud-standard-4, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         rust: ["0", "1"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: "1.85.0"
 
@@ -64,13 +69,15 @@ jobs:
 
       - name: Verify Python interpreter matches matrix
         id: python-guard
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
         shell: bash
         run: |
           # Replicates rust.yml's python-guard: setup-python can silently deliver
           # a different minor on a given OS, and maturin would happily build a
           # wheel for the wrong Python while the job still looks green. Fail fast
           # when the delivered interpreter does not carry the matrix minor.
-          expected="${{ matrix.python-version }}"
+          expected="$MATRIX_PYTHON_VERSION"
           actual="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
           if [ "$actual" != "$expected" ]; then
             echo "FAIL: interpreter is Python $actual, matrix requested Python $expected"
@@ -80,11 +87,13 @@ jobs:
           echo "interpreter=$interpreter" >> "$GITHUB_OUTPUT"
           echo "Using verified interpreter: $interpreter (Python $actual)"
       - name: Build wheel
+        env:
+          PYTHON_INTERPRETER: ${{ steps.python-guard.outputs.interpreter }}
         shell: bash
         run: |
           set -euo pipefail
           cd memdio-rs
-          maturin build --release --interpreter "${{ steps.python-guard.outputs.interpreter }}"
+          maturin build --release --interpreter "$PYTHON_INTERPRETER"
 
       - name: Install wheel
         shell: bash
@@ -122,7 +131,7 @@ jobs:
             | tee "$PWD/pytest-logs/parity-pytest.log"
 
       - name: Native-required gate (red leg)
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' && matrix.rust == '0'
+        if: matrix.os == 'ubicloud-standard-4' && matrix.python-version == '3.11' && matrix.rust == '0'
         shell: bash
         run: |
           set -euo pipefail
@@ -202,7 +211,7 @@ jobs:
 
       - name: Upload artifacts on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: parity-failure-${{ matrix.os }}-py${{ matrix.python-version }}-rust${{ matrix.rust }}
           path: |
@@ -212,7 +221,7 @@ jobs:
 
       - name: Upload test results and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: junit-${{ matrix.os }}-py${{ matrix.python-version }}-rust${{ matrix.rust }}
           path: |
