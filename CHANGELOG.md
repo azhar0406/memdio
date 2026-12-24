@@ -2,6 +2,10 @@
 
 All notable changes to memdio are documented here.
 
+## Unreleased
+
+- `memdio/core/storage.py`: `_embed_model_is_cached` stays silent (returns `True`) when the FastEmbed model-registry lookup raises or finds no match, instead of falling back to `repo_id = model_name` which printed the `~67 MB` download notice on every run.
+
 ## 0.3.2 — 2026-12-23 (patch: query-plan fix, first-run notice, docs correction, vector-query speed-up)
 
 > v0.3.1 was tagged by the user on 2026-12-23 (05:48 UTC) but never published (no GitHub
@@ -62,13 +66,6 @@ All notable changes to memdio are documented here.
   opt-in in `tests/test_rust_loader_optin.py`; first-run notice on an empty
   cache, silent when cached in `tests/test_first_run_model_notice.py`; real
   CLI subprocess notice test and docs/warning wording guard added.
-
-### First-run model notice: silent on registry lookup failure
-- `memdio/core/storage.py`: `_embed_model_is_cached` now returns `True` (stays
-  silent) when the FastEmbed model-registry lookup either raises or finds no
-  matching model, instead of falling back to `repo_id = model_name`, which
-  always reported "not cached" and printed the `~67 MB` download notice on
-  every run.
 
 ## 0.3.0 — 2026-12-22
 
