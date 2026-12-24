@@ -330,9 +330,6 @@ class StorageManager:
             self._conn.execute("PRAGMA foreign_keys=ON")
 
             self._embedder = None
-            # In-flight background embedding-model load (see _start_embed_model_load):
-            # dict with keys "thread", "embedder", "error", or None.
-            self._embed_load = None
             self._has_vector = _load_vector_extension(self._conn)
             try:
                 self._init_db()
@@ -464,101 +461,21 @@ class StorageManager:
 
         self._conn.commit()
 
-    def _build_embedder(self):
-        """Construct the FastEmbed ONNX embedder (blocking; session init ~0.4 s).
-
-        Split out of _get_embedder so the load can also run on a background
-        thread (overlapped with codec/FLAC work in store()). Raises on any
-        failure; never mutates instance state.
-        """
-        from fastembed import TextEmbedding
-
-        if not _embed_model_is_cached(self._embed_model_name):
-            print(_FIRST_RUN_MODEL_NOTICE, file=sys.stderr, flush=True)
-        embedder = TextEmbedding(self._embed_model_name)
-        logger.info("Loaded embedding model: %s (ONNX)", self._embed_model_name)
-        return embedder
-
-    def _start_embed_model_load(self):
-        """Begin loading the embedding model on a background thread (s67 #2).
-
-        Lets the ONNX session init overlap with codec/FLAC work in store().
-        No-op when the embedder is already loaded, semantics are unavailable,
-        or a load is already in flight. Any failure to even start the thread is
-        swallowed: the load then simply happens synchronously in
-        _get_embedder() — the pre-existing order — so store() never loses
-        functionality.
-        """
-        if not self._has_vector or self._embedder is not None or self._embed_load is not None:
-            return
-        ticket: dict = {"thread": None, "embedder": None, "error": None}
-        self._embed_load = ticket
-
-        def _run():
-            try:
-                # Goes through _get_embedder() so embedder overrides (tests,
-                # subclasses) are honoured; it caches the model itself.
-                ticket["embedder"] = self._get_embedder()
-            except BaseException as exc:  # noqa: BLE001 - reported on join, never lost
-                ticket["error"] = exc
-
-        try:
-            thread = threading.Thread(target=_run, name="memdio-embed-model-load", daemon=True)
-            ticket["thread"] = thread
-            thread.start()
-        except Exception:  # noqa: BLE001 - e.g. thread can't start: sync fallback
-            self._embed_load = None
-
-    def _join_embed_model_load(self):
-        """Wait for an in-flight background model load and adopt its result.
-
-        On a background failure the ticket is dropped (the embedder stays
-        None) and the caller's synchronous load path runs, reproducing the
-        pre-overlap behaviour exactly. No-op when called from the loader thread
-        itself (its _get_embedder() is what started the load).
-        """
-        ticket = self._embed_load
-        if ticket is None:
-            return
-        if ticket["thread"] is not None and ticket["thread"] is threading.current_thread():
-            return
-        self._embed_load = None
-        thread = ticket["thread"]
-        if thread is not None:
-            thread.join()
-        if ticket["error"] is None and ticket["embedder"] is not None:
-            self._embedder = ticket["embedder"]
-
     def _get_embedder(self):
-        """Lazy-load FastEmbed ONNX model — no PyTorch, 284MB RAM.
-
-        If a background load started by store() is in flight, join it first;
-        anything that went wrong there falls back to this synchronous path.
-        """
-        if self._embedder is None:
-            self._join_embed_model_load()
+        """Lazy-load FastEmbed ONNX model — no PyTorch, 284MB RAM."""
         if self._embedder is None:
             try:
-                self._embedder = self._build_embedder()
+                from fastembed import TextEmbedding
+
+                if not _embed_model_is_cached(self._embed_model_name):
+                    print(_FIRST_RUN_MODEL_NOTICE, file=sys.stderr, flush=True)
+                self._embedder = TextEmbedding(self._embed_model_name)
+                logger.info("Loaded embedding model: %s (ONNX)", self._embed_model_name)
             except Exception as e:
-                # Only latch semantic features off when THIS (main) load path
-                # failed. A background-thread failure with an in-flight ticket
-                # is retried synchronously here; latching in the thread would
-                # disable relation scans even when this retry succeeds.
-                if self._embed_load is None:
-                    self._has_vector = False
+                self._has_vector = False
                 logger.warning("Embedding model unavailable, disabling semantic features: %s", e)
                 raise RuntimeError("embedding model unavailable") from e
-        ticket = self._embed_load
-        if self._embedder is not None and ticket is not None \
-                and ticket["thread"] is threading.current_thread():
-            # This thread IS the background loader and its load succeeded:
-            # consume the ticket here instead of leaving it dangling (the
-            # main thread's _get_embedder sees a warm cache and never joins).
-            ticket["embedder"] = self._embedder
-            self._embed_load = None
         return self._embedder
-
     def _embed(self, text: str) -> list[float]:
         model = self._get_embedder()
         vec = list(model.embed([text]))[0]
@@ -690,16 +607,6 @@ class StorageManager:
         """
         content = validate_content(content)
         tags = validate_tags(tags)
-
-        # Overlap the ONNX embedding-model load with codec/FLAC work below
-        # (s67 proposal #2). store() holds the instance lock across the whole
-        # call; the loader thread never touches the DB or the lock. _embed ->
-        # _get_embedder joins it before embedding; on ANY failure there the
-        # load simply falls back to the old synchronous order in _get_embedder.
-        try:
-            self._start_embed_model_load()
-        except Exception:  # noqa: BLE001 - overlapped load is optional; sync path remains
-            self._embed_load = None
 
         if encoder_version != 3:
             logger.warning("Encoder v%d is deprecated, using v3 (multi-channel)", encoder_version)

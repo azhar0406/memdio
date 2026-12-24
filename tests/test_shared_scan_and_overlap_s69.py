@@ -9,12 +9,11 @@ Covers:
     tables exercise thresholds, the 3-row caps, content-identical rows and
     short text);
   * _find_similar == _band_matches(_vector_scan) equivalence on a real store;
-  * background model load: runs on a worker thread, survives a background
-    exception via the synchronous fallback, survives a thread-start failure,
-    and a fully unavailable model still stores (old semantics).
+  * model load is synchronous on the calling thread (the s67 #2 background
+    loader thread was removed in s71 after A/B showed no wall-clock win); a
+    fully unavailable model still stores without embeddings (old semantics).
 """
 import threading
-import time
 
 import pytest
 
@@ -239,68 +238,27 @@ class TestFindSimilarEquivalence:
         assert calls[-1] == 2 + 5
 
 
-class TestOverlappedModelLoad:
-    def test_load_happens_on_worker_thread(self, monkeypatch, tmp_path):
+class TestModelLoad:
+    """s71: the s67 #2 background loader thread was removed (A/B showed no
+    wall-clock benefit). The model now always loads synchronously on the
+    calling thread; a dead model still stores without embeddings."""
+
+    def test_model_loads_on_calling_thread(self, monkeypatch, tmp_path):
         threads = []
 
-        class _SlowEmbedding(_FakeFastEmbed):
+        class _RecordingEmbedding(_FakeFastEmbed):
             def __init__(self, model_name, *a, **k):
                 threads.append(threading.current_thread().name)
-                time.sleep(0.05)
                 super().__init__(model_name, *a, **k)
 
-        _patch_fastembed(monkeypatch, _SlowEmbedding)
+        _patch_fastembed(monkeypatch, _RecordingEmbedding)
         sm = StorageManager(base_path=str(tmp_path / "memdio"))
+        caller = threading.current_thread().name
         try:
             sm.store(LONG_TEXT, "s69")
-            assert threads == ["memdio-embed-model-load"], \
-                "model must load on the background loader thread (overlap)"
+            assert threads == [caller], \
+                "model must load synchronously on the calling thread (no loader thread)"
             assert sm._embedder is not None
-            assert sm._embed_load is None
-        finally:
-            sm.close()
-
-    def test_background_failure_falls_back_to_sync_load(self, monkeypatch, tmp_path):
-        attempts = []
-
-        class _FlakyEmbedding(_FakeFastEmbed):
-            def __init__(self, model_name, *a, **k):
-                attempts.append(threading.current_thread().name)
-                if len(attempts) == 1:
-                    raise RuntimeError("simulated background failure")
-                super().__init__(model_name, *a, **k)
-
-        _patch_fastembed(monkeypatch, _FlakyEmbedding)
-        sm = StorageManager(base_path=str(tmp_path / "memdio"))
-        try:
-            mid = sm.store(LONG_TEXT, "s69")
-            assert mid
-            assert sm._embedder is not None
-            assert sm._has_vector is True, "sync retry success must not latch features off"
-            assert len(attempts) == 2, "background attempt + synchronous retry"
-            if sm._has_vector:
-                row = sm._conn.execute(
-                    "SELECT embedding FROM memories WHERE id=?", (mid,)
-                ).fetchone()
-                assert row[0] is not None
-        finally:
-            sm.close()
-
-    def test_thread_start_failure_falls_back_to_old_order(self, monkeypatch, tmp_path):
-        _patch_fastembed(monkeypatch)
-        real_thread = threading.Thread
-
-        class _NoStartThread(real_thread):
-            def start(self):
-                raise RuntimeError("can't start thread")
-
-        monkeypatch.setattr(storage_mod.threading, "Thread", _NoStartThread)
-        sm = StorageManager(base_path=str(tmp_path / "memdio"))
-        try:
-            mid = sm.store(LONG_TEXT, "s69")
-            assert mid
-            assert sm._embedder is not None, "synchronous fallback must still load"
-            assert sm._embed_load is None
         finally:
             sm.close()
 
@@ -318,21 +276,3 @@ class TestOverlappedModelLoad:
             assert sm._has_vector is False
         finally:
             sm.close()
-
-    def test_no_thread_when_embedder_already_loaded(self, sm):
-        sm._embedder = _FakeFastEmbed("x")
-        started = []
-        real_thread = threading.Thread
-
-        class _CountingThread(real_thread):
-            def start(self):
-                started.append(1)
-                super().start()
-
-        storage_mod.threading.Thread = _CountingThread
-        try:
-            sm._start_embed_model_load()
-        finally:
-            storage_mod.threading.Thread = real_thread
-        assert started == []
-        assert sm._embed_load is None
