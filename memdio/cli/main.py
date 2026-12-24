@@ -1,13 +1,83 @@
 import os
+import sys
 import typer
 from typing import Optional
 
-app = typer.Typer()
+# Storages opened by this CLI process, in creation order. The fast-exit
+# wrapper closes every one of them (SQLite connection included) before
+# calling os._exit so WAL pages are checkpointed and locks released.
+_ACTIVE_STORAGES = []
 
 
 def _get_storage():
     from memdio.core.storage import StorageManager
-    return StorageManager()
+    storage = StorageManager()
+    _ACTIVE_STORAGES.append(storage)
+    return storage
+
+
+def _close_active_storages():
+    storages = list(_ACTIVE_STORAGES)
+    _ACTIVE_STORAGES.clear()
+    for storage in reversed(storages):
+        close = getattr(storage, "close", None)
+        if close is not None:
+            try:
+                close()
+            except Exception:
+                pass
+
+
+def _flush_streams():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+
+
+def _fast_exit(code=0):
+    """Close SQLite connections, flush stdio, then exit without teardown."""
+    _close_active_storages()
+    _flush_streams()
+    os._exit(code)
+
+
+class _FastExitTyper(typer.Typer):
+    """Typer app that uses fast exit only for real CLI process invocations.
+
+    CliRunner/in-process tests call ``app.main(...)`` directly, bypassing
+    ``__call__``, so they keep normal return/exception semantics. Console
+    scripts (``memdio``), ``python -m memdio.cli.main`` and ``app()`` go
+    through ``__call__`` and exit via os._exit after cleanup.
+    """
+
+    def __call__(self, *args, **kwargs):
+        try:
+            result = super().__call__(*args, **kwargs)
+        except SystemExit as exc:
+            code = exc.code
+            if code is None:
+                code = 0
+            elif not isinstance(code, int):
+                try:
+                    print(code, file=sys.stderr)
+                except Exception:
+                    pass
+                code = 1
+            _fast_exit(code)
+        except BaseException:
+            # Unexpected error / KeyboardInterrupt: clean up, flush, and let
+            # the interpreter report/exit as it did before.
+            _close_active_storages()
+            _flush_streams()
+            raise
+        if isinstance(result, int):
+            _fast_exit(result)
+        _fast_exit(0)
+
+
+app = _FastExitTyper()
 
 
 @app.command()
