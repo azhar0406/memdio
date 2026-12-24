@@ -1,0 +1,196 @@
+name: Native wheels
+
+# Build-only wheel producer for the `memdio_rs` native extension (memdio-rs/).
+# Triggers ONLY on release tags (v*) and manual dispatch — never on branch
+# pushes or pull requests — so runner minutes are spent only when a release
+# is actually cut. Produces per-Python wheel artifacts for Linux x86_64
+# (manylinux) and macOS arm64. No PyPI publish, no twine, no `maturin publish`,
+# no OIDC/id-token: wheels are uploaded as workflow artifacts only.
+#
+# Pinning policy: every third-party `uses:` is pinned to a full 40-char commit
+# SHA (the same pins already used by ci.yml/parity.yml/rust.yml, plus
+# PyO3/maturin-action-free plain steps). The manylinux image is pinned to an
+# exact date tag. maturin is pip-installed inside each job at a pinned
+# version (1.17.0). No secrets are used. No `${{ }}` expressions appear
+# inside any `run:` body (matrix/env indirection only).
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref != 'refs/heads/main' }}
+
+jobs:
+  linux_manylinux:
+    name: wheel linux x86_64 manylinux (Python ${{ matrix.python-version }})
+    runs-on: ubicloud-standard-4
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up host Python (smoke-test venv only; the build itself runs in the pinned container)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Build manylinux wheel (pinned manylinux image, pip-pinned maturin)
+        shell: bash
+        env:
+          MANYLINUX_IMAGE: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          set -euo pipefail
+          pytag="${MATRIX_PYTHON_VERSION/./}"
+          # The manylinux image ships CPython builds under /opt/python; building
+          # there makes auditwheel (inside maturin) emit a manylinux_2_28 tag
+          # instead of the runner host's glibc tag. Rust itself is not baked
+          # into the image: rustup is installed with `--default-toolchain none`
+          # and the committed memdio-rs/rust-toolchain.toml (pinned 1.92.0) is
+          # what rustup actually resolves when cargo runs, so container and
+          # project pins cannot drift apart.
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/io" \
+            --workdir /io/memdio-rs \
+            --env PYBIN="/opt/python/cp${pytag}-cp${pytag}/bin/python" \
+            "$MANYLINUX_IMAGE" \
+            bash -euo pipefail -c '
+              command -v curl >/dev/null
+              "$PYBIN" -m pip install --quiet "maturin==1.17.0"
+              curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs \
+                | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path >/dev/null
+              export PATH="$HOME/.cargo/bin:$PATH"
+              "$PYBIN/../bin/maturin" build --release --out target/wheels
+              ls -l target/wheels
+            '
+
+      - name: Smoke test wheel in fresh venv (import + encode/decode round trip)
+        shell: bash
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          set -euo pipefail
+          pytag="${MATRIX_PYTHON_VERSION/./}"
+          shopt -s nullglob
+          wheels=(memdio-rs/target/wheels/memdio_rs-*-"cp${pytag}"-cp${pytag}-manylinux_*_x86_64.whl)
+          shopt -u nullglob
+          if [ ${#wheels[@]} -ne 1 ]; then
+            echo "FAIL: expected exactly 1 cp${pytag} manylinux wheel, found ${#wheels[@]}"
+            exit 1
+          fi
+          wheel="${wheels[0]}"
+          echo "wheel file name: $(basename "$wheel")"
+          venv="$RUNNER_TEMP/native-wheel-smoke-venv"
+          python -m venv "$venv"
+          "$venv/bin/python" -V
+          "$venv/bin/python" -m pip install --quiet --upgrade pip
+          "$venv/bin/python" -m pip install --quiet "$wheel"
+          "$venv/bin/python" - "$wheel" <<'PY'
+          import sys
+          import memdio_rs_native as native
+          print("wheel file name:", sys.argv[1].rsplit("/", 1)[-1])
+          print("native module:", native.__file__)
+          message = "memdio s73 native wheel smoke test"
+          signal = native.encode(message)
+          decoded = native.decode(signal)
+          assert decoded == message, f"round trip mismatch: {decoded!r}"
+          print(f"round trip OK: {len(signal)} samples -> {decoded!r}")
+          PY
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-wheel-linux-x86_64-manylinux-py${{ matrix.python-version }}
+          path: memdio-rs/target/wheels/memdio_rs-*.whl
+          if-no-match-files: fail
+          retention-days: 7
+
+  macos_arm64:
+    name: wheel macos arm64 (Python ${{ matrix.python-version }})
+    runs-on: avrea-macos-26-8-vcpu
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: "1.92.0"
+
+      - name: Build wheel (pip-pinned maturin on the macOS runner)
+        shell: bash
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet "maturin==1.17.0"
+          actual="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          if [ "$actual" != "$MATRIX_PYTHON_VERSION" ]; then
+            echo "FAIL: interpreter is Python $actual, matrix requested $MATRIX_PYTHON_VERSION"
+            exit 1
+          fi
+          interpreter="$(python -c 'import sys; print(sys.executable)')"
+          (cd memdio-rs && maturin build --release --interpreter "$interpreter" --out target/wheels)
+
+      - name: Smoke test wheel in fresh venv (import + encode/decode round trip)
+        shell: bash
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          set -euo pipefail
+          pytag="${MATRIX_PYTHON_VERSION/./}"
+          shopt -s nullglob
+          wheels=(memdio-rs/target/wheels/memdio_rs-*-"cp${pytag}"-cp${pytag}-macosx_*_arm64.whl)
+          shopt -u nullglob
+          if [ ${#wheels[@]} -ne 1 ]; then
+            echo "FAIL: expected exactly 1 cp${pytag} arm64 wheel, found ${#wheels[@]}"
+            exit 1
+          fi
+          wheel="${wheels[0]}"
+          echo "wheel file name: $(basename "$wheel")"
+          venv="$RUNNER_TEMP/native-wheel-smoke-venv"
+          python -m venv "$venv"
+          "$venv/bin/python" -V
+          "$venv/bin/python" -m pip install --quiet --upgrade pip
+          "$venv/bin/python" -m pip install --quiet "$wheel"
+          "$venv/bin/python" - "$wheel" <<'PY'
+          import sys
+          import memdio_rs_native as native
+          print("wheel file name:", sys.argv[1].rsplit("/", 1)[-1])
+          print("native module:", native.__file__)
+          message = "memdio s73 native wheel smoke test"
+          signal = native.encode(message)
+          decoded = native.decode(signal)
+          assert decoded == message, f"round trip mismatch: {decoded!r}"
+          print(f"round trip OK: {len(signal)} samples -> {decoded!r}")
+          PY
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-wheel-macos-arm64-py${{ matrix.python-version }}
+          path: memdio-rs/target/wheels/memdio_rs-*.whl
+          if-no-match-files: fail
+          retention-days: 7
