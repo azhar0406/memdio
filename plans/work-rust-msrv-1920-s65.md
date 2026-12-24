@@ -10,19 +10,17 @@ changes, no Python package version changes, no publish/tag/release, no push.
 | `memdio-rs/rust-toolchain.toml` | `channel = "1.85.0"` → `"1.92.0"`; comment records the bump; history lines annotated `(1.85.0, now 1.92.0)` |
 | `memdio-rs/Cargo.toml` | `rust-version = "1.85"` → `"1.92"` (MSRV contract must match the pin; mandatory, not a version bump) |
 | `.github/workflows/rust.yml` | both `toolchain: "1.85.0"` → `"1.92.0"` (lines 59 and 132) |
+| `.github/workflows/parity.yml` | `toolchain: "1.85.0"` → `"1.92.0"` (line 66); action SHA and `# stable` comment untouched (follow-up commit, reviewer CHANGES_REQUESTED) |
 
-`rg -n "1\.85"` over the pin files now shows only the two history/annotated comment
-lines in `rust-toolchain.toml` (12, 15) — no executable pin remains. No other pin file
-exists (`rg -n "1\.85"` outside `plans/`, `phase5-results/`, `status.md`,
-`decisions.md`).
+`rg -n "1\.85"` over all workflows and the two pin files returns nothing executable —
+only the two intentional history/annotation comment lines in `rust-toolchain.toml`
+(lines 12 and 15), which document the 1.79 → 1.85 → 1.92 progression. No stale workflow
+pin remains.
 
-Not changed, deliberately:
-- `.github/workflows/parity.yml:66` still pins `toolchain: "1.85.0"`. It was not in the
-  allowed-file list for this task (and is not `rust.yml`); parity CI keeps building on
-  1.85.0 until a task that owns that file is scoped. Flagged for the supervisor.
+Not changed:
 - `decisions.md` (historical decision record) and `rust-ai-tooling.md` ("Confirm MSRV ≤
-  1.85") are not in the allowed file list either; `rust-ai-tooling.md:62` is now stale
-  and should be updated by whoever owns that guide.
+  1.85") are not in the allowed file list; `rust-ai-tooling.md:62` is now stale and
+  should be updated by whoever owns that guide.
 - `dtolnay/rust-toolchain` action SHAs untouched (same SHA, `# stable` comment); the
   action is pinned-by-SHA and takes the channel from the `toolchain:` input.
 
@@ -82,15 +80,25 @@ $ cd memdio-rs && /home/node/tmp/venv-msrv1920/bin/maturin build --release \
 That is the same command shape as the `build wheel (maturin, ...)` job in
 `.github/workflows/rust.yml` (`maturin build --release --interpreter "$PYTHON_INTERPRETER"`).
 
-zizmor 1.33.1, all three workflows:
+zizmor 1.33.1, all three workflows (re-run after the parity.yml fix):
 
 ```
 $ zizmor .github/workflows/ci.yml .github/workflows/parity.yml .github/workflows/rust.yml
 No findings to report. Good job! (4 suppressed)
 ```
 
-0 findings before and after the edit (the two changed lines only replace a toolchain
+0 findings before and after the edits (the changed lines only replace a toolchain
 string; action SHAs and permissions untouched).
+
+## Parity workflow test (parity.yml fix follow-up)
+
+The parity workflow's own `cargo test --locked --test byte_parity` step was run locally
+on 1.92.0 (the toolchain `rust-toolchain.toml` selects):
+
+```
+$ cd memdio-rs && cargo test --locked --test byte_parity
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
 
 ## Fresh-clone full suite (branch tip after the last edit)
 
@@ -122,7 +130,8 @@ Local only — nothing pushed, no tag, no release, no publish. Throwaway clone
 
 ## Outcome
 
-Pin raised to 1.92.0 in `rust-toolchain.toml`, `Cargo.toml` (MSRV) and `rust.yml`;
-cargo build/test and a maturin wheel are green on 1.92.0; zizmor 0 findings;
-fresh-clone suite matches baseline. Tests in `cargo test` are 115 passed total — the
-Python suite count is 3420/112/0. One local commit; nothing pushed.
+Pin raised to 1.92.0 in `rust-toolchain.toml`, `Cargo.toml` (MSRV), `rust.yml` and
+`parity.yml`; cargo build/test, a maturin wheel and the parity `byte_parity` test are
+green on 1.92.0; zizmor 0 findings; fresh-clone suite matches baseline. Tests in
+`cargo test` are 115 passed total — the Python suite count is 3420/112/0. Two local
+commits (initial pin + parity.yml follow-up); nothing pushed.
