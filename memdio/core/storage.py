@@ -21,6 +21,7 @@ import re
 import sqlite3
 import sys
 import threading
+import time
 import uuid
 from datetime import datetime, timedelta
 
@@ -53,9 +54,45 @@ SIMILARITY_THRESHOLD_EXTENDS = 0.50
 # created concurrently on the same database (e.g. many API worker threads, or
 # repeated first-use), independent connections race to switch to WAL and create
 # tables. Without serialization SQLite raises "database is locked". This is
-# process-local; cross-process init for the API server is already excluded by
-# the single-instance guard, and busy_timeout covers the CLI's best effort.
+# process-local; cross-process schema DDL waits out the writer via the
+# connection's busy_timeout, and the WAL-mode conversion itself is retried by
+# _switch_to_wal below (the conversion ignores busy_timeout).
 _INIT_LOCK = threading.Lock()
+
+# Upper bound (seconds) for waiting out a competing writer during the
+# first-run WAL-mode conversion. Matches the 30s busy_timeout the connection
+# uses for every other statement.
+_WAL_SWITCH_WAIT_S = 30.0
+
+
+def _switch_to_wal(conn):
+    """Switch a (possibly brand-new) database to WAL, retrying on lock.
+
+    Converting a not-yet-WAL database needs a momentary exclusive lock, and
+    SQLite reports "database is locked" *immediately* for the conversion when
+    another connection holds a write transaction — busy_timeout is honoured
+    for ordinary reads/writes/DDL but not for the journal-mode switch. Two
+    processes creating the same fresh store at once (concurrent first use of
+    the CLI) therefore used to fail for the loser with
+    sqlite3.OperationalError("database is locked") while the winner was still
+    building the schema — milliseconds away from its commit. Retrying for a
+    bounded time closes that window; once any process has converted the file
+    the PRAGMA is a no-op that cannot fail this way again, so behaviour for
+    existing databases is unchanged.
+    """
+    deadline = time.monotonic() + _WAL_SWITCH_WAIT_S
+    delay = 0.01
+    while True:
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as exc:
+            if "database is locked" not in str(exc).lower():
+                raise
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.25)
 
 
 def _locked(method):
@@ -323,7 +360,7 @@ class StorageManager:
             # Wait for a competing writer (up to 30s) instead of failing with
             # "database is locked". Set this before WAL initialization.
             self._conn.execute("PRAGMA busy_timeout=30000")
-            self._conn.execute("PRAGMA journal_mode=WAL")
+            _switch_to_wal(self._conn)
             self._conn.execute("PRAGMA synchronous=NORMAL")
             self._conn.execute("PRAGMA cache_size=-8000")
             self._conn.execute("PRAGMA mmap_size=67108864")

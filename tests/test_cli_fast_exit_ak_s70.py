@@ -201,8 +201,14 @@ def test_concurrent_cli_encodes_fast_exit(tmp_path):
     ids = []
     for w, p in enumerate(procs):
         out, err = p.communicate(timeout=300)
-        assert p.returncode == 0, f"worker {w} rc={p.returncode}: {err[-500:]}"
-        assert "Memory stored with ID: " in out, f"worker {w}: {out!r} {err[-500:]!r}"
+        assert p.returncode == 0, (
+            f"worker {w} rc={p.returncode}: stdout={out[-500:]!r} "
+            f"stderr={_real_stderr(err)[-500:]!r}"
+        )
+        assert "Memory stored with ID: " in out, (
+            f"worker {w} rc={p.returncode}: stdout={out!r} "
+            f"stderr={_real_stderr(err)[-500:]!r}"
+        )
         ids.append(out.split("Memory stored with ID: ")[1].strip().splitlines()[0])
     assert len(set(ids)) == 4
 
