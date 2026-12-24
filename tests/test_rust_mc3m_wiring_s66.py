@@ -378,6 +378,8 @@ def test_t2_cli_never_imports_memdio_rs_when_not_opted_in(
     )
     assert dec.returncode == 0, dec.stderr
     assert text in dec.stdout
+    # The post-decode run must not have attempted memdio_rs import either.
+    assert not log.exists() or log.read_text(encoding="utf-8") == "", log
 
 
 # ---------------------------------------------------------------------------
