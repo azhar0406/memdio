@@ -6,6 +6,7 @@ All notable changes to memdio are documented here.
 
 - CLI fast exit: `memdio` commands now close their SQLite connection, flush stdout/stderr and exit via `os._exit` with the same exit code (s67 proposal #6); output order, exit codes, committed rows and WAL consistency are unchanged.
 - `memdio/core/storage.py`: `_embed_model_is_cached` stays silent (returns `True`) when the FastEmbed model-registry lookup raises or finds no match, instead of falling back to `repo_id = model_name` which printed the `~67 MB` download notice on every run.
+- `memdio/core/storage.py`: relation + contradiction detection now share ONE `vector_full_scan` (identical relations, supersede flags and ids; s67 #4), and `store()` overlaps the embedding-model load on a background thread joined before embedding, falling back to the old synchronous order on any failure (s67 #2); details and timings in `plans/work-encode-fast-aj-s69.md`.
 
 ### Rust opt-in wired into the MC3M codec path (signal encode/decode only)
 - `memdio/core/multichannel.py` + `memdio_rs/_loader.py`: `MEMDIO_USE_RUST`
