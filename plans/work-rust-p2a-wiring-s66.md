@@ -1,8 +1,12 @@
 # Task AG (s66) — P2a part 1: wire `MEMDIO_USE_RUST` into the MC3M codec path (s55 Option A)
 
 - Repo: `/home/node/work/memdio`, branch `phase6-archive`. Local commit only; nothing
-  pushed/tagged/published. Native wheel built with maturin into a throwaway venv under
-  `/home/node/tmp/opencode/` only. Workflows untouched. Date: 2026-12-24.
+  pushed/tagged/published. The native wheel was built with maturin and INSTALLED into a
+  throwaway venv under `/home/node/tmp/opencode/` only; the built artifact itself landed
+  in the host's shared cargo target dir (`/home/node/cargo-target/wheels/
+  memdio_rs-0.1.0-cp311-cp311-manylinux_2_34_x86_64.whl`, because cargo config redirects
+  `target-dir`) — a future rebuild should pin `maturin build --out <throwaway>` so the
+  artifact also stays under `/home/node/tmp`. Workflows untouched. Date: 2026-12-24.
 - Design source: `plans/work-rust-optin-wiring-s55.md` §5 (Option A), test plan T1–T7.
   Context on the native crate: `plans/work-rust-core-proto-s59.md`.
 
@@ -102,10 +106,12 @@ which is why it never shadows the pure-Python `memdio_rs` fallback.
 
 ## Measurements — `memdio encode` end-to-end wall time (short text)
 
-What was timed: **subprocess wall-clock of `memdio encode "meeting at 3pm with Alice"`**
-(18-char text) from the venv console script, warm store (one prior encode in the same
-temp HOME warmed the SQLite schema and the embedding-model cache; the model itself is
-downloaded to the shared XDG cache before timing). The number therefore includes
+What was timed: **subprocess wall-clock of `memdio encode "meeting at 3pm with Alice
+(run i)"`** (25-char base text `meeting at 3pm with Alice` plus a ` (run i)` suffix per
+call) from the venv console script, per-backend fresh temp HOME. In each backend's loop
+the first call (i=1) is a discarded warm-up (it grows the SQLite schema and warms the
+embedding-model cache in the shared `XDG_CACHE_HOME`); calls i=2..6 are the 5 timed runs.
+The number therefore includes
 Python interpreter start + typer/imports + SQLite open + codec (Python or Rust) +
 soundfile FLAC encode + embedding load/forward + SQLite write/commit. NOT timed:
 codec-only micro-cost, decode, corpus-scale runs, cold first-download.
@@ -116,9 +122,10 @@ codec-only micro-cost, decode, corpus-scale runs, cold first-download.
 | `MEMDIO_USE_RUST=1` + wheel installed (Rust codec) | 5 | **682 ms** |
 
 Measured with a bash script (`/home/node/tmp/opencode/s66-timing.sh`): fresh temp HOME
-per backend, one discarded warm-up encode, then 5 timed encodes alternating unique 1-char
-suffixes (same 25-char text `memdio encode "meeting at 3pm with Alice (run N)"`),
-`XDG_CACHE_HOME` shared and warm (embedding model already downloaded). The wall number
+per backend, one sequential loop of six `memdio encode` calls appending the suffix
+` (run i)` (i = 1..6, same 25-char base text each call); iteration 1 is discarded as a
+warm-up, the median of iterations 2..6 (5 timed runs) is reported,
+`XDG_CACHE_HOME` shared across runs. The wall number
 covers: interpreter start, typer/memdio imports, SQLite open + schema, MC3M codec
 (Python or Rust), soundfile FLAC encode, fastembed model load + forward pass, and the
 SQLite insert/commit — i.e. the real `memdio encode` command, not codec-only micros.
@@ -151,6 +158,20 @@ runs, and cold model-download were not timed.
 - Targeted files (`test_rust_mc3m_wiring_s66`, `test_rust_loader_optin`,
   `test_docs_optin_wired`, `test_rust_extension`, `test_golden_decode`):
   75 passed / 1 skipped (opt-in unset); 92 passed / 2 skipped (opt-in set).
+
+### Reviewer fixes (follow-up commit on top of the original)
+
+Reviewer 4de9586f (`/home/node/tmp/opencode/review-task-ag.md`) requested docs/test-only
+corrections, applied in one follow-up commit: (1) README now installs the wheel maturin
+actually builds (`memdio_rs-*.whl`, module `memdio_rs_native`) with `--out` pinning the
+output dir, and the README guard asserts that exact name (rejecting the fictional
+`memdio_rs_native-*.whl`); (2) the loader docstring now states the true silence rules
+(no opt-in / self-check failure: silent; opt-in + missing extension: exactly one stderr
+warning); (3) this note corrected: timed text is 25 chars (` (run i)` suffix per call),
+the loop is sequential i=1..6 with iteration 1 discarded (not "alternating 1-char
+suffixes"), and the wheel-artifact path vs throwaway-venv install location are
+reconciled (shared cargo target dir, `--out` recommended going forward). No behavior
+change; no version bump; nothing pushed.
 
 ### CI result (fresh clone of branch tip, no native wheel)
 

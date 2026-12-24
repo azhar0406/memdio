@@ -102,6 +102,13 @@ def test_readme_says_optin_is_wired_and_how_to_get_the_wheel():
     assert "not on PyPI" in text or "not published" in text
     assert "maturin" in lowered
     assert "cargo build" in lowered or "maturin build" in lowered
+    # The install command must name the wheel maturin actually builds: the
+    # distribution is memdio_rs (module memdio_rs_native); there is no
+    # memdio_rs_native wheel file. Output must be pinned (--out) or taken from
+    # the path maturin prints, since the cargo target dir can be redirected.
+    assert "memdio_rs-*.whl" in text
+    assert "memdio_rs_native-*.whl" not in text
+    assert "--out" in text
     # The opt-in must be documented as inert without the wheel.
     assert "without the wheel" in lowered or "without it" in lowered
 

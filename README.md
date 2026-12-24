@@ -59,9 +59,14 @@ toolchain (`memdio-rs/rust-toolchain.toml`) like this:
 ```bash
 cd memdio-rs
 python -m pip install maturin
-maturin build --release                                  # -> target/wheels/*.whl
-python -m pip install target/wheels/memdio_rs_native-*.whl
+maturin build --release --out wheels   # --out pins the output dir (maturin prints it too)
+python -m pip install wheels/memdio_rs-*.whl
 ```
+
+The wheel's distribution name is `memdio_rs` (the Python module it installs is
+`memdio_rs_native`). `maturin build` defaults to a `wheels/` folder inside the
+cargo target directory — which a cargo config can redirect anywhere — hence the
+explicit `--out` above; alternatively install the wheel path maturin prints.
 
 `MEMDIO_USE_RUST=1` is now **wired** into memdio's codec path
 (`memdio/core/multichannel.py`): with that wheel installed, the opt-in set

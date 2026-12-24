@@ -16,12 +16,14 @@ module-import time **only when the opt-in is set**, and dispatches the MC3M
 text<->signal pipeline to the native ``encode_to_signal_py`` /
 ``decode_from_signal_py`` pair (through ``encode_signal`` / ``decode_signal``
 below) when the extension loads, is opted in and passes the MC3M self-check.
-Without the opt-in, or without the compiled extension, or after a self-check
-failure, the production path silently keeps using the pure-Python codec in
-``memdio.core.multichannel``. FLAC writing and the storage schema stay in
-Python either way. The legacy MEM3 ``encode``/``decode`` exports below are
-unchanged and remain the surface used by the benchmark harness and parity
-tests.
+Without the opt-in, or after a self-check failure, the production path stays
+silent and keeps using the pure-Python codec in ``memdio.core.multichannel``.
+With the opt-in set but the compiled extension missing, the fallback is NOT
+silent by design: the loader writes exactly ONE warning line to stderr (see
+below) before the pure-Python codec takes over. FLAC writing and the storage
+schema stay in Python either way. The legacy MEM3 ``encode``/``decode`` exports
+below are unchanged and remain the surface used by the benchmark harness and
+parity tests.
 
 The compiled extension is opt-in on purpose: memdio core must remain fully
 functional (and its public API / database format unchanged) when the native
