@@ -50,15 +50,36 @@ vs ~1.6 s warm (timings measured; see `bench-results/cold-start-0.3.0.md`).
 memdio prints a one-line notice on stderr before the download.
 
 The PyPI wheel is **pure-Python**: the Rust native extension
-(`memdio_rs_native`) ships only in a separate `memdio_rs-*.whl` built with
-maturin from `memdio-rs/` (see `docs/releases/v0.3.0/release-notes.md` and
-its [correction](docs/releases/v0.3.0/correction.md)).
-`memdio_rs._loader` implements a `MEMDIO_USE_RUST=1` opt-in when imported
-directly, but it is **not wired** into memdio's codec path yet: nothing in
-the `memdio` CLI, REST API, MCP server or `StorageManager` imports the
-loader, so `MEMDIO_USE_RUST=1` currently changes nothing for
-`memdio encode` / `memdio decode` (and the CLI prints no Rust warning).
-Storage always uses the bundled pure-Python codec. With semantic search
+(`memdio_rs_native`) is **not on PyPI** — it ships only as a separate wheel
+built from source with maturin (historical context:
+`docs/releases/v0.3.0/release-notes.md` and its
+[correction](docs/releases/v0.3.0/correction.md)). Build it with the pinned
+toolchain (`memdio-rs/rust-toolchain.toml`) like this:
+
+```bash
+cd memdio-rs
+python -m pip install maturin
+maturin build --release --out wheels   # --out pins the output dir (maturin prints it too)
+python -m pip install wheels/memdio_rs-*.whl
+```
+
+The wheel's distribution name is `memdio_rs` (the Python module it installs is
+`memdio_rs_native`). `maturin build` defaults to a `wheels/` folder inside the
+cargo target directory — which a cargo config can redirect anywhere — hence the
+explicit `--out` above; alternatively install the wheel path maturin prints.
+
+`MEMDIO_USE_RUST=1` is now **wired** into memdio's codec path
+(`memdio/core/multichannel.py`): with that wheel installed, the opt-in set
+(to any of `1` / `true` / `yes` / `on`) and the extension passing the codec
+self-check in `memdio_rs/_loader.py`, the text↔signal MC3M codec used by
+`memdio encode` / `memdio decode`, `StorageManager`, the REST API and the MCP
+server runs in Rust. FLAC writing and the SQLite storage schema stay pure
+Python, and stored blobs are byte-identical either way. **Without the wheel
+the opt-in does nothing**: memdio prints exactly one warning line on stderr
+(`memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed; using
+pure Python`) and keeps using the bundled pure-Python codec. Without the
+opt-in, memdio never imports the Rust packages and behaves exactly as before.
+With semantic search
 support: `pip install "memdio[search]"`.
 
 ### Install from source (development)

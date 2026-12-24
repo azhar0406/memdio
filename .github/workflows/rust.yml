@@ -1,8 +1,16 @@
 name: Rust
 
+permissions:
+  contents: read
+
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref != 'refs/heads/main' }}
 
 # Rust (pyo3) build and integration tests for the `memdio-rs` crate.
 #
@@ -19,27 +27,36 @@ on:
 # step in the `rust-wheel` job — it fails the build if the built extension either
 # has no undefined CPython symbols or has a DT_NEEDED dependency on libpython.
 # Do NOT claim it unconditionally here; the check is what makes it true.
+#
+# The `rust-wheel` matrix uses abstract OS labels [ubuntu-latest, macos-latest],
+# mapped via `runs-on` to ubicloud-standard-4 / avrea-macos-26-8-vcpu. macOS cells
+# run on every trigger (all branch pushes, pull requests, v* tags and manual
+# dispatch) by explicit decision; the Avrea spend is accepted. macOS cells are
+# non-blocking (continue-on-error keyed to the abstract matrix value). OS-gated
+# steps compare the abstract matrix value, never the concrete runner label.
 jobs:
   rust-test:
     name: cargo test (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ubicloud-standard-4
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: "1.85.0"
+          toolchain: "1.92.0"
 
       - name: Cargo test
         working-directory: memdio-rs
@@ -62,23 +79,35 @@ jobs:
 
   rust-wheel:
     name: build wheel (maturin, ${{ matrix.os }}, Python ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubicloud-standard-4' || 'avrea-macos-26-8-vcpu' }}
+
+    # macOS cells are non-blocking: Avrea macOS runners may be occasionally
+    # unavailable. Keep ubuntu cells blocking.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # macOS cells run on every trigger (all branch pushes, pull requests,
+        # v* tags and manual dispatch) by explicit decision; the Avrea spend is
+        # accepted. macOS cells stay non-blocking via continue-on-error.
+        os: ["ubuntu-latest", "macos-latest"]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Verify Python interpreter matches matrix
         id: python-guard
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
         shell: bash
         run: |
           # Guard: fail fast if setup-python did not deliver the interpreter
@@ -87,7 +116,7 @@ jobs:
           # maturin would happily build a wheel for the wrong Python while the
           # job still looks green -- exactly the silent under-production that
           # shrank 8 matrix cells to 2 distinct wheels.
-          expected="${{ matrix.python-version }}"
+          expected="$MATRIX_PYTHON_VERSION"
           actual="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
           if [ "$actual" != "$expected" ]; then
             echo "FAIL: interpreter is Python $actual, matrix requested Python $expected"
@@ -98,9 +127,9 @@ jobs:
           echo "Using verified interpreter: $interpreter (Python $actual)"
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: "1.85.0"
+          toolchain: "1.92.0"
 
       - name: Install maturin
         run: python -m pip install --upgrade pip maturin
@@ -112,7 +141,9 @@ jobs:
         # maturin always builds against the interpreter the matrix requested.
         # The artifact is checked for the extension-module convention by the
         # step below — see it rather than this comment.
-        run: (cd memdio-rs && maturin build --release --interpreter "${{ steps.python-guard.outputs.interpreter }}")
+        env:
+          PYTHON_INTERPRETER: ${{ steps.python-guard.outputs.interpreter }}
+        run: (cd memdio-rs && maturin build --release --interpreter "$PYTHON_INTERPRETER")
 
       - name: Assert wheel tag matches matrix Python
         # Fail closed if the produced wheel does not carry the cp<major><minor>
@@ -120,10 +151,12 @@ jobs:
         # dots from the matrix value (e.g. "3.13" -> cp313) and require a
         # matching wheel file to exist; without this a wrong-Python build could
         # still produce a wheel that passes the link-invariant check below.
+        env:
+          MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="cp${{ matrix.python-version }}"; tag="${tag//./}"
+          tag="cp${MATRIX_PYTHON_VERSION}"; tag="${tag//./}"
           shopt -s nullglob
           wheels=(memdio-rs/target/wheels/memdio_rs-*-${tag}-*.whl)
           shopt -u nullglob
@@ -138,7 +171,9 @@ jobs:
         # to `readelf` and making the pipeline exit 141 under `pipefail` — a false
         # failure that would break a correct wheel. The glob array + `find -print
         # -quit` avoid `ls | head` / `find | head` the same way.
-        if: runner.os == 'Linux'
+        # Gated on the ABSTRACT matrix value (ubuntu-latest), not the concrete
+        # runner label — the `runs-on` mapping selects the ubicloud runner.
+        if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           set -euo pipefail
@@ -180,7 +215,9 @@ jobs:
         # END-blocks read all input — no `grep -q`/`head` early exit, so no
         # SIGPIPE (exit 141) under `pipefail`. The glob array + `find -print
         # -quit` avoid `ls | head` / `find | head` the same way.
-        if: runner.os == 'macOS'
+        # Gated on the ABSTRACT matrix value (macos-latest), not the concrete
+        # runner label — the `runs-on` mapping selects the Avrea macOS runner.
+        if: matrix.os == 'macos-latest'
         shell: bash
         run: |
           set -euo pipefail
@@ -223,3 +260,155 @@ jobs:
           fi
 
           echo "PASS: $WHEEL — undefined CPython symbols present, no Python.framework/libpython dependency"
+
+  native-optin:
+    # Task AI (s68): build the native wheel and run the AG opt-in (MEMDIO_USE_RUST)
+    # wiring + golden parity tests. BLOCKING on purpose (no continue-on-error):
+    # without this job the wiring tests skip silently in CI. The wheel is built
+    # and installed only into a throwaway venv; nothing is published or uploaded.
+    name: native opt-in tests (Python 3.12, Rust 1.92.0)
+    runs-on: ubicloud-standard-4
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: "1.92.0"
+
+      - name: Verify Python 3.12 and Rust 1.92.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_py="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          if [ "$actual_py" != "3.12" ]; then
+            echo "FAIL: expected Python 3.12, got $actual_py"
+            exit 1
+          fi
+          actual_rust="$(rustc --version)"
+          case "$actual_rust" in
+            "rustc 1.92.0 "*) echo "Using $actual_rust" ;;
+            *) echo "FAIL: expected rustc 1.92.0, got $actual_rust"; exit 1 ;;
+          esac
+          echo "Using Python $actual_py at $(python -c 'import sys; print(sys.executable)')"
+
+      - name: Create throwaway venv, install maturin, build wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          VENV="${RUNNER_TEMP}/native-optin-venv"
+          WHEELS="${RUNNER_TEMP}/native-optin-wheels"
+          python -m venv "$VENV"
+          "$VENV/bin/python" -V
+          "$VENV/bin/python" -m pip install --upgrade pip maturin
+          mkdir -p "$WHEELS"
+          (cd memdio-rs && "$VENV/bin/maturin" build --release \
+            --interpreter "$VENV/bin/python" --out "$WHEELS")
+
+      - name: Install wheel and repo into venv
+        shell: bash
+        run: |
+          set -euo pipefail
+          VENV="${RUNNER_TEMP}/native-optin-venv"
+          WHEELS="${RUNNER_TEMP}/native-optin-wheels"
+          shopt -s nullglob
+          wheels=("$WHEELS"/memdio_rs-*-cp312-*.whl)
+          shopt -u nullglob
+          [ ${#wheels[@]} -gt 0 ] || { echo "FAIL: no cp312 memdio_rs wheel in $WHEELS"; exit 1; }
+          echo "Installing ${wheels[0]}"
+          "$VENV/bin/python" -m pip install "${wheels[0]}"
+          "$VENV/bin/python" -m pip install -e '.[search,dev]'
+          "$VENV/bin/python" -c "import memdio_rs_native as n; print('native module:', n.__file__)"
+
+      - name: Native opt-in tests (MEMDIO_USE_RUST=1)
+        env:
+          MEMDIO_USE_RUST: "1"
+          MEMDIO_PARITY_REQUIRE: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          VENV="${RUNNER_TEMP}/native-optin-venv"
+          JUNIT="${RUNNER_TEMP}/native-optin-junit.xml"
+          "$VENV/bin/python" -m pytest -q -rs \
+            tests/test_rust_mc3m_wiring_s66.py \
+            tests/test_rust_loader_optin.py \
+            tests/test_docs_optin_wired.py \
+            tests/test_rust_loader_selfcheck.py \
+            tests/test_golden_decode.py \
+            tests/test_native_python_byte_parity.py \
+            tests/test_codec_parity_matrix.py \
+            tests/test_codec_determinism.py \
+            tests/test_loader_pipeline_parity.py \
+            --junitxml="$JUNIT"
+          "$VENV/bin/python" - "$JUNIT" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse(sys.argv[1]).getroot()
+          cases = list(root.iter("testcase"))
+          assert cases, "no tests collected"
+          assert not list(root.iter("failure")), "test failures present"
+          assert not list(root.iter("error")), "test errors present"
+
+          def module_cases(module):
+              return [
+                  c for c in cases
+                  if c.get("classname", "").split(".")[-1] == module
+              ]
+
+          required = [
+              "test_rust_mc3m_wiring_s66",
+              "test_rust_loader_optin",
+              "test_docs_optin_wired",
+              "test_rust_loader_selfcheck",
+              "test_golden_decode",
+              "test_native_python_byte_parity",
+              "test_codec_parity_matrix",
+              "test_codec_determinism",
+              "test_loader_pipeline_parity",
+          ]
+          for module in required:
+              got = module_cases(module)
+              assert got, f"no tests ran for {module}"
+              print(f"{module}: {len(got)} tests")
+
+          wiring = module_cases("test_rust_mc3m_wiring_s66")
+          assert len(wiring) >= 40, len(wiring)
+          skipped = [c for c in wiring if c.find("skipped") is not None]
+          assert not skipped, f"native wiring tests skipped: {len(skipped)}"
+
+          names = {c.get("name") for c in wiring}
+          for name in (
+              "test_t3_native_active_under_optin_and_silent_cli",
+              "test_t5_cli_byte_parity_and_cross_decode",
+          ):
+              assert name in names, f"missing {name}"
+          t4 = [
+              c for c in wiring
+              if c.get("name", "").startswith("test_t4_native_golden_parity")
+          ]
+          assert len(t4) >= 16, len(t4)
+          assert not [c for c in t4 if c.find("skipped") is not None], (
+              "T4 golden parity tests skipped"
+          )
+
+          for module in (
+              "test_native_python_byte_parity",
+              "test_codec_parity_matrix",
+              "test_codec_determinism",
+          ):
+              skipped = [
+                  c for c in module_cases(module)
+                  if c.find("skipped") is not None
+              ]
+              assert not skipped, f"{module} skipped {len(skipped)} tests"
+          print(f"native opt-in gate OK: {len(cases)} tests, 0 failures, 0 errors")
+          PY

@@ -1,0 +1,37 @@
+# PEP 621 metadata for the `memdio_rs` native extension wheel (built by maturin).
+# Metadata-only file: every field here mirrors `Cargo.toml` (the single source
+# of truth) and adds the two fields Cargo.toml cannot express, `requires-python`
+# and `classifiers`, which maturin otherwise leaves out of the wheel METADATA
+# (proven with maturin 1.17.0: Cargo-only builds emit no Requires-Python and no
+# Classifier lines). The version below MUST match `[package] version` in
+# Cargo.toml; maturin hard-errors on a mismatch, so drift fails closed.
+# `readme` points at README.md, which maturin already embeds implicitly when
+# this file is absent — spelled out here for PyPI reviewability.
+
+[build-system]
+requires = ["maturin>=1.17,<2"]
+build-backend = "maturin"
+
+[project]
+name = "memdio-rs"
+version = "0.1.0"
+description = "Rust re-implementation of memdio's core codecs: zlib, Reed-Solomon ECC, CRC32 and frequency-encode/decode to FLAC audio. Pure Python fallback when the compiled extension is unavailable."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries",
+]

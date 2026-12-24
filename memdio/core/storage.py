@@ -267,16 +267,20 @@ def _embed_model_is_cached(model_name: str) -> bool:
         from fastembed.common.utils import define_cache_dir
         from huggingface_hub.file_download import repo_folder_name
 
-        repo_id = model_name
+        repo_id = None
         try:
             for entry in TextEmbedding.list_supported_models():
                 if str(entry.get("model", "")).lower() == model_name.lower():
-                    hf_source = (entry.get("sources") or {}).get("hf")
-                    if hf_source:
-                        repo_id = hf_source
+                    repo_id = (entry.get("sources") or {}).get("hf")
                     break
-        except Exception:  # noqa: BLE001 - fall back to the model name
-            pass
+        except Exception:  # noqa: BLE001 - registry lookup failure: stay silent
+            return True
+        if not repo_id:
+            # No registry match for the model name: cannot resolve the cache
+            # folder, so rather than guessing (which would always report
+            # "not cached" and print the download notice on every run), treat
+            # it as cached and stay silent.
+            return True
 
         cache_dir = define_cache_dir(None)
         folder = repo_folder_name(repo_id=repo_id, repo_type="model")
@@ -472,14 +476,18 @@ class StorageManager:
                 logger.warning("Embedding model unavailable, disabling semantic features: %s", e)
                 raise RuntimeError("embedding model unavailable") from e
         return self._embedder
-
     def _embed(self, text: str) -> list[float]:
         model = self._get_embedder()
         vec = list(model.embed([text]))[0]
         return vec.tolist()
 
-    def _find_similar(self, embedding: list[float], threshold: float, limit: int = 5, exclude_id: str | None = None) -> list[dict]:
-        """Find memories with cosine similarity above threshold."""
+    def _vector_scan(self, embedding: list[float], fetch: int, exclude_id: str | None = None) -> list[dict]:
+        """One vector_full_scan: top ``fetch`` rows by distance, scan order.
+
+        Self (``exclude_id``) is dropped and cosine distance is converted to
+        similarity. Row dicts have the same shape as _find_similar results,
+        which is a plain threshold+limit filter over this list.
+        """
         if not self._has_vector:
             return []
 
@@ -490,30 +498,38 @@ class StorageManager:
                 JOIN memories m ON m.rowid = v.rowid
                 WHERE m.is_current = 1
                 ORDER BY v.distance""",
-            (query_vec, limit + 5),  # fetch extra to account for filtering
+            (query_vec, fetch),  # fetch extra to account for filtering
         ).fetchall()
 
-        results = []
+        out = []
         for r in rows:
-            similarity = 1.0 - r[3]
-            if similarity >= threshold and r[0] != exclude_id:
-                results.append({
-                    "id": r[0], "content": r[1], "created_at": r[2],
-                    "similarity": similarity,
-                })
+            if r[0] == exclude_id:
+                continue
+            out.append({
+                "id": r[0], "content": r[1], "created_at": r[2],
+                "similarity": 1.0 - r[3],
+            })
+        return out
+
+    @staticmethod
+    def _band_matches(candidates: list[dict], threshold: float, limit: int) -> list[dict]:
+        """First ``limit`` candidates in scan order with similarity >= threshold."""
+        results = []
+        for mem in candidates:
+            if mem["similarity"] >= threshold:
+                results.append(mem)
                 if len(results) >= limit:
                     break
         return results
 
-    def _detect_contradictions(self, new_id: str, new_embedding: list[float], new_content: str):
-        """Mark old memories as superseded if new memory contradicts them."""
-        # Skip very short content — too generic to meaningfully contradict
-        if len(new_content.strip()) < 50:
-            return
-
-        similar = self._find_similar(
-            new_embedding, SIMILARITY_THRESHOLD_CONTRADICTION, limit=3, exclude_id=new_id,
+    def _find_similar(self, embedding: list[float], threshold: float, limit: int = 5, exclude_id: str | None = None) -> list[dict]:
+        """Find memories with cosine similarity above threshold."""
+        return self._band_matches(
+            self._vector_scan(embedding, fetch=limit + 5, exclude_id=exclude_id),
+            threshold, limit,
         )
+
+    def _apply_contradictions(self, new_id: str, new_content: str, similar: list[dict]):
         for mem in similar:
             # High similarity but different content = update/contradiction
             if mem["content"].strip() != new_content.strip():
@@ -528,11 +544,7 @@ class StorageManager:
                 )
                 logger.info("Memory %s supersedes %s", new_id, mem["id"])
 
-    def _detect_relations(self, new_id: str, new_embedding: list[float]):
-        """Detect 'extends' relations with moderately similar memories."""
-        similar = self._find_similar(
-            new_embedding, SIMILARITY_THRESHOLD_EXTENDS, limit=3, exclude_id=new_id,
-        )
+    def _apply_extends(self, new_id: str, similar: list[dict]):
         for mem in similar:
             if mem["similarity"] < SIMILARITY_THRESHOLD_CONTRADICTION:
                 # Moderate similarity = extends (not contradiction)
@@ -540,6 +552,45 @@ class StorageManager:
                     "INSERT OR IGNORE INTO memory_relations (source_id, target_id, relation_type) VALUES (?, ?, 'extends')",
                     (new_id, mem["id"]),
                 )
+
+    def _detect_contradictions(self, new_id: str, new_embedding: list[float], new_content: str):
+        """Mark old memories as superseded if new memory contradicts them."""
+        # Skip very short content — too generic to meaningfully contradict
+        if len(new_content.strip()) < 50:
+            return
+
+        self._apply_contradictions(new_id, new_content, self._find_similar(
+            new_embedding, SIMILARITY_THRESHOLD_CONTRADICTION, limit=3, exclude_id=new_id,
+        ))
+
+    def _detect_relations(self, new_id: str, new_embedding: list[float]):
+        """Detect 'extends' relations with moderately similar memories."""
+        self._apply_extends(new_id, self._find_similar(
+            new_embedding, SIMILARITY_THRESHOLD_EXTENDS, limit=3, exclude_id=new_id,
+        ))
+
+    def _detect_relations_and_contradictions(self, new_id: str, new_embedding: list[float], new_content: str):
+        """Both detections off ONE vector scan (s67 proposal #4).
+
+        The two original scans were the same query with the same window (top
+        3 + 5 rows, distance-ordered), so filtering this single scan's rows by
+        similarity band yields identical candidates and identical writes:
+        contradictions = first 3 rows with similarity >= CONTRADICTION,
+        extends = first 3 rows with similarity >= EXTENDS (rows >= CONTRADICTION
+        are still skipped at write time, exactly as before). Short texts (<50
+        chars) skip only the contradiction band, as before.
+        """
+        candidates = self._vector_scan(
+            new_embedding, fetch=3 + 5, exclude_id=new_id,  # same window each _find_similar used
+        )
+        # Skip very short content — too generic to meaningfully contradict
+        if len(new_content.strip()) >= 50:
+            self._apply_contradictions(new_id, new_content, self._band_matches(
+                candidates, SIMILARITY_THRESHOLD_CONTRADICTION, 3,
+            ))
+        self._apply_extends(new_id, self._band_matches(
+            candidates, SIMILARITY_THRESHOLD_EXTENDS, 3,
+        ))
 
     @_locked
     def close(self):
@@ -609,8 +660,7 @@ class StorageManager:
         # Detect contradictions and relations (after commit so the new memory is visible).
         # Skippable for bulk ingestion, where per-store O(n) scans become O(n^2).
         if detect and embedding is not None:
-            self._detect_contradictions(mem_id, embedding, content)
-            self._detect_relations(mem_id, embedding)
+            self._detect_relations_and_contradictions(mem_id, embedding, content)
             self._conn.commit()
 
         logger.info("Stored memory %s (%d bytes text, %d bytes FLAC)", mem_id, len(content), len(flac_blob))

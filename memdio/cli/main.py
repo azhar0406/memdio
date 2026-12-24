@@ -1,13 +1,118 @@
 import os
+import sys
 import typer
 from typing import Optional
 
-app = typer.Typer()
+# Storages opened by this CLI process, in creation order. The fast-exit
+# wrapper closes every one of them (SQLite connection included) before
+# calling os._exit so WAL pages are checkpointed and locks released.
+_ACTIVE_STORAGES = []
 
 
 def _get_storage():
     from memdio.core.storage import StorageManager
-    return StorageManager()
+    storage = StorageManager()
+    _ACTIVE_STORAGES.append(storage)
+    return storage
+
+
+def _close_active_storages():
+    storages = list(_ACTIVE_STORAGES)
+    _ACTIVE_STORAGES.clear()
+    for storage in reversed(storages):
+        close = getattr(storage, "close", None)
+        if close is not None:
+            try:
+                close()
+            except Exception:
+                pass
+
+
+def _flush_streams():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+
+
+def _fast_exit(code=0):
+    """Close SQLite connections, flush stdio, then exit without teardown."""
+    _close_active_storages()
+    _flush_streams()
+    os._exit(code)
+
+
+# Set to False by long-running server commands (mcp, serve) whose SQLite
+# connections are owned by other modules; they keep normal interpreter
+# teardown instead of the fast os._exit path.
+_FAST_EXIT_ENABLED = True
+
+
+def _disable_fast_exit():
+    global _FAST_EXIT_ENABLED
+    _FAST_EXIT_ENABLED = False
+
+
+def _is_standalone_invocation(args, kwargs):
+    """Return whether click/typer was called in standalone (process-exit) mode."""
+    if "standalone_mode" in kwargs:
+        return bool(kwargs["standalone_mode"])
+    # click BaseCommand.main(args, prog_name, complete_var, standalone_mode, ...)
+    if len(args) >= 4:
+        return bool(args[3])
+    return True
+
+
+class _FastExitTyper(typer.Typer):
+    """Typer app that uses fast exit only for real standalone CLI invocations.
+
+    - ``standalone_mode=False`` callers (programmatic embedding, tests) get the
+      normal Typer return/exception contract: no os._exit, no forced cleanup,
+      the return value / handled exit code is returned to the caller.
+    - ``mcp`` and ``serve`` disable fast exit (their SQLite connections are
+      owned by mcp/server.py and api/server.py), so they exit through normal
+      interpreter teardown.
+    - All other standalone console invocations (``memdio``, ``python -m
+      memdio.cli.main``, ``app()``) close SQLite, flush streams and os._exit.
+    - CliRunner/in-process tests call ``app.main(...)`` directly, bypassing
+      ``__call__``, so they keep normal return/exception semantics.
+    """
+
+    def __call__(self, *args, **kwargs):
+        global _FAST_EXIT_ENABLED
+        _FAST_EXIT_ENABLED = True
+        if not _is_standalone_invocation(args, kwargs):
+            return super().__call__(*args, **kwargs)
+        try:
+            result = super().__call__(*args, **kwargs)
+        except SystemExit as exc:
+            if not _FAST_EXIT_ENABLED:
+                raise
+            code = exc.code
+            if code is None:
+                code = 0
+            elif not isinstance(code, int):
+                try:
+                    print(code, file=sys.stderr)
+                except Exception:
+                    pass
+                code = 1
+            _fast_exit(code)
+        except BaseException:
+            # Unexpected error / KeyboardInterrupt: clean up, flush, and let
+            # the interpreter report/exit as it did before.
+            _close_active_storages()
+            _flush_streams()
+            raise
+        if not _FAST_EXIT_ENABLED:
+            return result
+        if isinstance(result, int):
+            _fast_exit(result)
+        _fast_exit(0)
+
+
+app = _FastExitTyper()
 
 
 @app.command()
@@ -243,6 +348,9 @@ def semantic_search(
 @app.command()
 def mcp():
     """Start MCP server for Claude Desktop (stdio transport)"""
+    # Server-owned SQLite connection (memdio.mcp.server) is not tracked by
+    # _ACTIVE_STORAGES: keep normal interpreter teardown for this command.
+    _disable_fast_exit()
     import asyncio
     import sys
     from memdio.mcp.server import run_mcp_server
@@ -263,6 +371,9 @@ def serve(
     exits cleanly instead of opening the database a second time (the direct
     cause of the "database is locked" failures).
     """
+    # API server owns cached per-user StorageManager connections outside
+    # _ACTIVE_STORAGES: keep normal interpreter teardown for this command.
+    _disable_fast_exit()
     import uvicorn
     from memdio.api.lock import SingleInstance, SingleInstanceError
     from memdio.api.server import app as api_app

@@ -183,7 +183,7 @@ def test_native_distribution_is_separate_from_fallback(monkeypatch):
 
 _RUST_FALLBACK_WARNING = (
     "memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed;"
-    " using pure Python (the opt-in is NOT wired into memdio's codec path yet)\n"
+    " using pure Python\n"
 )
 
 

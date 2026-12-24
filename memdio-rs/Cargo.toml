@@ -5,7 +5,7 @@ edition = "2021"
 # MSRV contract: must match rust-toolchain.toml and both CI workflows.
 # Approved exception to the former 1.79 pin (vote v1797491336, option A):
 # pyo3 0.29 (RUSTSEC-2026-0176/0177 fix) declares rust-version = 1.83.
-rust-version = "1.85"
+rust-version = "1.92"
 description = "Rust re-implementation of memdio's core codecs: zlib, Reed-Solomon ECC, CRC32 and frequency-encode/decode to FLAC audio. Pure Python fallback when the compiled extension is unavailable."
 license = "MIT"
 authors = ["Azhar <azhar.saec@gmail.com>"]

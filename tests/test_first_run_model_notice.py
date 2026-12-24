@@ -161,3 +161,63 @@ def test_notice_only_on_cold_cache_then_silent(tmp_path, monkeypatch, capsys):
         assert NOTICE not in cap2.err
     finally:
         storage.close()
+
+
+def test_registry_lookup_exception_stays_silent(tmp_path, monkeypatch, capsys):
+    """``list_supported_models()`` raising -> treat as cached, no notice.
+
+    No network: the lookup is made to raise, so the cache folder is never
+    resolved and the probe returns True before touching disk.
+    """
+
+    class _ExplodingTextEmbedding:
+        def __init__(self, model_name, *args, **kwargs):
+            self.model_name = model_name
+
+        @classmethod
+        def list_supported_models(cls):
+            raise RuntimeError("simulated registry failure")
+
+        def embed(self, texts):
+            for _ in texts:
+                yield [0.0] * 384
+
+    cache = tmp_path / "fe-cache"  # empty -> would be "not cached" normally
+    monkeypatch.setenv("FASTEMBED_CACHE_PATH", str(cache))
+    monkeypatch.setattr(fastembed, "TextEmbedding", _ExplodingTextEmbedding)
+
+    from memdio.core import storage as storage_mod
+
+    assert storage_mod._embed_model_is_cached(DEFAULT_EMBED_MODEL) is True
+    captured = capsys.readouterr()
+    assert NOTICE not in captured.err
+
+
+def test_registry_no_match_stays_silent(tmp_path, monkeypatch, capsys):
+    """Model name absent from the registry -> treat as cached, no notice.
+
+    No network: the registry returns a list with no matching entry, so the
+    probe returns True without resolving a cache folder.
+    """
+
+    class _NoMatchTextEmbedding:
+        def __init__(self, model_name, *args, **kwargs):
+            self.model_name = model_name
+
+        @classmethod
+        def list_supported_models(cls):
+            return [{"model": "some/other-model", "sources": {"hf": "x/y"}}]
+
+        def embed(self, texts):
+            for _ in texts:
+                yield [0.0] * 384
+
+    cache = tmp_path / "fe-cache"  # empty -> would be "not cached" normally
+    monkeypatch.setenv("FASTEMBED_CACHE_PATH", str(cache))
+    monkeypatch.setattr(fastembed, "TextEmbedding", _NoMatchTextEmbedding)
+
+    from memdio.core import storage as storage_mod
+
+    assert storage_mod._embed_model_is_cached(DEFAULT_EMBED_MODEL) is True
+    captured = capsys.readouterr()
+    assert NOTICE not in captured.err

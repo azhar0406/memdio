@@ -549,3 +549,56 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
 - **Remedy:** always **check for leftover `opencode serve --service` / watch processes before any
   restart** so stale workers are reaped before a fresh start. Local commit only; no push/tag
   (U2–U5, U9, U10 untouched).
+
+## USER ACTION — D-025 (2026-12-23, explicit): v0.3.2 release executed by USER (U2–U5 complete)
+- **U2–U5 — EXECUTED by USER (2026-12-23); recorded here, not re-run by the agent.** **U2:** merged
+  to `main` at **`422c387`**. **U3:** annotated tag **`v0.3.2`**. **U4:** GitHub Release
+  **`v0.3.2`** published with assets `memdio-0.3.2-py3-none-any.whl`, `memdio-0.3.2.tar.gz` and
+  `SHA256SUMS.txt` (wheel sha256 `8e13aa5425ca022eae1418cf30151f18df1344dbd2fbd26e070cc1fd1eccf526`,
+  sdist sha256 `02eb59ecaca69bce7871036ebac755d0b672b000e540d57d4eea9cbb95f634ab`). **U5:** **memdio
+  0.3.2 published to PyPI** with both files. **v0.3.1 remains an unpublished tag.** Agents performed
+  **no** release step; merge, tag, release and PyPI remain user-only (U2–U5). Recorded 2026-12-23
+  on explicit user instruction; local commit only, no push/tag by the agent.
+
+## DECISION — D-026 (2026-12-24): Rust port approved to start; MSRV raised to 1.92.0 in one step; distribution pip-hybrid first (s60 decisions 1–8)
+- **1 — Port APPROVED TO START (USER FINAL, 2026-12-24).** The Rust port in
+  `plans/work-rust-port-plan-s60.md` is cleared to begin. This closes s60
+  decision 1 and s52 §6's conditional GO for the read+write paths.
+- **2 — MSRV RAISED TO 1.92.0 IN ONE STEP (USER FINAL, 2026-12-24).** The pin in
+  `rust-toolchain.toml` is raised from 1.85.0 to **1.92.0** now, in a single
+  step, not phased. `rusqlite 0.44` needs 1.89 (already exceeds 1.85) so a
+  phased 1.85→1.92 pin was not viable; s59 built the core prototype on default
+  rustc 1.100.1, not on the 1.85 pin.
+- **5 — DISTRIBUTION ORDER: pip-hybrid FIRST, STANDALONE BINARY LATER (USER
+  FINAL, 2026-12-24).** The s60 §4a pip-hybrid wiring (s55 Option A, milestone
+  **P2a**) ships before the standalone binary (s60 §4b/P3). This reorders the
+  s60 milestones so P2a precedes the standalone-binary P3.
+- **3 — FLAC encoder `rusty_flac` 0.7.1, pinned exactly, behind a small
+  FLAC-interface, with source review before pinning.**
+  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
+  s54 measured both `flacenc` 0.5.1 and `rusty_flac` 0.7.1 (200/200 round-trip);
+  s59 selected `rusty_flac 0.7.1`, pinned exactly, behind a small
+  FLAC-interface boundary so the encoder can be swapped without touching
+  storage/codec layers. Source review required before the final pin.
+- **4 — ort version deferred to the binary phase, then rc.15 with re-measurement.**
+  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
+  s60 decision 4: the `ort` pin is deferred until the no-Python binary phase
+  (P3), then **rc.15** is chosen with a re-measurement of the cross-runtime
+  embedding delta (s60 §8.2, §8.8).
+- **6 — brute-force in-tree cosine instead of sqliteai-vector, revisit near 20k rows.**
+  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
+  s60 decision 6: keep the brute-force in-tree cosine, bypassing the
+  Apache-2.0 `sqliteai-vector` extension, and revisit an ANN index around
+  20,000 rows.
+- **7 — MCP and HTTP stay in Python.**
+  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
+  s60 decision 7: leave `rmcp` (MCP) and `axum` (HTTP) in Python; they are not
+  ported in P1–P3.
+- **8 — accept the cross-runtime embedding delta only after a recall test.**
+  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
+  s60 decision 8: accept the `ort`/Python embedding delta only once a recall
+  test shows identical top-5 on about 100 real queries, before the no-Python
+  binary ships.
+- Recorded 2026-12-24 by the decision-record task on explicit user instruction;
+  local commit only, no push/tag by the agent. Final items (1, 2, 5) are user
+  decisions; items (3, 4, 6, 7, 8) are provisional pending that confirmation.

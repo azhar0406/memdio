@@ -18,6 +18,7 @@ tones in a single time slot. This gives ~3x throughput vs single-channel.
 Still uses the same zlib + Reed-Solomon + CRC32 header pipeline.
 """
 
+import os
 import struct
 import zlib
 
@@ -42,6 +43,24 @@ CHANNELS = [
 BITS_PER_CHANNEL = 6  # 64 frequency slots per channel
 VALUES_PER_CHANNEL = 2 ** BITS_PER_CHANNEL  # 64
 BYTES_PER_SLOT = 3  # 24 bits = 3 bytes per time slot
+
+# ``MEMDIO_USE_RUST`` opt-in for the MC3M codec path (s55 Option A). The
+# environment variable is read ONCE, at module import time, with the exact
+# same truthy vocabulary as ``memdio_rs._loader`` ("1", "true", "yes", "on").
+# When the opt-in is NOT set, memdio never touches ``memdio_rs`` at all —
+# no import, no warning, identical behaviour to the pre-opt-in code. When it
+# IS set, the loader decides whether the native codec is trusted (extension
+# importable + self-checks passed); the loader package itself being absent or
+# broken must never break the codec, so any import failure silently keeps the
+# pure-Python codec below.
+_USE_RUST = os.environ.get("MEMDIO_USE_RUST", "").strip().lower() in ("1", "true", "yes", "on")
+
+_rust_loader = None
+if _USE_RUST:
+    try:
+        from memdio_rs import _loader as _rust_loader  # noqa: F401
+    except Exception:  # noqa: BLE001 - optional accelerator, never fatal
+        _rust_loader = None
 
 
 class MultiChannelEncoder:
@@ -185,8 +204,39 @@ class MultiChannelEncoder:
             result.extend(bits.to_bytes(BYTES_PER_SLOT, "big"))
         return bytes(result[:total_bytes])
 
+    def _rust_mc3m_active(self) -> bool:
+        """True only when the native MC3M codec can serve this encoder exactly.
+
+        The native codec hard-codes its DSP geometry (48 kHz sample rate,
+        960-sample slots — see ``memdio_rs._loader.mc3m_dsp_params``), so an
+        instance with non-default parameters (e.g. decoding a blob recorded
+        at another sample rate) keeps using the pure-Python codec even under
+        the opt-in.
+        """
+        if _rust_loader is None or _rust_loader.mc3m_backend() != "rust":
+            return False
+        dsp = _rust_loader.mc3m_dsp_params()
+        return bool(
+            dsp is not None
+            and self.sample_rate == dsp[0]
+            and self.segment_length == dsp[1]
+        )
+
     def encode(self, text: str) -> np.ndarray:
-        """Encode text to multi-channel audio signal."""
+        """Encode text to multi-channel audio signal.
+
+        Under the ``MEMDIO_USE_RUST`` opt-in — and only when the native
+        extension loaded, passed its self-checks and this instance's geometry
+        matches the native DSP constants — the MC3M pipeline runs natively.
+        Otherwise the pure-Python reference below runs, byte-identical to the
+        pre-opt-in behaviour (the default path is unchanged).
+        """
+        if self._rust_mc3m_active():
+            return _rust_loader.encode_signal(text)
+        return self._encode_python(text)
+
+    def _encode_python(self, text: str) -> np.ndarray:
+        """Pure-Python MC3M reference encoder (see ``encode``)."""
         data = self._prepare_data(text)
         slots = self._bytes_to_slots(data)
 
@@ -217,6 +267,23 @@ class MultiChannelEncoder:
 
     def decode(self, signal: np.ndarray) -> str:
         """Decode multi-channel audio signal back to text.
+
+        Dispatch rules are the exact mirror of ``encode``: native when the
+        opt-in is active, the extension passed its self-checks and this
+        instance's geometry matches the native DSP constants; the pure-Python
+        reference otherwise. A native decode failure surfaces as
+        ``DecodeError`` (a ``ValueError`` subclass), the same contract the
+        Python decoder enforces for corrupt/unrecoverable payloads.
+        """
+        if self._rust_mc3m_active():
+            try:
+                return _rust_loader.decode_signal(signal)
+            except Exception as exc:  # noqa: BLE001 - map codec errors to DecodeError
+                raise DecodeError(f"unrecoverable/corrupt memory blob (rust): {exc}") from exc
+        return self._decode_python(signal)
+
+    def _decode_python(self, signal: np.ndarray) -> str:
+        """Pure-Python MC3M reference decoder (see ``decode``).
 
         The FFT is evaluated on a zero-padded segment so its frequency resolution
         is finer than the 6-bit value step within each channel. At the default
