@@ -267,16 +267,20 @@ def _embed_model_is_cached(model_name: str) -> bool:
         from fastembed.common.utils import define_cache_dir
         from huggingface_hub.file_download import repo_folder_name
 
-        repo_id = model_name
+        repo_id = None
         try:
             for entry in TextEmbedding.list_supported_models():
                 if str(entry.get("model", "")).lower() == model_name.lower():
-                    hf_source = (entry.get("sources") or {}).get("hf")
-                    if hf_source:
-                        repo_id = hf_source
+                    repo_id = (entry.get("sources") or {}).get("hf")
                     break
-        except Exception:  # noqa: BLE001 - fall back to the model name
-            pass
+        except Exception:  # noqa: BLE001 - registry lookup failure: stay silent
+            return True
+        if not repo_id:
+            # No registry match for the model name: cannot resolve the cache
+            # folder, so rather than guessing (which would always report
+            # "not cached" and print the download notice on every run), treat
+            # it as cached and stay silent.
+            return True
 
         cache_dir = define_cache_dir(None)
         folder = repo_folder_name(repo_id=repo_id, repo_type="model")

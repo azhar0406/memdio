@@ -63,6 +63,13 @@ All notable changes to memdio are documented here.
   cache, silent when cached in `tests/test_first_run_model_notice.py`; real
   CLI subprocess notice test and docs/warning wording guard added.
 
+### First-run model notice: silent on registry lookup failure
+- `memdio/core/storage.py`: `_embed_model_is_cached` now returns `True` (stays
+  silent) when the FastEmbed model-registry lookup either raises or finds no
+  matching model, instead of falling back to `repo_id = model_name`, which
+  always reported "not cached" and printed the `~67 MB` download notice on
+  every run.
+
 ## 0.3.0 — 2026-12-22
 
 ### Rust native extension with `MEMDIO_USE_RUST` opt-in
