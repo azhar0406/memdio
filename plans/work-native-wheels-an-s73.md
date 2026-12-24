@@ -80,8 +80,13 @@ Throwaway dir `/home/node/tmp/opencode/s73-native` (source copy without `target/
   `"memdio s73 native wheel smoke test"` returned the exact input (83520 samples),
   plus a zlib compress/decompress round trip. Wheel file name printed.
 - Same 4 lines (install → import → encode/decode → print filename) are the workflow
-  smoke steps; the Linux workflow run differs only in that the build happens inside the
-  pinned manylinux image (older glibc → manylinux_2_28 tag instead of 2_34).
+  smoke steps. The Linux workflow build is not host-tagged either: it runs directly on
+  the runner with pip-installed maturin + zig (`maturin build --release --zig
+  --compatibility manylinux_2_28`, see the follow-up section below), which produces the
+  `manylinux_2_28_x86_64` tag instead of the 2_34 tag this plain host build got. (The
+  earlier statement that the build "happens inside the pinned manylinux image" described
+  the original container branch — superseded by the follow-up, since docker is not
+  available; the zig build below is the shipped behaviour.)
 
 ## Point 4 — feasibility (no workflow changes shipped)
 
@@ -203,10 +208,15 @@ Rust from the old container bootstrap onto the runner.
    🔗 Found pyo3 bindings
    🛠️ Using zig for cross-compiling to x86_64-unknown-linux-gnu
    ```
-3. wheel produced + manylinux_2_28 tag:
+3. wheel produced + manylinux_2_28 tag (maturin echoes the `--out` argument verbatim;
+   the workflow passes the relative `--out target/wheels` from `memdio-rs/`, so the
+   path is relative and variable — watch for the invariant text, not an absolute
+   prefix; observed form from an independent run of the exact command):
    ```
-   📦 Built wheel for CPython 3.12 to /home/runner/.../memdio-rs/target/wheels/memdio_rs-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl
+   📦 Built wheel for CPython 3.12 to target/wheels/memdio_rs-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl
    ```
+   Invariants: the line starts `📦 Built wheel for CPython <matrix-version> to ` and
+   the path ends `memdio_rs-0.1.0-cp<NNN>-cp<NNN>-manylinux_2_28_x86_64.whl`.
    The filename MUST contain `manylinux_2_28_x86_64` (per-cell tag:
    `memdio_rs-0.1.0-cp<NNN>-cp<NNN>-manylinux_2_28_x86_64.whl`). The smoke step's
    glob accepts ONLY that pattern and fails closed otherwise:
@@ -263,3 +273,18 @@ authoritative clone run is the 3466/133 one.
 Commit: 5af2102 (first object of this follow-up commit; the post-commit evidence
 lines above were folded in via a couple of amends of THIS commit — `git show` lists
 only the two allowed files).
+
+**Review round (3c73b8b5, CHANGES_REQUESTED on 892df4b — two doc fixes; workflow
+itself verified by the reviewer).** Both required corrections applied to this note
+only (`.github/workflows/native-wheels.yml` untouched): (1) the Point 3 paragraph
+that still said the Linux build "happens inside the pinned manylinux image" was
+replaced with the shipped zig description + superseded-history label; (2) the
+"wheel produced" watch item now shows the observed relative form
+`📦 Built wheel for CPython 3.12 to target/wheels/memdio_rs-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl`
+(maturin echoes `--out` verbatim — the workflow passes the relative
+`--out target/wheels`) plus the invariants to watch (`📦 Built wheel for CPython
+<matrix-version>` prefix; `manylinux_2_28_x86_64.whl` suffix). The reviewer also
+independently rebuilt the wheel (same filename, GLIBC floor 2.28, round-trip OK)
+and re-ran the fresh-clone suite: 3466 passed / 133 skipped / 0 failed.
+Fix commit: 2842292 (pre-amend object of THIS doc-fix commit; the single amend only
+inserted this hash line — final HEAD recorded in the report).
