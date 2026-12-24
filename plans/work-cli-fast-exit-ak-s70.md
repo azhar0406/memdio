@@ -113,4 +113,64 @@ under concurrent API load; memory/RSS. No benchmark suite was run.
 - Fresh-clone full suite (`git clone` of the committed branch tip into
   `/home/node/tmp/opencode/ak_s70/clone`, fresh venv, `pip install -e
   '.[search,dev]'`, `HOME=$(mktemp -d) pytest -q -m "not slow"`):
-  RESULT_PLACEHOLDER
+  RESULT: 3447 passed, 133 skipped, 0 failed in 93.83s (baseline 3443 + 4
+  new fast-exit tests; all slow tests deselected via `-m "not slow"`).
+- Commit is local only (nothing pushed/tagged/released); version unchanged,
+  CHANGELOG has one line under `## Unreleased`.
+
+## Review fix (AK FIX, reviewer CHANGES_REQUESTED)
+
+1. **`standalone_mode=False` semantics preserved.** `_FastExitTyper.__call__`
+   now checks `_is_standalone_invocation(args, kwargs)` (keyword or click's
+   4th positional `standalone_mode`, default True). Non-standalone calls go
+   straight to `super().__call__` and return normally: no `os._exit`, no
+   forced cleanup, expected return value / handled exit code preserved.
+   Regression tests (subprocess, temp HOME):
+   - `app(args=["list"], standalone_mode=False)` returns `None` and the
+     caller continues (prints `CALLER_CONTINUED`), rc 0.
+   - `app(args=["decode", <missing>], standalone_mode=False)` returns `1`
+     with the same "not found" message and the caller continues.
+   - standalone_mode=True still goes through `_fast_exit`: a subprocess that
+     patches `os._exit` records codes `[0, 1]` for `list` and missing
+     `decode`.
+2. **`mcp` / `serve` no longer fast-exit with untracked SQLite connections.**
+   Both commands call `_disable_fast_exit()` at entry; `__call__` then
+   propagates the normal `SystemExit`/return (and keeps normal interpreter
+   teardown) instead of `os._exit`, because their stores are owned by
+   `memdio.mcp.server._storage_instance` and `api/server.py`'s cached
+   per-user `StorageManager`s. `_FAST_EXIT_ENABLED` is reset at the start of
+   every `__call__`. Regression tests:
+   - real `memdio mcp`: initialize + `store_memory` tool call over stdio,
+     EOF shutdown, rc 0; DB `integrity_check=ok`, row present, immediate
+     `BEGIN IMMEDIATE` succeeds.
+   - real `memdio serve`: `create-key`, start API on 127.0.0.1 ephemeral
+     port, `POST /memories` write, SIGTERM graceful shutdown ("Application
+     shutdown complete"; uvicorn re-raises SIGTERM -> rc -15); user DB
+     integrity ok, row present, immediately writable.
+   - wrapper guard: subprocess patches `os._exit` to fail and replaces the
+     server loops with writes through `mcp.server._get_storage()` and
+     `api.server._get_user_storage()`; `app(["mcp"])` and `app(["serve"])`
+     end with normal `SystemExit 0`, os._exit calls `[]`, both DBs intact
+     and writable.
+3. Unchanged: one-shot commands still close tracked storages, flush
+   stdout/stderr, `os._exit(correct code)`; existing tests pass unchanged.
+
+Focused verification after the fix:
+- `python3 -m pytest -q tests/test_cli_fast_exit_ak_s70.py` -> 9 passed.
+- `tests/test_cli.py` + fast-exit file (`-m "not slow"`) -> 22 passed.
+- Slow s51 regression:
+  `MEMDIO_S51_TMP=/home/node/tmp/opencode/ak_s70/slow_tmp2 python3 -m pytest -q -m slow tests/test_cli_concurrent_encode_s50.py`
+  -> `1 passed in 290.83s (0:04:50)`.
+- `ruff check memdio/cli/main.py tests/test_cli_fast_exit_ak_s70.py` ->
+  all checks passed.
+- Timings were not re-run: the fix only changes standalone_mode=False and
+  mcp/serve paths; the measured one-shot fast-exit encode path is identical,
+  so the earlier before/after numbers stand (measured vs not as above).
+
+Fresh-clone full suite after this fix (`git clone` of branch tip b251731 into
+`/home/node/tmp/opencode/ak_s70/clone3`, fresh venv, `pip install -e
+'.[search,dev]'`, `HOME=$(mktemp -d) pytest -q -m "not slow"`):
+3469 passed, 133 skipped, 0 failed in 129.42s. Expected 3443 baseline + 17
+AJ (s69) + 4 AK + 5 AK-fix regression tests = 3469; 0 failures. Slow tests
+deselected by `-m "not slow"`; s51 slow regression passed separately as
+recorded above.
