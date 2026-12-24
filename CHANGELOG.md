@@ -6,6 +6,30 @@ All notable changes to memdio are documented here.
 
 - `memdio/core/storage.py`: `_embed_model_is_cached` stays silent (returns `True`) when the FastEmbed model-registry lookup raises or finds no match, instead of falling back to `repo_id = model_name` which printed the `~67 MB` download notice on every run.
 
+### Rust opt-in wired into the MC3M codec path (signal encode/decode only)
+- `memdio/core/multichannel.py` + `memdio_rs/_loader.py`: `MEMDIO_USE_RUST`
+  (any of `1`/`true`/`yes`/`on`, read once at import) now selects the native
+  Rust MC3M codec for text<->signal encode/decode when the `memdio_rs_native`
+  extension is installed and passes the round-trip self-checks in the loader
+  (legacy MEM3 pair plus the MC3M pair, ASCII + unicode samples). This covers
+  `memdio encode`/`decode`, `StorageManager`, the REST API and the MCP server,
+  which all go through `MultiChannelEncoder`. FLAC/soundfile writing, the
+  MC3M v3 framing and the SQLite schema are unchanged; `encoder_version`
+  stays 3. Without the extension the CLI prints exactly one line
+  (`memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed; using pure Python`)
+  — the stale "(the opt-in is NOT wired into memdio's codec path yet)"
+  suffix was dropped because the opt-in **is** wired now; a self-check
+  failure on an installed extension still falls back silently. The default
+  (variable unset) is unchanged: pure Python, `memdio_rs*` never imported,
+  no warnings. The native wheel is still **not on PyPI** — build it from
+  source (`maturin build --release` in `memdio-rs/`, README has the
+  commands); the opt-in does nothing without it. Tests:
+  `tests/test_rust_mc3m_wiring_s66.py` (loader selector + opt-in spellings,
+  CLI fallback warning, golden-fixture native read/write parity, CLI
+  byte-parity with cross-decode both ways) and the rewritten
+  `tests/test_docs_optin_wired.py`; details and timings in
+  `plans/work-rust-p2a-wiring-s66.md`.
+
 ## 0.3.2 — 2026-12-23 (patch: query-plan fix, first-run notice, docs correction, vector-query speed-up)
 
 > v0.3.1 was tagged by the user on 2026-12-23 (05:48 UTC) but never published (no GitHub

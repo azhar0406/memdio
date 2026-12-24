@@ -127,8 +127,16 @@ class TestFullPipeline:
 
 class TestLoader:
     def test_default_backend_is_python_fallback(self):
-        # Compiled extension is not importable here and the user has not opted in,
-        # so the pure-Python fallback is active.
+        # This test requires the documented default environment: the compiled
+        # extension NOT importable (or not opted in). Environments that install
+        # the memdio_rs_native wheel AND export MEMDIO_USE_RUST=1 (the opt-in
+        # is live) legitimately show backend() == "rust" here — that is the
+        # P2a wiring working, not a fallback regression. Skip that case.
+        if _loader.using_rust():
+            pytest.skip(
+                "native extension installed and MEMDIO_USE_RUST opted in; "
+                "this test covers the default (no wheel / no opt-in) environment"
+            )
         assert _loader.backend() == "python-fallback"
         assert _loader.using_rust() is False
 
