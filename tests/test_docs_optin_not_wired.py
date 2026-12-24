@@ -48,7 +48,19 @@ def test_changelog_single_032_section_and_correction():
     assert "## 0.3.2" in text
     # 0.3.1 must not appear as a released section heading.
     assert "\n## 0.3.1" not in text
-    assert "## Unreleased" not in text
+    # An "## Unreleased" heading is allowed (Task U added one for the next
+    # patch), but if present it must come before the 0.3.2 section and must not
+    # absorb the 0.3.1 notes (the "v0.3.1 was tagged ..." correction text).
+    if "## Unreleased" in text:
+        unreleased_at = text.index("## Unreleased")
+        released_at = text.index("## 0.3.2")
+        assert unreleased_at < released_at, (
+            "'## Unreleased' must appear before the '## 0.3.2' heading"
+        )
+        unreleased_body = text[unreleased_at:released_at]
+        assert "v0.3.1 was tagged" not in unreleased_body, (
+            "the 0.3.1 notes must not sit under '## Unreleased'"
+        )
     assert "not wired" in text.lower()
     assert "Correction (2026-12-23" in text
 
