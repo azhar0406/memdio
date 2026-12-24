@@ -8,11 +8,14 @@ name: Native wheels
 # no OIDC/id-token: wheels are uploaded as workflow artifacts only.
 #
 # Pinning policy: every third-party `uses:` is pinned to a full 40-char commit
-# SHA (the same pins already used by ci.yml/parity.yml/rust.yml, plus
-# PyO3/maturin-action-free plain steps). The manylinux image is pinned to an
-# exact date tag. maturin is pip-installed inside each job at a pinned
-# version (1.17.0). No secrets are used. No `${{ }}` expressions appear
-# inside any `run:` body (matrix/env indirection only).
+# SHA (the same pins already used by ci.yml/parity.yml/rust.yml, plus plain
+# pip-install steps). maturin (1.17.0) and ziglang (0.17.1) are pip-installed
+# inside each job at pinned versions. Linux wheels are manylinux_2_28 WITHOUT
+# Docker: `maturin build --release --zig --compatibility manylinux_2_28` makes
+# zig the linker with a glibc 2.28 floor (the docker branch was dropped — no
+# docker on this project's runners/server; proven locally, see
+# plans/work-native-wheels-an-s73.md). No secrets are used. No `${{ }}`
+# expressions appear inside any `run:` body (matrix/env indirection only).
 
 permissions:
   contents: read
@@ -40,40 +43,44 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up host Python (smoke-test venv only; the build itself runs in the pinned container)
+      - name: Set up Python (build interpreter + smoke-test venv)
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Build manylinux wheel (pinned manylinux image, pip-pinned maturin)
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: "1.92.0"
+
+      - name: Build manylinux_2_28 wheel without docker (pip maturin + zig linker)
         shell: bash
         env:
-          MANYLINUX_IMAGE: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1
           MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
           set -euo pipefail
-          pytag="${MATRIX_PYTHON_VERSION/./}"
-          # The manylinux image ships CPython builds under /opt/python; building
-          # there makes auditwheel (inside maturin) emit a manylinux_2_28 tag
-          # instead of the runner host's glibc tag. Rust itself is not baked
-          # into the image: rustup is installed with `--default-toolchain none`
-          # and the committed memdio-rs/rust-toolchain.toml (pinned 1.92.0) is
-          # what rustup actually resolves when cargo runs, so container and
-          # project pins cannot drift apart.
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/io" \
-            --workdir /io/memdio-rs \
-            --env PYBIN="/opt/python/cp${pytag}-cp${pytag}/bin/python" \
-            "$MANYLINUX_IMAGE" \
-            bash -euo pipefail -c '
-              command -v curl >/dev/null
-              "$PYBIN" -m pip install --quiet "maturin==1.17.0"
-              curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs \
-                | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path >/dev/null
-              export PATH="$HOME/.cargo/bin:$PATH"
-              "$PYBIN/../bin/maturin" build --release --out target/wheels
-              ls -l target/wheels
-            '
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet "maturin==1.17.0" "ziglang==0.17.1"
+          # The ziglang wheel ships its binary inside site-packages but installs
+          # no PATH entry named `zig`; link it next to the maturin script (the
+          # setup-python bin dir, which is on PATH) so maturin finds it.
+          zig_src="$(python -c 'import os, ziglang; print(os.path.join(os.path.dirname(os.path.dirname(ziglang.__file__)), "ziglang", "zig"))')"
+          [ -x "$zig_src" ] || { echo "FAIL: ziglang binary not found at $zig_src"; exit 1; }
+          chmod +x "$zig_src"
+          ln -sf "$zig_src" "$(dirname "$(python -c 'import sys; print(sys.executable)')")/zig"
+          echo "MATURIN VERSION: $(maturin --version)"
+          echo "ZIG VERSION: $(zig version)"
+          actual="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          if [ "$actual" != "$MATRIX_PYTHON_VERSION" ]; then
+            echo "FAIL: interpreter is Python $actual, matrix requested $MATRIX_PYTHON_VERSION"
+            exit 1
+          fi
+          interpreter="$(python -c 'import sys; print(sys.executable)')"
+          # pyo3 needs a discoverable interpreter (this one); --zig only replaces
+          # the C linker with `zig cc -target x86_64-linux-gnu.2.28`-style, which
+          # floors glibc symbols at 2.28 -> auditwheel (inside maturin) tags the
+          # wheel manylinux_2_28_x86_64. Wheels stay cp3xx-specific (no abi3).
+          (cd memdio-rs && maturin build --release --zig --compatibility manylinux_2_28 --interpreter "$interpreter" --out target/wheels)
 
       - name: Smoke test wheel in fresh venv (import + encode/decode round trip)
         shell: bash
@@ -83,7 +90,7 @@ jobs:
           set -euo pipefail
           pytag="${MATRIX_PYTHON_VERSION/./}"
           shopt -s nullglob
-          wheels=(memdio-rs/target/wheels/memdio_rs-*-"cp${pytag}"-cp${pytag}-manylinux_*_x86_64.whl)
+          wheels=(memdio-rs/target/wheels/memdio_rs-*-"cp${pytag}"-cp${pytag}-manylinux_2_28_x86_64.whl)
           shopt -u nullglob
           if [ ${#wheels[@]} -ne 1 ]; then
             echo "FAIL: expected exactly 1 cp${pytag} manylinux wheel, found ${#wheels[@]}"
