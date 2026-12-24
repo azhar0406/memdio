@@ -8,6 +8,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref != 'refs/heads/main' }}
+
 # Rust (pyo3) build and integration tests for the `memdio-rs` crate.
 #
 # The build is self-contained: `memdio-rs/build.rs` uses `pyo3-build-config`
@@ -26,10 +30,10 @@ on:
 #
 # The `rust-wheel` matrix uses abstract OS labels [ubuntu-latest, macos-latest],
 # mapped via `runs-on` to ubicloud-standard-4 / avrea-macos-26-8-vcpu. macOS cells
-# run only on push to main, v* tags, and manual dispatch; branch pushes and PRs
-# run Linux cells only. macOS cells are non-blocking (continue-on-error keyed to
-# the abstract matrix value). OS-gated steps compare the abstract matrix value,
-# never the concrete runner label.
+# run on every trigger (all branch pushes, pull requests, v* tags and manual
+# dispatch) by explicit decision; the Avrea spend is accepted. macOS cells are
+# non-blocking (continue-on-error keyed to the abstract matrix value). OS-gated
+# steps compare the abstract matrix value, never the concrete runner label.
 jobs:
   rust-test:
     name: cargo test (Python ${{ matrix.python-version }})
@@ -84,9 +88,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS cells run only on push to main, v* tags, and manual dispatch.
-        # Branch pushes and PRs run Linux cells only to limit Avrea spend.
-        os: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))) && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
+        # macOS cells run on every trigger (all branch pushes, pull requests,
+        # v* tags and manual dispatch) by explicit decision; the Avrea spend is
+        # accepted. macOS cells stay non-blocking via continue-on-error.
+        os: ["ubuntu-latest", "macos-latest"]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:

@@ -8,6 +8,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref != 'refs/heads/main' }}
+
 # Phase 5 Rust/Python parity testing.
 #
 # This workflow verifies byte-identical parity between the Python fallback and Rust
@@ -39,9 +43,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS cells run only on push to main, v* tags, and manual dispatch.
-        # Branch pushes and PRs run Linux cells only to limit Avrea spend.
-        os: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))) && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
+        # macOS cells run on every trigger (all branch pushes, pull requests,
+        # v* tags and manual dispatch) by explicit decision; the Avrea spend is
+        # accepted. macOS cells stay non-blocking via continue-on-error.
+        os: ["ubuntu-latest", "macos-latest"]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         rust: ["0", "1"]
 
