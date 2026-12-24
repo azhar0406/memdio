@@ -7,16 +7,21 @@ plans the work; it does not start any port. No source is changed.
 - Repo: `/home/node/work/memdio`, branch `phase6-archive`.
 - Project license: **MIT** (`LICENSE`).
 - Date: 2026-12-24. Author: developer agent (Task X).
-- Source notes cited as `s52`, `s53`, `s54`, `s55` throughout.
+- Source notes cited as `s52`, `s53`, `s54`, `s55` throughout, plus `s59`
+  (Task W, the core-prototype that proved the codec end-to-end).
 
 > **Note on Task W (rust-core-proto, s59):** `plans/work-rust-core-proto-s59.md`
-> does **not** exist at the time of writing, and no developer completion report
-> for Task W has been received. The prototype work area
-> `/home/node/tmp/opencode/rust-core-proto/` exists (contains `Cargo.toml`,
-> `build.rs`, `src/`, plus `copy`/`golden-copy` store copies) but its results
-> are not yet reported. This plan therefore cites **only** s52/s53/s54/s55; it
-> does not invent prototype measurements. When the s59 report lands, this plan's
-> milestone evidence column should be updated to fold it in.
+> **now exists** and its results are folded in here (the prototype lives outside
+> the repo at `/home/node/tmp/opencode/rust-core-proto/`; no repo source was
+> changed). s59 proved the core codec end-to-end: **decode 3244/3244 rows
+> byte-identical to Python**, **encode 214/214 PCM_16 samples identical**
+> (49,391,040 samples, 0 diffs), **encode ~12 ms vs ~0.93 s per text** and
+> **decode 54.3 s vs 66.3 s on 3,244 rows** (codec-only, not the full CLI).
+> s59 selected **`rusty_flac` 0.7.1** (pinned exactly, behind a small
+> FLAC-interface) and built on default rustc **1.100.1**, because
+> `rusqlite 0.44` needs 1.89 and the repo's 1.85 pin could not be used (see
+> §5). This plan's s59 citations update the note below; no prototype
+> measurements are invented here.
 
 ---
 
@@ -31,6 +36,20 @@ binary, ~3.3× lower RAM (358 MB Python process → ~10–20 MB read path, per
 s52 §6), no interpreter/venv — **not** by the cold-start number, which s52 §3
 showed is a SQL query-plan artifact (63.67 s → 0.0524 s with a pure-Python
 subquery rewrite, already shipped in 0.3.2).
+
+The s59 (Task W) core-prototype timed **only the codec** (FLAC encode/decode of
+`flac_blob`), not the full CLI command, on the same host as s54 (x86_64 Xeon
+E-2386G). Per-text **encode** was about **12 ms** in Rust vs about **0.93 s** in
+Python (2,690.4 ms vs 198,836.3 ms over 214 golden texts; Rust ≈ 73.9× faster).
+The **PCM_16** samples were **byte-identical** on **214/214** texts —
+**49,391,040** samples compared, 0 mismatches — and the Rust-written FLAC blobs
+read back equal in Python. **Decode** of the production copy was only **54.3 s**
+(Rust) vs **66.3 s** (Python) over **3,244** rows. The reviewer's own snapshot
+of the same store at review time held 3,250 rows (the production DB was being
+modified concurrently, so the snapshot is not tied to a fixed version); the
+measured 3,244-row copy is representative. Caveats: decode timings are
+single-run (a contention-affected run reached 86.6 s), and W covered only FLAC/
+PCM_16 mono 48 kHz v3 — no embeddings, concurrency, or other machine.
 
 In scope: a Rust `memdio` crate ecosystem, a pip-hybrid wheel wiring
 `MEMDIO_USE_RUST=1` into the codec path per s55 Option A, a standalone binary,
@@ -101,12 +120,16 @@ its `cdylib` target is reused by `memdio-py`.
 
 ## 5. MSRV decision
 
-**Decision: raise the MSRV pin to 1.92.0 when the port starts.**
+**Decision: raise the MSRV pin to 1.92.0, now, in a single step** (s60 decision 2,
+D-026 item 2).
 
 Reasoning (from s52 §2, §5 and s54 §crate-picks):
 - Current pin is 1.85.0 (`rust-toolchain.toml`, s52 §2).
 - `rusqlite` 0.44 needs **1.89**; `rmcp` needs **1.88**; `ort` needs **1.92**
-  (s52 §2). All exceed the 1.85 pin.
+  (s52 §2). All exceed the 1.85 pin — **so a phased pin (1.85 for P1, 1.92 for
+  P2/P3) does not work**: even the read path (`memdio-core`, which opens the
+  store through `rusqlite 0.44`) already needs 1.89. The raise is therefore a
+  single step to 1.92.0 taken before the port starts, not a phased one.
 - s54 found `ort 2.0.0-rc.10` (MSRV 1.81) is the newest non-yanked version
   fitting the 1.85 pin, but it pulls prebuilt ONNX Runtime 1.22.0 (vs Python
   onnxruntime 1.32.0) — a cross-runtime delta. Raising to 1.92 lets the port
@@ -116,9 +139,9 @@ Reasoning (from s52 §2, §5 and s54 §crate-picks):
 - `flate2` (1.67), `pyo3` (1.83), `clap` (1.85), `axum` (1.80), `rusty_flac`
   (1.85) all fit under 1.92. `flacenc` declares no MSRV (treat as unknown,
   verify in CI — s52 §2).
-- For Phase 1 (read path, no `ort`/`rmcp`), the pin could stay 1.85; raising
-  to 1.92 is needed only when P2 (`ort`) and P3 (`rmcp`) begin. Phased raise
-  is acceptable.
+- s59's core prototype confirms this choice: it built on default rustc
+  **1.100.1** (not the 1.85 pin) precisely because `rusqlite 0.44` needs 1.89,
+  so a 1.85-only P1 build was never attempted.
 
 ## 6. Dependency licenses
 
@@ -157,8 +180,10 @@ Phased after s52 §6 (P0 already shipped in 0.3.2):
 | **P0 — SQL fix** | materialize ANN scan as subquery + `ORDER BY v.distance` | 63.67 s → 0.0524 s, result set identical | **DONE** (shipped in 0.3.2, s52 §3, §6) |
 | **P1 — Rust read path** | `memdio-core`: rusqlite open store, FTS5 search, brute-force cosine, symphonia FLAC→signal, memdio-rs decode. Ships read-only `memdio search/list/get`. | (a) decode byte-equal to Python on full golden corpus; (b) search returns same id set as Python; (c) single binary runs with no Python installed; (d) CI parity cell green. | s52 §4(a),(d): decode proven 5/5 and 3196/3196 byte-equal. Cosine over 3196×384 f32 = 54 ms (s52 §3). |
 | **P2 — Rust write path** | FLAC encode (flacenc/rusty_flac) + embedding generation (ort ONNX). Ships `memdio encode`. | (a) FLAC round-trip lossless through `StorageManager.retrieve` (s54: 200/200 both crates); (b) embedding cosine vs Python ≥ 0.9999993 (s54: min 0.99999933); (c) cross-format store readable by Python; (d) encoder_version stays 3, schema unchanged. | s54 §(i): both encoders smaller than Python, 200/200 read-back. s54 §(ii): ort parity mean 0.99999972. |
-| **P2a — pip hybrid wiring** | s55 Option A: wire `MEMDIO_USE_RUST=1` into MC3M codec path. | s55 T1–T7 all pass: loader self-check, CLI subprocess byte parity on golden vectors, cross-decode, regression, docs corrected. | s55 §5 design + test plan. Native MC3M `encode_to_signal_py` byte-identical to Python (s55 §5). |
+| **P2a — pip hybrid wiring** | s55 Option A: wire `MEMDIO_USE_RUST=1` into MC3M codec path. | s55 T1–T7 all pass: loader self-check, CLI subprocess byte parity on golden vectors, cross-decode, regression, docs corrected. | s55 §5 design + test plan. Native MC3M `encode_to_signal_py` byte-identical to Python (s55 §5). **Requires the native wheel (s60 §4c) to be published — a user-only step (new PyPI project name + token); the agent does not publish it.** |
 | **P3 — surfaces + distribution** | MCP (`rmcp`), HTTP (`axum`), standalone binary, brew formula, wheel matrix. | (a) MCP/HTTP parity with Python endpoints; (b) `cargo install memdio-cli` produces a working binary; (c) wheels for linux-x86_64, linux-aarch64, macOS, Windows. | s52 §2 (crates active), §5 (binary proven 5.6 MB). |
+
+**Distribution order (s60 decision 5, D-026 item 5): pip-hybrid (P2a) first, standalone binary (P3) later.** `memdio-py` ships the Rust codec to existing Python users via the native wheel with no migration; the no-Python standalone binary follows in P3. P2a depends on P1+P2 (the codec must exist), so the order is P0 → P1 → P2 → P2a → P3.
 
 ## 8. Risks
 
@@ -192,32 +217,33 @@ Phased after s52 §6 (P0 already shipped in 0.3.2):
 
 ## 9. Decisions the user must make
 
-1. **Proceed with the port at all?** s52 §6 recommends conditional GO for
-   P0+P1 (P0 done) and HOLD on P2. The justification is the no-Python-runtime
-   story, not performance. Decide whether that story is worth the effort.
-2. **MSRV: raise to 1.92 now, or phase it (1.85 for P1, 1.92 for P2/P3)?**
-   See §5. A phased raise keeps P1 accessible to older toolchains but adds a
-   later migration.
-3. **FLAC encoder: `flacenc` or `rusty_flac`?** s54: both pass 200/200
-   round-trip; `flacenc` produces 85% of Python size, `rusty_flac` 78%.
-   `flacenc` is older (more track record); `rusty_flac` is `no_std`-ready.
-   Both are Apache-2.0. Choose before P2.
-4. **ort version: pin rc.10 (fits 1.85) or rc.15 (needs 1.92)?** s54 used
-   rc.10; rc.15 is latest. Tied to decision 2.
-5. **Distribution priority: pip-hybrid (4a) or standalone binary (4b) first?**
-   The pip-hybrid gives existing Python users a speedup with no migration; the
-   binary opens the no-Python deployment story. s52 §5 calls the binary "most
-   attractive."
-6. **Keep `sqliteai-vector` or switch to in-tree cosine?** s52 §2: brute-force
-   is 54 ms at 3,196 rows and bypasses the Apache-2.0 vendor extension
-   entirely. At 10k+ rows an ANN index may be needed. Decide the threshold.
-7. **Port MCP/HTTP (P3) or leave them Python?** s52 §1: `rmcp`/`axum` are
-   viable but the surfaces are large. The binary can call out to a Python
-   sidecar if the user prefers keeping those in Python.
-8. **Accept the cross-runtime embedding delta?** s54 floor is 0.99999933
-   cosine. Decide whether that tolerance is acceptable for production ranking,
-   or require an exact-match path (e.g. ship Python fastembed embeddings via
-   subprocess).
+Resolved in D-026 (2026-12-24). Items (1), (2), (5) are the user's **final**
+decisions; (3), (4), (6), (7), (8) are **provisional**, from the assistant's
+recommendation, awaiting the user's confirmation.
+
+1. **Proceed with the port at all? — FINAL: GO.** Port approved to start
+   (D-026 item 1); closes s52 §6's conditional GO for the read+write paths.
+2. **MSRV — FINAL: raise to 1.92 now, single step.** Raise the pin to **1.92.0**
+   now (not phased); `rusqlite 0.44` needs 1.89 so a 1.85 P1 pin is not viable.
+   See §5 (D-026 item 2).
+3. **FLAC encoder — PROVISIONAL: `rusty_flac` 0.7.1 pinned exactly.** s54: both
+   pass 200/200 round-trip; `rusty_flac` 78% of Python size. Pin exactly, behind
+   a small FLAC-interface so the encoder can be swapped; review its source before
+   the final pin (D-026 item 3).
+4. **ort version — PROVISIONAL: defer to the binary phase, then rc.15 with
+   re-measurement.** Choose `ort` 2.0.0-rc.15 in P3, re-measuring the
+   cross-runtime embedding delta first (D-026 item 4).
+5. **Distribution priority — FINAL: pip-hybrid (4a) first, standalone binary
+   (4b) later.** Pip-hybrid (s55 Option A, milestone P2a) ships before the
+   standalone binary (P3) (D-026 item 5).
+6. **Keep `sqliteai-vector` or in-tree cosine — PROVISIONAL: in-tree cosine.**
+   Keep the brute-force in-tree cosine, bypassing the Apache-2.0 vendor
+   extension; revisit an ANN index near 20k rows (D-026 item 6).
+7. **Port MCP/HTTP (P3) or leave them Python — PROVISIONAL: leave them Python.**
+   `rmcp`/`axum` stay in Python (D-026 item 7).
+8. **Accept the cross-runtime embedding delta? — PROVISIONAL: only after a
+   recall test.** Accept the `ort`/Python delta only after identical top-5 on
+   ~100 real queries, before the no-Python binary ships (D-026 item 8).
 
 ## 10. Source-note citations
 
@@ -232,7 +258,13 @@ All measurements and claims above cite only:
   0.99999933), crate picks/OSV, what was NOT proven.
 - **s55** (`plans/work-rust-optin-wiring-s55.md`): opt-in is not wired (never
   was), Option A design + T1–T7 test plan, Option B docs correction, recommendation.
+- **s59** (`plans/work-rust-core-proto-s59.md`, Task W): core codec end-to-end —
+  decode 3244/3244 byte-identical to Python, encode 214/214 PCM_16 identical
+  (49,391,040 samples), encode ~12 ms vs ~0.93 s per text, decode 54.3 s vs
+  66.3 s on 3,244 rows (codec-only, not the full CLI); selected `rusty_flac`
+  0.7.1, built on rustc 1.100.1.
 
-No measurements were invented. The Task W / s59 prototype result was **not**
-available at writing time (see note at top); this plan should be updated when
-that report lands.
+No measurements were invented by this plan. The Task W / s59 core-prototype
+results (folded in at the top of this document) come from
+`/home/node/tmp/opencode/rust-core-proto`, which is outside the repo; the repo
+source was not changed.
