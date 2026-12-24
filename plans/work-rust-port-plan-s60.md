@@ -63,8 +63,9 @@ explicitly ports them:
 - **REST API** (`memdio/api/`, FastAPI, 239+105+59 LOC, s52 §1) — `axum` is
   viable (s52 §2) but the API surface is thin glue; keep Python until a Rust
   binary is the primary distribution.
-- **MCP server** (`memdio/mcp/`, 330+251 LOC, s52 §1) — `rmcp` 3.17.0 is viable
-  (s52 §2) but the protocol surface is large; port last (P3).
+- **MCP server** (`memdio/mcp/`, 330+251 LOC, s52 §1) — stays in Python
+  throughout P1–P3 (provisional, D-026 item 7). `rmcp` 3.17.0 is viable
+  (s52 §2) but the protocol surface is large; not ported.
 - **LLM fact extraction** (`memdio/core/llm.py`, 135 LOC) and **rerank**
   (`memdio/core/rerank.py`, 76 LOC) — external LLM/HTTP calls; no codec work,
   low port value.
@@ -179,9 +180,9 @@ Phased after s52 §6 (P0 already shipped in 0.3.2):
 |---|---|---|---|
 | **P0 — SQL fix** | materialize ANN scan as subquery + `ORDER BY v.distance` | 63.67 s → 0.0524 s, result set identical | **DONE** (shipped in 0.3.2, s52 §3, §6) |
 | **P1 — Rust read path** | `memdio-core`: rusqlite open store, FTS5 search, brute-force cosine, symphonia FLAC→signal, memdio-rs decode. Ships read-only `memdio search/list/get`. | (a) decode byte-equal to Python on full golden corpus; (b) search returns same id set as Python; (c) single binary runs with no Python installed; (d) CI parity cell green. | s52 §4(a),(d): decode proven 5/5 and 3196/3196 byte-equal. Cosine over 3196×384 f32 = 54 ms (s52 §3). |
-| **P2 — Rust write path** | FLAC encode (flacenc/rusty_flac) + embedding generation (ort ONNX). Ships `memdio encode`. | (a) FLAC round-trip lossless through `StorageManager.retrieve` (s54: 200/200 both crates); (b) embedding cosine vs Python ≥ 0.9999993 (s54: min 0.99999933); (c) cross-format store readable by Python; (d) encoder_version stays 3, schema unchanged. | s54 §(i): both encoders smaller than Python, 200/200 read-back. s54 §(ii): ort parity mean 0.99999972. |
+| **P2 — Rust write path** | FLAC encode with **exactly-pinned `rusty_flac` =0.7.1** (PROVISIONAL, D-026 item 3) behind a small FLAC-interface boundary so the encoder can be swapped without touching storage/codec layers. Ships `memdio encode`. Embedding generation (`ort` ONNX) is deferred to P3 (D-026 item 4). | (a) FLAC round-trip lossless through `StorageManager.retrieve` (s54: 200/200 for `rusty_flac` 0.7.1); (b) `rusty_flac` 0.7.1 source reviewed before the pin is final; (c) cross-format store readable by Python; (d) encoder_version stays 3, schema unchanged. | s54 §(i): `rusty_flac` 0.7.1 smaller than Python, 200/200 read-back. Source-review gate not yet closed (provisional). |
 | **P2a — pip hybrid wiring** | s55 Option A: wire `MEMDIO_USE_RUST=1` into MC3M codec path. | s55 T1–T7 all pass: loader self-check, CLI subprocess byte parity on golden vectors, cross-decode, regression, docs corrected. | s55 §5 design + test plan. Native MC3M `encode_to_signal_py` byte-identical to Python (s55 §5). **Requires the native wheel (s60 §4c) to be published — a user-only step (new PyPI project name + token); the agent does not publish it.** |
-| **P3 — surfaces + distribution** | MCP (`rmcp`), HTTP (`axum`), standalone binary, brew formula, wheel matrix. | (a) MCP/HTTP parity with Python endpoints; (b) `cargo install memdio-cli` produces a working binary; (c) wheels for linux-x86_64, linux-aarch64, macOS, Windows. | s52 §2 (crates active), §5 (binary proven 5.6 MB). |
+| **P3 — standalone binary + ort embeddings** | No-Python `memdio-cli` bin, brew formula, wheel matrix; **`ort` ONNX embeddings using rc.15 with re-measurement** (PROVISIONAL, D-026 item 4). MCP (`rmcp`) and HTTP (`axum`) **stay in Python** (PROVISIONAL, D-026 item 7) — this milestone does not supply those surfaces. | (a) `cargo install memdio-cli` produces a working binary with no Python installed; (b) wheels for linux-x86_64, linux-aarch64, macOS, Windows; (c) embedding recall gate: identical top-5 on ~100 real queries vs Python before the no-Python binary ships (D-026 item 8) — cosine similarity alone is not acceptance. | s52 §5 (binary proven 5.6 MB); ort rc.15 re-measurement + recall gate pending (provisional). |
 
 **Distribution order (s60 decision 5, D-026 item 5): pip-hybrid (P2a) first, standalone binary (P3) later.** `memdio-py` ships the Rust codec to existing Python users via the native wheel with no migration; the no-Python standalone binary follows in P3. P2a depends on P1+P2 (the codec must exist), so the order is P0 → P1 → P2 → P2a → P3.
 
