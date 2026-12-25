@@ -76,15 +76,27 @@ transitive dev graph is `libc 0.2.192`, `libm 0.2.16`, `portable-atomic 1.15.0`,
 - `build.rs`: **none**. The .crate listing has no build.rs; Cargo.toml sets
   `build = false`.
 - `proc-macro`: **none**. Normal lib (`[lib] path = "src/lib.rs"`, no
-  `proc-macro = true`, no `proc_macro` references). No bin targets
-  (`autobins = false`), no `include_bytes!`/`include_str!`.
-- The crate ships only `src/` + `tests/` + `examples/`; no executables.
+  `proc-macro = true`, no `proc_macro` references).
+- `[[bin]]` targets: **none** (`autobins = false`; no installed executable).
+- Package contents: `src/`, `tests/` (+ `tests/data/`), `examples/`, docs.
+  Cargo.toml declares two **`[[example]]` targets**, `corpus_size` and
+  `flacbench` (`required-features = ["std"]`); these are example-only, not
+  installed binaries.
+- `include_bytes!`: **one hit, test-only**, `tests/decode32_stereo.rs:68`
+  `include_bytes!("data/flac150_s32_stereo_modes.flac")` (the fixture is
+  shipped in `tests/data/`). No `include_bytes!`/`include_str!` in `src/`; no
+  `include_str!` anywhere.
 
 ## 4. `unsafe` audit
 
-9 src files, 9,605 lines. All `unsafe` is in-crate SIMD / initialized-vector
-helpers. Counts (`rg -c '\bunsafe\b'`): bitio.rs 7, crc.rs 5, decode.rs 14,
-encode.rs 41. lib.rs, math.rs, md5.rs, prof.rs, window_table.rs: none.
+9 src files, 9,605 lines. `unsafe` is mostly in-crate SIMD / initialized-word
+helpers, but **not all of it is SIMD**: `src/encode.rs` has three non-SIMD
+`unsafe` trait/impl declarations — `1299-1304` `unsafe trait SumWord`, `1307`
+`unsafe impl SumWord for u32`, `1319` `unsafe impl SumWord for u64` — for the
+initialized-word-buffer helpers (`zeroed`/`wide`, whose safety contract is that
+`SumWord` is implemented only for integers). Counts (`rg -c '\bunsafe\b'`):
+bitio.rs 7, crc.rs 5, decode.rs 14, encode.rs 41. lib.rs, math.rs, md5.rs,
+prof.rs, window_table.rs: none.
 
 Every occurrence (line: enclosing fn; T = test-only):
 - `crc.rs`: 88 `crc16` (runtime dispatch); 127/139/174 `crc16_clmul`
@@ -99,7 +111,9 @@ Every occurrence (line: enclosing fn; T = test-only):
   1340 `restore_lpc_ahead`; 1449/1470 `restore_lpc_avx2`; 1525/1542
   `restore_lpc_o8`; 1993 T `restore_lpc_ahead_inverts_prediction`.
 - `encode.rs`: 343 `push_interleaved` (`set_len` after spare-capacity writes,
-  SAFETY comment); 1299 `zigzag`; 1307/1319 `wide`; 1349 `rice_sums_into`;
+  SAFETY comment); 1299-1304 `unsafe trait SumWord`; 1307 `unsafe impl SumWord
+  for u32`; 1319 `unsafe impl SumWord for u64` (non-SIMD unsafe trait/impl
+  declarations for initialized-word-buffer helpers); 1349 `rice_sums_into`;
   1497 `rice_sums_planes`; 1555 `rice_sums_planes_wide`; 1729
   `plan_partitions`; 1740 `plan_partitions_avx2`; 1764 `plan_rows16_avx2`;
   2031 `zeroed`; 2040 `room`; 2089 `autocorrelation`; 2102
@@ -114,26 +128,57 @@ Every occurrence (line: enclosing fn; T = test-only):
   `rice_sums_avx2_matches_scalar`, 5277 `fixed_sums_avx2_matches_scalar`,
   5329/5334 `lpc_residual_avx2_matches_scalar`.
 
-All x86 SIMD entry points sit behind `std::arch::is_x86_feature_detected!`
+The x86 SIMD entry points sit behind `std::arch::is_x86_feature_detected!`
 (avx2/avx/bmi2/bmi1/lzcnt/pclmulqdq/ssse3) and `#[target_feature(...)]`; the
 crate has scalar fallbacks. The crate's own tests compare SIMD kernels against
-the scalar ones. `unsafe` is not used for I/O, parsing untrusted lengths without
-checks, or FFI. Risk: medium (intrinsics + unchecked writes), bounded and tested.
+the scalar ones. The three `SumWord` items are non-SIMD marker declarations
+(integers only, SAFETY comments present). `unsafe` is not used for I/O,
+parsing untrusted lengths without checks, or FFI. Risk: medium (intrinsics,
+unchecked writes, 3 unsafe trait/impl markers), bounded and tested.
 
-## 5. `std::net`, `std::fs`, `std::process`
+## 5. `std::net`, `std::fs`, `std::process` (whole shipped package)
 
-`rg` over `src/`:
-- `std::net`: **none** (no TcpStream/UdpSocket/socket imports).
-- `std::process`: **none** (no `Command`, no spawn).
-- `std::fs`: **one hit**, `encode.rs:4882` inside `#[test] fn
-  window_table_is_runtime_tukey`, gated behind `#[cfg(feature = "libm")]` +
-  `RUSTY_FLAC_REGEN_WINDOWS` env; it regenerates `src/window_table.rs` only when
-  a developer runs that test. Not in library code.
-- `std::env`: `encode.rs:697` reads `RUSTY_FLAC_TIMING` only under
+Audited every packaged source file: `src/`, `tests/`, `examples/`.
+**`std::net`: no use found anywhere in the packaged source** (no TcpStream,
+UdpSocket, TcpListener or socket imports) — default library, tests and
+examples are all clean.
+
+**(a) Default library** (`src/`, default `std` feature):
+- `std::process`: **none**. `std::net`: **none**.
+- `std::fs`: **no filesystem I/O in normal library code**. The only hit is
+  `src/encode.rs:4882`, inside `#[test] fn window_table_is_runtime_tukey`,
+  gated behind `#[cfg(feature = "libm")]` + `RUSTY_FLAC_REGEN_WINDOWS`; it
+  regenerates `src/window_table.rs` only when a developer runs that test.
+  Test-only, not in the shipped library path.
+- `std::env`: `src/encode.rs:697` reads `RUSTY_FLAC_TIMING` only under
   `#[cfg(feature = "profile")]` (default off); 4854 (test) reads
   `RUSTY_FLAC_REGEN_WINDOWS`.
 - No `unsafe` FFI, no `libc`, no `build.rs`, no network, no filesystem writes,
   no subprocesses in a default (`std`) library build.
+
+**(b) Tests** (`tests/`; only compiled by `cargo test`, never in the library
+dependency build):
+- `tests/block_size.rs:3,7-13`: imports `std::process::{Command, Stdio}` and
+  optionally launches **`flac -t -s -`** when a `flac` binary is on PATH; if it
+  cannot spawn, the check is skipped with the message "flac not on PATH:
+  skipped the flac -t checks". Optional external tool only.
+- `tests/decode32_stereo.rs:60-66`: environment-gated filesystem write — when
+  `WRITE_STEREO_MODES_S32` is set, writes raw s32 stereo bytes to that path;
+  line 68 `include_bytes!("data/flac150_s32_stereo_modes.flac")` reads a shipped
+  test fixture.
+- `tests/wide32.rs:85,126,133`: environment-gated filesystem writes — when
+  `WIDE_DIR` is set, writes `.flac` and `.s32` files into that directory.
+- `std::net`: none. `std::process`: only the optional `flac` invocation above.
+
+**(c) Examples** (`examples/`; two `[[example]]` targets, not installed bins):
+- `examples/flacbench.rs`: `std::process::exit(2)` on bad usage (line 21) and
+  `std::fs::read(&args[1])` reading the caller-supplied raw PCM input file
+  (line 23); uses `RustyAlloc` global allocator. No network.
+- `examples/corpus_size.rs:75`: `std::fs::read(path)` filesystem input. No
+  network.
+- `std::net`: none; `std::process`: only `exit(2)` in flacbench.
+- Examples are opt-in `[[example]]` targets (`required-features = ["std"]`);
+  they are not built as part of the normal library dependency.
 
 ## 6. Yanked / unmaintained dependencies
 
