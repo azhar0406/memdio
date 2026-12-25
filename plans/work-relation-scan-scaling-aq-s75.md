@@ -158,3 +158,79 @@ index.
   shared counts, q@16/q@32 coverage, totals line).
 - Smoke store at 1k plus the 3k/10k/30k/100k stores live under the same dir.
 - No product-code changes; AC1 tokens present: 3k, 10k, 30k, 100k, median.
+
+---
+
+## Correction after verification (AS)
+
+Verification task, measurements only (no product code, no repo schema change). HEAD at start
+9492a57. Date 2026-12-25 (UTC). Harness + raw JSON: `/home/node/tmp/as-s75/bench.py`,
+`results.json` (throwaway; safe to delete). Protocol as §2 (warm: one connection, 3 uncounted
++ 9 timed; cold: 9 samples, each `sync; drop_caches` + fresh connection; timed window =
+production statement execute+fetchall, fetch=8; 5 query vectors — real stored embeddings on the
+copy, unit-normal random on synthetics). Timed sets ran alone at loadavg1 0.23–0.66.
+Source `/root/memdio/index.db` (386 MiB, 3,282 rows) opened `mode=ro` only, never written;
+size+mtime+sha256 identical before/after (`19ddb2c8…f27929`); all scans ran on a 1.32 s
+sqlite3-backup COPY under `/home/node/tmp/as-s75` (throwaway HOME).
+
+**What is really there (DDL dumped from the copy, not from code):** `vector_full_scan` reads
+`memories.embedding`, the SAME table as `flac_blob`. Real DDL: `memories(id TEXT PRIMARY KEY,
+content TEXT NOT NULL, tags TEXT, encoder_version INTEGER DEFAULT 2, flac_blob BLOB,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, superseded_by TEXT, is_current INTEGER DEFAULT 1,
+document_date TEXT, event_date TEXT, embedding BLOB)` — `embedding` is last (ALTER path,
+storage.py:487–493); 4 `memories` indexes; FTS5 `memories_fts` (`content=memories`);
+`memory_relations` + 2 indexes; `_sqliteai_vector` metadata (no `vector0_*` quantized table in
+prod); page_size 4096; WAL. Distribution: 3,282 rows, avg flac_blob 118,899 B (min 13,249,
+max 585,774), only **1,263 rows is_current=1** — superseded rows still cost full scan bytes.
+
+**Measured (median [min..max], n=9):**
+
+| store | rows | DB | warm ms | cold ms | warm µs/row |
+|---|---|---|---|---|---|
+| prod-shaped copy | 3,282 | 386 MiB | **65.68** [60.75..94.64] | **467.73** [429.78..529.77] | 20.0 |
+| synth, 119,000-B blobs | 3,000 | 346 MiB | **61.76** [55.44..81.36] | **168.02** [151.17..198.06] | 20.6 |
+| synth, 119,000-B blobs | 6,000 | 692 MiB | **144.87** [133.28..155.00] | **339.82** [315.54..385.40] | 24.1 |
+| synth, 619-B blobs (§3) | 3,000 | 12.9 MiB | 2.73 | 3.97 | 0.91 |
+
+The hypothesis is confirmed: the 28× gap vs §3 comes from row SIZE. The real law is per-BYTE,
+not per-row: warm cost = **0.17–0.21 ms per MiB of table** across all five datasets (this task's
+three + AQ's 3k/100k tiny-blob); cold = 0.3–0.5 ms/MiB on synthetics, 1.2 ms/MiB on the prod copy
+(scattered overflow-page reads, one set). Cold/warm on the prod copy is **7.1×**, not §3's 1.4–1.6.
+Join cost ≈ 0 (inner-scan-only warm 82.3 ms on the copy, same order).
+
+**Side-table prototype (throwaway copy only):** `vec_side(rowid INTEGER PRIMARY KEY, embedding BLOB)`
+built in 0.13 s (+6 MiB = +1.4% DB), same statement with `vector_full_scan('vec_side', …)` joined
+to `memories` on rowid: warm **1.84** [1.73..1.99], cold **6.04** [5.07..14.87] ms → **36×/77×
+faster** than the fat-table scan of the same store, and **exactly** the production result on all
+5 real queries (identical rowids and order, max distance diff 0.0; the fetch-8 window yields only
+2–3 rows after `is_current=1`). No repo schema changed; copy deleted after.
+
+**Trustworthy / not:** Trustworthy — §1 mechanics (one brute-force scan per store(), O(n²) bulk
+ingest), linearity within a fixed row shape, §4a/§4b numbers *as tiny-blob measurements*, §4c
+(no ANN index ships). WRONG — §3's "real (larger) FLAC blobs … the embedding scan does not read …
+scan cost tracks the embedding column, not the audio column": the scan reads whole rows including
+overflow pages and the audio column dominates production cost. WRONG — §5's "no action now" and
+"revisit at 50k rows": the real store already pays 66 ms warm / 468 ms cold per `store()` at 3,282
+rows, comparable to or worse than the embed pass, and cost grows per-byte. §3's 76 ms @100k
+understates production-shaped cost ~20× at equal row count.
+
+**Corrected recommendation:** the threshold is table BYTES, not rows — keep the scanned table
+under ~50–100 MiB; at ~119 KB/row that is ~450–850 rows, and production (386 MiB) is already 4–8×
+past it. Measured fix: the narrow (rowid, embedding) vector table — 36×/77× faster, bit-identical
+results, 0.13 s rebuild, +1.4% DB; needs write-path sync on store/update/supersede and would also
+stop reading superseded vectors (61% of prod rows are non-current). Quantized scan (§4a) remains
+unverified on fat rows — its separate quantized table may dodge the audio column, but that was not
+measured here; re-run this harness before adopting. numpy matrix (§4b) numbers are tiny-blob only
+too. Any fix also removes the byte-driven share of the O(n²) bulk-ingest growth.
+
+**User decisions:** (1) adopt the side vector table now — and if so, sync in `store()` or batch
+rebuild? (2) or first measure quantized scan on production-shaped data (needs ~1.4 GB free disk)?
+(3) or accept fat-scan cost to ~1 GiB store (~10k rows ⇒ projected 190–240 ms warm, ≥600 ms cold
+per `store()`)?
+
+**NOT measured:** 10k/30k realistic-blob stores — disk cap: /home/node 98% full, 1,184 MiB free
+at start; the 10k build hit SQLITE_FULL writing 1.18 GB, 30k needs ~3.4 GB; 6k is the largest
+realistic-blob point on disk here. Also unmeasured: quantized scan and numpy matrix on fat rows;
+recall at larger top-k and on real query traffic (5 queries, 2–3-row lists); side-table write-path
+overhead; concurrent-writer contention on the live store; WAL/`-shm` effects; FK clauses kept in
+my synth DDL (AQ's omitted them; irrelevant to the scan path).
