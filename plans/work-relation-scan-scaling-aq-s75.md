@@ -1,9 +1,10 @@
 # AQ (s75) — relation-scan scaling measurement note
 
 Note-only task (no product code changes). All measurements on this box, run alone
-(load 0.20–0.67 at measurement time, no other workers). Repo HEAD at start:
-bdd51a2. Date: 2026-12-25 (UTC), results in `/home/node/tmp/aq-s75/results.json`,
-harness `/home/node/tmp/aq-s75/bench.py` (throwaway, outside repo).
+(loadavg1 0.20–0.78 at measurement time, no other workers; §2 qualifies per set).
+Repo HEAD at start: bdd51a2. Date: 2026-12-25 (UTC), results in
+`/home/node/tmp/aq-s75/results.json`, harness `/home/node/tmp/aq-s75/bench.py`
+(throwaway, outside repo).
 
 ## 1. What is scanned today (code + schema)
 
@@ -20,19 +21,25 @@ harness `/home/node/tmp/aq-s75/bench.py` (throwaway, outside repo).
 - So the relation-scan path is a **full, brute-force scan of every embedding** per
   `store()`, i.e. O(n) per encode, O(n²) for a bulk ingest of n memories.
 
-Schema used for the stores is the exact current one: `memories(id TEXT PRIMARY KEY,
-content TEXT NOT NULL, tags TEXT, encoder_version INTEGER DEFAULT 2, flac_blob BLOB,
+Schema used for the stores is the current **scan-relevant** one: `memories(id
+TEXT PRIMARY KEY, content TEXT NOT NULL, tags TEXT, encoder_version INTEGER
+DEFAULT 2, flac_blob BLOB,
 created_at TIMESTAMP, superseded_by TEXT, is_current INTEGER DEFAULT 1,
 document_date TEXT, event_date TEXT, embedding BLOB)`, 4 memories indexes,
 FTS5 `content=memories`, `memory_relations` + 2 indexes, WAL mode,
 `vector_init('memories','embedding','dimension=384,type=FLOAT32,distance=COSINE')`.
+The harness `memory_relations` omits the two `FOREIGN KEY` clauses present at
+`memdio/core/storage.py:477-478` — FK clauses only act on inserts into that
+table (which the harness never performs) and cannot affect the scan path, so
+the scan-relevant table/index schema is identical.
 Extension: **sqliteai-vector 1.2.0** (`import sqlite_vector`, pyproject
 `sqliteai-vector>=0.9.0`).
 
 Synthetic data: unit-normalised 384-d float32 vectors (inserted via
 `vector_as_f32(json)` exactly like production), ~90-byte placeholder content,
 619-byte placeholder FLAC blob per row, tags `bench,s75`. All rows `is_current=1`
-(the filter matches everything, the scan worst case). 9 query vectors cycled.
+(the filter matches everything, the scan worst case). 5 query vectors cycled
+(RNG seed 20261225) across the 9 samples.
 
 ## 2. Measurement method
 
@@ -42,9 +49,11 @@ Synthetic data: unit-normalised 384-d float32 vectors (inserted via
   scan. Timed window = production statement `execute`+`fetchall` only; extension load
   and `vector_init` run per connection outside the window (as production does at
   startup). n=9 per cell (≥ 7 required); median + min/max/spread reported.
-- Machine state (uptime, loadavg, pgrep count, df) recorded before every set; all
-  sets ran with loadavg1 0.20–0.67, 8 CPUs, 62 GB RAM, ~1.8 GB free disk (df fell to
-  1.22 GB during the 100k set; no swap, no load spikes — numbers are clean).
+- Machine state (uptime, loadavg, pgrep count, df) recorded before every set; the
+  **timed warm and cold scan sets** ran with loadavg1 0.20–0.67 (0.20 at 3k/10k,
+  0.54 at 30k, 0.67 at 100k); the two auxiliary 100k sets (`machine_pre_numpy`,
+  `machine_pre_quant`) record 0.78. 8 CPUs, 62 GB RAM, ~1.8 GB free disk (df fell
+  to 1.22 GB during the 100k set; no swap, no load spikes — numbers are clean).
 
 ## 3. Results — production `vector_full_scan` (ms, median [min..max, spread])
 
@@ -56,8 +65,9 @@ Synthetic data: unit-normalised 384-d float32 vectors (inserted via
 | 100k | 429.3 MB | 20.5 s | **76.42** [75.46..105.28, spr 29.81] | **121.31** [119.78..128.64, spr 8.85] |
 
 Per-row warm cost: 0.91 / 0.92 / 0.82 / 0.76 µs → **linear (O(n)) confirmed**; the
-slight fall in per-row cost at 30k/100k is SIMD/loop amortisation, not a change in
-complexity. The 100k warm max (105 ms) is one outlier sample; median is on-trend.
+slight fall in per-row cost at 30k/100k is unattributed (SIMD/loop amortisation is
+a plausible but untested hypothesis — no kernel-level measurement was taken; only
+the linear scaling itself is a measurement). The 100k warm max (105 ms) is one outlier sample; median is on-trend.
 Cold/warm ratio ≈ 1.4–1.6, consistent with streaming ~1.5 KB embedding BLOBs per row
 from disk.
 
@@ -80,12 +90,18 @@ just 4× smaller vectors + integer kernels). One-time cost: `vector_quantize(…
 0.02/0.07/0.16/**0.54 s** for 3k..100k; persistent quantized copy lands in the DB
 (`_sqliteai_vector` + `vector0_memories_embedding` tables, +38.5 MB ≈ +9% at 100k);
 `vector_quantize_preload` 0.011 s at 100k; in-process quantized RAM 392 B/row
-(39.2 MB at 100k). **Accuracy:** vs the exact scan, recall@8 = 0.925 (37/40 shared
-top-8 rowids over 5 random unit-normal queries — a worst case; real embeddings
-cluster, so borderline ties are rarer in practice), max |distance diff| 0.0018,
-**0 band flips** (0.85/0.50 relation thresholds) among shared rows. Needs re-quantize
-after writes touching vectors; quantized distances cannot back exact similarity
-reporting — keep the float32 scan as the re-rank/verify step or recompute on 8 rows.
+(39.2 MB at 100k). **Accuracy** (reproducible: `accuracy_check.py` + raw output
+`accuracy_check_raw.txt`, seed 20261225 = the harness's own 5 queries): shared
+top-8 rowids **38/40** (2 misses), max |distance diff| on shared rows **0.0026**.
+**0 band flips** (0.85/0.50 relation thresholds) — but flips were counted **only
+among the 38 shared rows**: any row present in only one of the two top-8 lists
+(both the 2 exact candidates the quantized scan missed, and quantized candidates
+absent from the exact top-8) was never compared, so this does not establish
+equivalent relation candidates or writes. Over-fetch coverage was measured in
+the same script: the
+exact top-8 is fully contained in the quantized top-16 (and top-32) for all 5
+queries (40/40) on this synthetic dataset. Needs re-quantize after writes
+touching vectors; quantized distances cannot back exact similarity reporting.
 
 ### b) In-process numpy float32 matrix-vector
 
@@ -116,17 +132,29 @@ index.
 - **Revisit threshold: 50k rows, or any bulk ingest expected to pass 50k.** At/above
   that, adopt the **quantized scan** (`vector_quantize` once + `vector_quantize_preload`
   at startup, re-quantize after bulk writes): flat ~0.5–4 ms up to 100k, +9% db,
-  0.54 s one-time per 100k, with the float32 `vector_full_scan` kept as a top-8
-  re-rank so relation similarity values stay exact. Alternative if we want to avoid
-  the extension entirely in the API server: numpy matrix (b), same asymptotics,
-  plus write-tracking bookkeeping.
-- **1M rows (≈ 0.8–0.9 s warm, ~1.2 s cold per store; 4.3 GB db)** needs a real ANN
-  index (sqlite-vec `vec0` HNSW or similar); neither quantized scan nor numpy closes
-  that gap. 10k/30k/100k today need no change.
+  0.54 s one-time per 100k. Re-ranking the quantized top-8 with float32 makes
+  similarity values exact **for the surviving candidates only** — it cannot recover
+  exact candidates the quantized scan missed, so it does NOT preserve today's
+  candidate set by itself. To preserve current relation behaviour, over-fetch the
+  quantized scan (e.g. k=16) and exact-recompute similarity over those 16 before
+  banding; §4a measured the exact top-8 fully contained in the quantized top-16
+  (40/40, one synthetic 5-query sample — re-verify on real embeddings before
+  switching). Otherwise explicitly accept the approximate candidate-set tradeoff.
+  Alternative if we want to avoid the extension entirely in the API server: numpy
+  matrix (b), same asymptotics, plus write-tracking bookkeeping.
+- **1M rows (≈ 0.8–0.9 s warm, ~1.2 s cold per store; 4.3 GB db)** needs a real
+  approximate nearest neighbour index (an actual HNSW/IVF implementation; neither
+  sqliteai-vector 1.2.0 nor sqlite-vec's `vec0` KNN tables supply HNSW today);
+  neither quantized scan nor numpy closes that gap. 10k/30k/100k today need no
+  change.
 
 ## 6. Artifacts
 
 - Harness + raw samples: `/home/node/tmp/aq-s75/bench.py`, `results.json`, `run.log`
   (throwaway; safe to delete).
+- Quantized-accuracy check: `/home/node/tmp/aq-s75/accuracy_check.py` (seed
+  20261225 harness queries, re-quantizes `'8BIT'` inside the script) with raw
+  output `/home/node/tmp/aq-s75/accuracy_check_raw.txt` (per-query top-8 lists,
+  shared counts, q@16/q@32 coverage, totals line).
 - Smoke store at 1k plus the 3k/10k/30k/100k stores live under the same dir.
 - No product-code changes; AC1 tokens present: 3k, 10k, 30k, 100k, median.
