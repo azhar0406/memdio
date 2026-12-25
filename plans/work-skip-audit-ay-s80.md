@@ -8,8 +8,7 @@ The supervisor's 95-skip / 3504-passed run came from the **main worktree** at
 `/home/node/work/memdio`. The main worktree's repo `.venv` contains the compiled
 `memdio_rs_native` extension (`/home/node/work/memdio/.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so`,
 ~8.9 MB, Dec 21 04:46), and the locator in `tests/test_rust_dsp_cross_language.py::_iter_candidates()` discovers it: it globs the repo `.venv/lib/python*/site-packages/memdio_rs_native/... .so`, uv-managed site-packages under
-`~/.local/share/uv/python/*/...`, and `memdio-rs/target/wheels/*/...` — **not** the
-`memdio-rs/target/` cargo build dir, which does not exist (`ls: cannot access 'memdio-rs/target/wheels': No such file or directory`). Because the extension is found, **38 native-extension-gated tests run instead of skipping**, so they are not in the skip count.
+`~/.local/share/uv/python/*/...`, and `memdio-rs/target/wheels/*/...` — **not** the `memdio-rs/target/` cargo build dir, which **does** exist in the main worktree (`debug/`, `release/`, `flycheck0/`, `maturin/`, `tmp/`, etc.). Only `memdio-rs/target/wheels/` does not exist (`ls: cannot access 'memdio-rs/target/wheels': No such file or directory`). Because the extension is found, **38 native-extension-gated tests run instead of skipping**, so they are not in the skip count.
 
 In a fresh clone with no `.venv` extension, those 38 tests skip, which is exactly the 133 skipped we see locally.
 
@@ -44,8 +43,8 @@ artifact of the shared shim, not a CI difference. Overriding with the throwaway
 
 | Group | Count | Reason (normalized) |
 |---|---|---|
-| Native extension not built | 98 | `compiled memdio_rs_native extension not found` |
-| Native extension not installed (incl. `tests/_parity_native.py` + `tests/test_parity_native_locator.py`) | 27 | `native extension not installed` |
+| Native extension not built (includes `tests/_parity_native.py`) | 98 | `compiled memdio_rs_native extension not found` |
+| Native extension not installed | 26 | `native extension not installed` (`test_rust_mc3m_wiring_s66.py` 21 + `test_rust_loader_optin.py` 4 + `test_parity_native_locator.py` 1) |
 | Native extension not installed | 5 | `memdio_rs_native not installed (pure-Python CI job)` |
 | Native extension not installed | 1 | `native extension not installed (fallback-only environment)` |
 | `tests/test_loader_pipeline_parity.py` | 1 | `memdio_rs_native is not importable in this interpreter` |
@@ -91,10 +90,7 @@ main-worktree run picked up the pre-installed `.venv` native extension (the
 Cleanup completed before this audit was finalized; no `ay-*` artifacts remain.
 
 - Stale `kache-engine` daemon PID 19612 (HOME=`/home/node/tmp/opencode/ay-home`) —
-  was the leftover from the earlier failed ambient-`CARGO_TARGET_DIR` run. It is no
-  longer running (verified dead at this audit). The only kache daemon left is root's
-  own PID 2266 (`/home/node/rootdata/.cargo/bin/kache-engine daemon run`, Dec 22),
-  which is unrelated and was left untouched.
+  was the leftover from the earlier failed ambient-`CARGO_TARGET_DIR` run. It is gone (verified dead at this audit). Multiple pre-existing root-owned `kache-engine` daemons remain running and were left untouched — none of them was ours.
 - `/home/node/tmp/opencode/ay-home` (throwaway HOME + cargo target) — deleted. No
   `ay-home` or `ay-*` directory remains in `/home/node/tmp/opencode` (the `ay-skip-audit`
   clone was already gone).
