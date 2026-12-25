@@ -398,6 +398,32 @@ similarity = `1.0 - v.distance` (`memdio/core/storage.py:479`,
 (`memdio/core/storage.py:47`), extends in [0.50, 0.85)
 (`memdio/core/storage.py:49`, `memdio/core/storage.py:518`).
 
+### 6.7 Addendum: vec_side — derived data, not part of the on-disk format
+
+The narrow `vec_side` side table (`rowid INTEGER PRIMARY KEY, embedding BLOB`,
+enabled `sqlite-vector` search on the same COSINE/FLOAT32 contract as
+`memories`) is **derived data**, not a schema component. It must not be treated
+as part of the on-disk format and may be dropped and rebuilt at any time:
+
+- It is created `IF NOT EXISTS` at every open (`memdio/core/storage.py:523-530`).
+- It is backfilled idempotently at every open (`_backfill_vec_side`,
+  `memdio/core/storage.py:601-645`): batched `INSERT OR REPLACE`, orphan sweep
+  of `vec_side` rows that no longer exist in `memories`, and per-batch
+  transactions so the pass is resumable.
+- Vector scans read `vec_side` only while `_vector_scan_source()` re-checks
+  live completeness (`memdio/core/storage.py:578-599`) and falls back to
+  plain `memories` scans otherwise. Correctness never depends on the
+  `vec_side` marker in `memdio_meta`, which is informational only
+  (`memdio/core/storage.py:640-644`).
+- `_side_write` degrades gracefully: a hand-dropped side table disables the
+  side path and scans keep using the main table (`memdio/core/storage.py:558-576`).
+
+Consequences: dropping `vec_side` (and `idx_memories_has_embedding`) at any
+time loses nothing on disk. The main `memories` table, the FTS index and any
+wire/schema format are untouched; the next open re-creates the table,
+re-fills it, and the marker reappears. The `vec_side` entry in
+`memdio_meta` should likewise be treated as informational, never authoritative.
+
 ---
 
 ## 7. Version markers / compatibility rules
