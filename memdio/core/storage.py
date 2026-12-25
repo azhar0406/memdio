@@ -63,6 +63,10 @@ _INIT_LOCK = threading.Lock()
 # first-run WAL-mode conversion. Matches the 30s busy_timeout the connection
 # uses for every other statement.
 _WAL_SWITCH_WAIT_S = 30.0
+# Rows copied per transaction by the vec_side backfill (s77). Batches keep a
+# first-open backfill resumable (a kill just leaves the rest for the next
+# open) and let competing writers get a word in between transactions.
+_VEC_SIDE_BATCH = 500
 
 
 def _switch_to_wal(conn):
@@ -368,8 +372,17 @@ class StorageManager:
 
             self._embedder = None
             self._has_vector = _load_vector_extension(self._conn)
+            self._has_side = False
             try:
                 self._init_db()
+                try:
+                    self._backfill_vec_side()
+                except sqlite3.Error as exc:
+                    # A failed first-open backfill must not take the store
+                    # down: an incomplete side table simply routes vector
+                    # scans back to the main table (results stay correct).
+                    logger.warning("vec_side backfill deferred: %s", exc)
+                    self._has_side = False
             except BaseException:
                 self._conn.close()
                 self._conn = None
@@ -496,6 +509,30 @@ class StorageManager:
                 logger.warning("sqlite-vector init failed: %s", e)
                 self._has_vector = False
 
+        if self._has_vector:
+            # Narrow (rowid, embedding) vector side table (s77): purely
+            # additive — memories keeps its embedding column unchanged, so
+            # older memdio builds and plans/work-storage-format-spec-s53.md
+            # keep reading the store unchanged. vector_full_scan only works on
+            # a table registered via vector_init on THIS connection, so
+            # register vec_side here too (the registry row persists; the call
+            # is per connection, exactly like the 'memories' one above). The
+            # partial index on the main table keeps the completeness check of
+            # _vector_scan_source index-only (no fat-row heap reads).
+            try:
+                c.execute("CREATE TABLE IF NOT EXISTS vec_side (rowid INTEGER PRIMARY KEY, embedding BLOB)")
+                c.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_memories_has_embedding ON memories((1)) WHERE embedding IS NOT NULL"
+                )
+                self._conn.execute(
+                    f"SELECT vector_init('vec_side', 'embedding', 'dimension={self._vector_dim},type=FLOAT32,distance=COSINE')"
+                )
+                self._has_side = True
+                logger.info("vec_side ready (narrow vector scan source, used once complete)")
+            except Exception as e:
+                logger.warning("vec_side init failed, vector scans keep using memories: %s", e)
+                self._has_side = False
+
         self._conn.commit()
 
     def _get_embedder(self):
@@ -518,20 +555,113 @@ class StorageManager:
         vec = list(model.embed([text]))[0]
         return vec.tolist()
 
+    def _side_write(self, sql, params=()):
+        """Run one vec_side maintenance statement, degrading gracefully.
+
+        A hand-dropped side table (the documented rollback path) must not
+        break store()/delete(): when vec_side has disappeared we disable it
+        and every vector scan keeps using the main table — results stay
+        correct either way.
+        """
+        if not self._has_side:
+            return False
+        try:
+            self._conn.execute(sql, params)
+            return True
+        except sqlite3.OperationalError as exc:
+            if "vec_side" not in str(exc).lower():
+                raise
+            logger.warning("vec_side unavailable, falling back to main-table scans: %s", exc)
+            self._has_side = False
+            return False
+
+    def _vector_scan_source(self):
+        """Table vector scans read: vec_side only while verifiably complete.
+
+        Completeness = exactly one side row per main row that has an
+        embedding. Missing side rows (store opened mid-backfill, a row
+        written by an older memdio, a kill between transactions) and orphan
+        side rows (an external DELETE) both break that equality and fall
+        back to scanning the main fat table, so results stay correct; the
+        next open's _backfill_vec_side re-syncs and the fast path returns.
+        Both counts are index-only thanks to idx_memories_has_embedding.
+        """
+        if not (self._has_vector and self._has_side):
+            return "memories"
+        try:
+            row = self._conn.execute(
+                "SELECT (SELECT COUNT(*) FROM vec_side WHERE embedding IS NOT NULL),"
+                " (SELECT COUNT(*) FROM memories WHERE embedding IS NOT NULL)"
+            ).fetchone()
+        except sqlite3.OperationalError as exc:
+            logger.info("vec_side unusable for this scan (%s); scanning memories", exc)
+            return "memories"
+        return "vec_side" if row[0] == row[1] else "memories"
+
+    def _backfill_vec_side(self, max_batches=None):
+        """Idempotently copy embeddings missing from the side table (s77).
+
+        Runs at every open. Each batch is its own transaction, so the pass
+        is resumable: a kill mid-way just leaves the rest for the next open.
+        INSERT OR REPLACE also repairs stale side rows; the orphan sweep
+        stops an external DELETE from skewing the completeness check.
+        Concurrent first opens are safe: every statement is idempotent
+        DDL/DML, competing writers are waited out by the connection's 30 s
+        busy_timeout, and the WAL-mode conversion uses the s74 retry loop.
+        The 'vec_side' marker in memdio_meta records a completed, verified
+        pass — informational only, since _vector_scan_source re-checks
+        completeness live and correctness never depends on the marker.
+        """
+        if not (self._has_vector and self._has_side):
+            return
+        copied = 0
+        batches = 0
+        while True:
+            cur = self._conn.execute(
+                "INSERT OR REPLACE INTO vec_side(rowid, embedding)"
+                " SELECT m.rowid, m.embedding FROM memories m"
+                " WHERE m.embedding IS NOT NULL"
+                "   AND m.rowid NOT IN (SELECT rowid FROM vec_side)"
+                " LIMIT ?",
+                (_VEC_SIDE_BATCH,),
+            )
+            self._conn.commit()
+            if cur.rowcount > 0:
+                copied += cur.rowcount
+            batches += 1
+            if cur.rowcount <= 0:
+                break
+            if max_batches is not None and batches >= max_batches:
+                logger.info("vec_side backfill paused after %d batch(es), %d row(s) copied", batches, copied)
+                return
+        self._conn.execute("DELETE FROM vec_side WHERE rowid NOT IN (SELECT rowid FROM memories)")
+        self._conn.commit()
+        self._conn.execute("CREATE TABLE IF NOT EXISTS memdio_meta (key TEXT PRIMARY KEY, value TEXT)")
+        if self._vector_scan_source() == "vec_side":
+            self._conn.execute("INSERT OR REPLACE INTO memdio_meta(key, value) VALUES ('vec_side', '1')")
+            logger.info("vec_side backfill complete: %d row(s) copied, marker set", copied)
+        else:
+            logger.info("vec_side backfill pass finished; side table still incomplete (concurrent writer?)")
+        self._conn.commit()
+
     def _vector_scan(self, embedding: list[float], fetch: int, exclude_id: str | None = None) -> list[dict]:
         """One vector_full_scan: top ``fetch`` rows by distance, scan order.
 
-        Self (``exclude_id``) is dropped and cosine distance is converted to
-        similarity. Row dicts have the same shape as _find_similar results,
-        which is a plain threshold+limit filter over this list.
+        Reads the narrow vec_side table while _vector_scan_source reports it
+        complete (falling back to the memories table otherwise) and joins
+        the scan's rowids back to memories, so the result rows are identical
+        either way. Self (``exclude_id``) is dropped and cosine distance is
+        converted to similarity. Row dicts have the same shape as
+        _find_similar results, which is a plain threshold+limit filter over
+        this list.
         """
         if not self._has_vector:
             return []
 
         query_vec = json.dumps(embedding)
         rows = self._conn.execute(
-            """SELECT m.id, m.content, m.created_at, v.distance
-                FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
+            f"""SELECT m.id, m.content, m.created_at, v.distance
+                FROM (SELECT rowid, distance FROM vector_full_scan('{self._vector_scan_source()}', 'embedding', ?, ?)) v
                 JOIN memories m ON m.rowid = v.rowid
                 WHERE m.is_current = 1
                 ORDER BY v.distance""",
@@ -688,6 +818,16 @@ class StorageManager:
 
         # Sync FTS
         rowid = self._conn.execute("SELECT rowid FROM memories WHERE id=?", (mem_id,)).fetchone()[0]
+        # s77: the vec_side row goes into the SAME transaction as the main
+        # row (single commit below), so the side table can never observe a
+        # half-written memory. The copy reads back the exact bytes just
+        # written by vector_as_f32, keeping both tables bit-identical.
+        if embedding is not None:
+            self._side_write(
+                "INSERT OR REPLACE INTO vec_side(rowid, embedding)"
+                " SELECT rowid, embedding FROM memories WHERE id = ?",
+                (mem_id,),
+            )
         self._conn.execute(
             "INSERT INTO memories_fts(rowid, id, content, tags) VALUES (?,?,?,?)",
             (rowid, mem_id, content, tags),
@@ -820,6 +960,10 @@ class StorageManager:
         if not row:
             logger.info("Memory %s already deleted or not found", mem_id)
             return False
+        # s77: drop the side row in the same transaction, else an orphan
+        # would skew the completeness check and silently disable the fast
+        # scan path until the next open's sweep.
+        self._side_write("DELETE FROM vec_side WHERE rowid = ?", (row[0],))
         self._conn.execute(
             "INSERT INTO memories_fts(memories_fts, rowid, id, content, tags) VALUES('delete', ?, ?, (SELECT content FROM memories WHERE id=?), (SELECT tags FROM memories WHERE id=?))",
             (row[0], mem_id, mem_id, mem_id),
@@ -938,6 +1082,14 @@ class StorageManager:
                     "UPDATE memories SET embedding = vector_as_f32(?) WHERE id = ?",
                     (json.dumps(vec), row_id),
                 )
+                # s77: a re-embedded row must update the side table too, or
+                # the fast path would serve stale vectors from the previous
+                # model. Same transaction as the UPDATE above.
+                self._side_write(
+                    "INSERT OR REPLACE INTO vec_side(rowid, embedding)"
+                    " SELECT rowid, embedding FROM memories WHERE id = ?",
+                    (row_id,),
+                )
             self._conn.commit()
             logger.info("Backfilled %d embeddings", len(rows_without))
 
@@ -945,7 +1097,7 @@ class StorageManager:
         current_filter = "" if include_superseded else "AND m.is_current = 1"
         rows = self._conn.execute(
             f"""SELECT m.id, m.content, m.created_at, v.distance, m.event_date, m.document_date
-                FROM (SELECT rowid, distance FROM vector_full_scan('memories', 'embedding', ?, ?)) v
+                FROM (SELECT rowid, distance FROM vector_full_scan('{self._vector_scan_source()}', 'embedding', ?, ?)) v
                 JOIN memories m ON m.rowid = v.rowid
                 {current_filter}
                 ORDER BY v.distance""",
