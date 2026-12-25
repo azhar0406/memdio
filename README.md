@@ -37,7 +37,7 @@ Everything lives in one SQLite database per user. No external services, no separ
 pip install memdio
 
 # quick check — memdio has no `--version` flag, so verify the install with pip:
-pip show memdio            # -> Name: memdio / Version: 0.3.2
+pip show memdio            # -> Name: memdio / Version: 0.3.3
 memdio list                # touches the local DB; proves the CLI end-to-end
 ```
 

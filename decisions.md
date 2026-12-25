@@ -574,34 +574,31 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   **P2a**) ships before the standalone binary (s60 §4b/P3). This reorders the
   s60 milestones so P2a precedes the standalone-binary P3.
 - **3 — FLAC encoder `rusty_flac` 0.7.1, pinned exactly, behind a small
-  FLAC-interface, with source review before pinning.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s54 measured both `flacenc` 0.5.1 and `rusty_flac` 0.7.1 (200/200 round-trip);
-  s59 selected `rusty_flac 0.7.1`, pinned exactly, behind a small
+  FLAC-interface, with source review before pinning. (USER CONFIRMED,
+  2026-12-25.)** Conditions: `rusty_flac` 0.7.1 pinned exactly; `Cargo.lock`
+  checksum kept; a reviewer reads its source before use; the Python codec stays
+  the default until parity passes. Native FLAC encode work starts only after
+  0.3.3 is released. s54 measured both `flacenc` 0.5.1 and `rusty_flac` 0.7.1
+  (200/200 round-trip); s59 selected `rusty_flac 0.7.1` behind a small
   FLAC-interface boundary so the encoder can be swapped without touching
-  storage/codec layers. Source review required before the final pin.
-- **4 — ort version deferred to the binary phase, then rc.15 with re-measurement.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 4: the `ort` pin is deferred until the no-Python binary phase
-  (P3), then **rc.15** is chosen with a re-measurement of the cross-runtime
-  embedding delta (s60 §8.2, §8.8).
-- **6 — brute-force in-tree cosine instead of sqliteai-vector, revisit near 20k rows.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 6: keep the brute-force in-tree cosine, bypassing the
-  Apache-2.0 `sqliteai-vector` extension, and revisit an ANN index around
-  20,000 rows.
-- **7 — MCP and HTTP stay in Python.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 7: leave `rmcp` (MCP) and `axum` (HTTP) in Python; they are not
-  ported in P1–P3.
-- **8 — accept the cross-runtime embedding delta only after a recall test.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 8: accept the `ort`/Python embedding delta only once a recall
-  test shows identical top-5 on about 100 real queries, before the no-Python
-  binary ships.
+  storage/codec layers.
+- **4 — ort deferred to the binary phase, then rc.15 with re-measurement.
+  (USER CONFIRMED, 2026-12-25.)** `ort` is deferred to the standalone-binary
+  phase (P3) and re-measured then (s60 §8.2, §8.8).
+- **6 — brute-force in-tree cosine instead of sqliteai-vector, revisit near 20k rows.
+  (USER CONFIRMED, 2026-12-25.)** Condition: the in-tree cosine must match the
+  Python scan including tie order. Revisit an ANN index around 20,000 rows.
+- **7 — MCP and HTTP stay in Python. (USER CONFIRMED, 2026-12-25.)** Condition:
+  MCP and HTTP stay Python; they are not ported in P1–P3.
+- **8 — accept the cross-runtime embedding delta only after a recall test.
+  (USER CONFIRMED, 2026-12-25.)** Condition: embedding differences are accepted
+  only after a recall test (identical top-5 on about 100 queries) on a backup
+  COPY of the store, never the live one.
 - Recorded 2026-12-24 by the decision-record task on explicit user instruction;
   local commit only, no push/tag by the agent. Final items (1, 2, 5) are user
-  decisions; items (3, 4, 6, 7, 8) are provisional pending that confirmation.
+  decisions. Items (3, 4, 6, 7, 8) were CONFIRMED by the user on 2026-12-25 with
+  the conditions recorded above; native FLAC encode work starts only after
+  0.3.3 is released.
 
 ## INCIDENT — D-027 (2026-12-25): production store written by worker memdio commands during Task AT; standing rule recorded (s77)
 - **Incident — production store WRITTEN by worker commands during Task AT.**
