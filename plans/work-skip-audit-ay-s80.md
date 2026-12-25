@@ -5,22 +5,19 @@ Date: Fri Dec 25 2026  |  Worktree: `/home/node/work/memdio-wt-ay` (branch `task
 ## Why the supervisor's full suite shows 95 skipped vs CI's 133 skipped
 
 The supervisor's 95-skip / 3504-passed run came from the **main worktree** at
-`/home/node/work/memdio`, which contains a built `memdio-rs/target/` directory.
-Alongside the `memdio_rs_native` wheel, that cargo artifact directory makes
-**38 cargo-artifact-gated tests run** instead of skipping, so they are not in the
-skip count. In a fresh clone with no `memdio-rs/target/`, those 38 tests skip,
-which is exactly the 133 skipped we see locally.
+`/home/node/work/memdio`. The main worktree's repo `.venv` contains the compiled
+`memdio_rs_native` extension (`/home/node/work/memdio/.venv/lib/python3.11/site-packages/memdio_rs_native/memdio_rs_native.cpython-311-x86_64-linux-gnu.so`,
+~8.9 MB, Dec 21 04:46), and the locator in `tests/test_rust_dsp_cross_language.py::_iter_candidates()` discovers it: it globs the repo `.venv/lib/python*/site-packages/memdio_rs_native/... .so`, uv-managed site-packages under
+`~/.local/share/uv/python/*/...`, and `memdio-rs/target/wheels/*/...` — **not** the
+`memdio-rs/target/` cargo build dir, which does not exist (`ls: cannot access 'memdio-rs/target/wheels': No such file or directory`). Because the extension is found, **38 native-extension-gated tests run instead of skipping**, so they are not in the skip count.
+
+In a fresh clone with no `.venv` extension, those 38 tests skip, which is exactly the 133 skipped we see locally.
 
 - Main worktree: `3504 passed, 95 skipped` (`.github/workflows/ci.yml`: ubicloud-standard-4, python 3.11/3.12/3.13, `python -m pytest -q -m "not slow"`).
 - CI-fresh-clone record (`plans/work-native-wheels-an-s73.md`): `3466 passed, 133 skipped, 0 failed`.
 - Our fresh-clone baseline (this audit): `3477 passed, 133 skipped, 0 failed` in 91.18s.
 
-The difference is not a CI vs local discrepancy: it is the difference between
-"with a built cargo target dir in the repo" and "fresh clone with no cargo
-artifacts". Note the passing-count delta (3466 vs 3477) is a noise-level
-difference between runs (1 slow-ish test count / timer variance), not a
-structural one; both CI records and our fresh clone agree on **133 skipped /
-0 failed**.
+The difference is not a CI vs local discrepancy: it is the difference between "extension present in the main worktree's `.venv`" and "fresh clone with no extension". The passing-count delta (3466 → 3477, +11) is real and deterministic — it is the three commits landed after the s73 baseline: `3999d58` (WAL first-run retry, +3 tests in `tests/test_storage_first_run_wal_ap_s74.py`), `141eb6a` (vec_side narrow scan, +7 tests in `tests/test_vec_side_table_at_s77.py`) and `46d2bd8` (release 0.3.3 prep, +1 test in `tests/test_release_version_s79.py`) — 3 + 7 + 1 = 11 new tests. Both CI records and our fresh clone agree on **133 skipped / 0 failed**.
 
 ## Fresh-clone command (this audit)
 
@@ -48,10 +45,10 @@ artifact of the shared shim, not a CI difference. Overriding with the throwaway
 | Group | Count | Reason (normalized) |
 |---|---|---|
 | Native extension not built | 98 | `compiled memdio_rs_native extension not found` |
-| Native extension not installed | 26 | `native extension not installed` |
+| Native extension not installed (incl. `tests/_parity_native.py` + `tests/test_parity_native_locator.py`) | 27 | `native extension not installed` |
 | Native extension not installed | 5 | `memdio_rs_native not installed (pure-Python CI job)` |
 | Native extension not installed | 1 | `native extension not installed (fallback-only environment)` |
-| `vec_side`/locator | 1 | `memdio_rs_native is not importable in this interpreter` |
+| `tests/test_loader_pipeline_parity.py` | 1 | `memdio_rs_native is not importable in this interpreter` |
 | Wheel missing | 1 | `no built memdio wheel in dist/` |
 | Opt-in DB-lock test | 1 | `opt-in DB-lock regression: set MEMDIO_S51_TMP=<scratch dir>` (slow, ~150s) |
 | **Total** | **133** | |
@@ -86,4 +83,35 @@ available is the recorded `3466 passed, 133 skipped` fresh-clone baseline in
 `plans/work-native-wheels-an-s73.md`, which matches our 133-skip fresh-clone
 baseline exactly. So: **133 skipped + 0 failed is CI-consistent and
 fresh-clone-consistent; the 95 figure only differs because the supervisor's
-main-worktree run picked up a built cargo target directory.**
+main-worktree run picked up the pre-installed `.venv` native extension (the
+38 unskips, not a cargo target dir).**
+
+## Cleanup and disk
+
+Cleanup completed before this audit was finalized; no `ay-*` artifacts remain.
+
+- Stale `kache-engine` daemon PID 19612 (HOME=`/home/node/tmp/opencode/ay-home`) —
+  was the leftover from the earlier failed ambient-`CARGO_TARGET_DIR` run. It is no
+  longer running (verified dead at this audit). The only kache daemon left is root's
+  own PID 2266 (`/home/node/rootdata/.cargo/bin/kache-engine daemon run`, Dec 22),
+  which is unrelated and was left untouched.
+- `/home/node/tmp/opencode/ay-home` (throwaway HOME + cargo target) — deleted. No
+  `ay-home` or `ay-*` directory remains in `/home/node/tmp/opencode` (the `ay-skip-audit`
+  clone was already gone).
+- Reviewer temp dirs (`/home/node/tmp/opencode/ayr-*`) — already cleaned by the audit
+  and the reviewer.
+- Other agents' temp dirs under `/home/node/tmp/opencode` — untouched.
+
+`df -h /home/node` before and after cleanup (the only disposable payload was the
+~220 KiB `ay-home`; disk usage is effectively unchanged):
+
+| | before | after |
+|---|---|---|
+| Filesystem | 49G | 49G |
+| Used | 30G | 30G |
+| Available | 20G | 20G |
+| Use % | 60% | 60% |
+
+Note: the s80 environment's `CARGO_TARGET_DIR` default (`/home/node/cargo-target`)
+was root-owned/unwritable, so the fresh-clone baseline was run with the throwaway
+`CARGO_TARGET_DIR` under `ay-home` as described above; that throwaway dir is now gone.
