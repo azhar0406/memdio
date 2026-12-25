@@ -602,3 +602,33 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
 - Recorded 2026-12-24 by the decision-record task on explicit user instruction;
   local commit only, no push/tag by the agent. Final items (1, 2, 5) are user
   decisions; items (3, 4, 6, 7, 8) are provisional pending that confirmation.
+
+## INCIDENT — D-027 (2026-12-25): production store written by worker memdio commands during Task AT; standing rule recorded (s77)
+- **Incident — production store WRITTEN by worker commands during Task AT.**
+  Worker `memdio` commands ran against the live store
+  `/root/memdio/index.db` (default DB, real HOME) instead of a throwaway:
+  **AT dev 13:56** `memdio encode` → row `25dde4c6-b94e-4474-ae52-e0e9c9aff94d`
+  plus the vec_side backfill; **reviewer 14:33** → row
+  `15cdd16a-4d44-414f-a97d-43882dfba58f`; an earlier row `e1c786b0-8051-49a2-8472-b93b1df71c41`
+  at 12:44 from the same slip. Full diagnostics:
+  `/home/node/tmp/opencode/incident-s77-diagnostics.md`.
+- **Impact — NO data lost or altered.** Diagnostics against a read-only backup
+  copy: **4 new memories** (`e1c786b0` 12:44, `8481ef35` 12:58, `25dde4c6`
+  13:56, `15cdd16a` 14:34) and **11 new relations**; nothing superseded,
+  nothing deleted, no referential-integrity breaks. The AT migration created
+  `vec_side` in production (3,283 rows = 3,282 pre-baseline + 1; completeness
+  check passes).
+- **User decisions (2026-12-25).** Keep `vec_side` and its `memdio_meta`
+  marker; keep row `25dde4c6`; **do NOT delete `15cdd16a` yet** — the installed
+  0.3.2 delete would leave an orphan `vec_side` row; once the released AT code
+  is what the user runs, delete `15cdd16a` by full UUID **after a backup**.
+- **Standing rule — workers must NEVER point memdio at the live store.**
+  Every worker memdio command runs under a throwaway HOME; the live store is
+  only ever opened through a read-only backup copy; review reports must state
+  the HOME and DB path used. Checklist: `plans/work-agent-rules-s78.md`.
+- **Why a file hash is not proof a live store is untouched.** A sha changes on
+  any write and appears to prove nothing about *what* changed. What proves the
+  store is untouched is **row ids and the schema tables** — row count/ids and
+  the `sqlite_master`/table list compared before and after.
+- Recorded 2026-12-25 by the decision-record task on explicit user
+  instruction; local commit only, no push/tag by the agent.
