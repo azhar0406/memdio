@@ -52,8 +52,13 @@ All under a throwaway HOME and temp fastembed cache; no live store used.
   `f13e15ed-255b-4312-9fff-10598b6c8396`, wrote `78b3cea4-a0d3-42db-9232-a3bdb1ec1ec0`
   (`new_in_side=0`). Upgrade to 0.3.3: row present, `new_in_side_after_upgrade=1`,
   semantic search top-5 contains new id, side/emb count 201/201.
-(c) prod backup copy (source opened `mode=ro`, stat unchanged before/after:
-  size `411656192`, mtime_ns `1798209941520236091`): copy has 3286 rows,
+(c) prod backup copy (source opened `mode=ro`): the main backup file's size and
+  mtime were unchanged before/after (size `411656192`, mtime_ns
+  `1798209941520236091`), but SQLite's read-only open still created/updated the
+  WAL sidecar `index-20261225-post-at.db-shm` (mtime moved to 2026-12-25
+  17:18:31 UTC). No backup data was altered (`.db` and `-wal` unchanged); for
+  future read-only backup copies use `immutable=1` or a plain file copy. Copy
+  has 3286 rows,
   3283 embedded; dropped `vec_side`, `idx_memories_has_embedding`, marker.
   0.3.2 baseline 30 queries. 0.3.3 wheel open: **backfill+open 0.1791 s**
   (side_at_open=3283, marker `1`); after queries side/emb=3286/3286;
@@ -97,8 +102,15 @@ untracked plans were pre-existing before Task AM and were left untouched.)
 ## Disk and cleanup
 - `df -h /home/node` before: `49G 29G 21G 59%`.
 - mid-test peak: `49G 32G 18G 65%`.
-- after cleanup: `49G 29G 21G 59%` (`remaining am033-*:` none).
+- after cleanup: `49G 29G 21G 59%` (`ls -d /home/node/tmp/am033-*` -> none).
 - Deleted own venvs/copies/homes/logs: `/home/node/tmp/am033-*`
   (build venv, wheel venv, 0.3.2 venv, dist, fastembed cache, upgrade copies and
-  HOMEs, clone, suite HOME, cargo target, logs). Source prod backup only opened
-  read-only; live store never used. Every memdio command used a throwaway HOME.
+  HOMEs, clone, suite HOME, cargo target, logs).
+- Reviewer fix (s79 follow-up): the leftover `/home/node/tmp/am033-suite-home`
+  (the pytest throwaway HOME, containing only `.cache/kache`) was inspected and
+  deleted; a leftover pytest-spawned `kache-engine` daemon (PID 25668, HOME
+  `am033-suite-home`) was still recreating its cache and was stopped. Verified:
+  `ls -d /home/node/tmp/am033-*` reports none, so no am033-* leftovers remain.
+- Source prod backup: only the `-shm` sidecar was touched by the read-only WAL
+  open (see (c)); no backup data altered. Live store never used. Every memdio
+  command used a throwaway HOME.
