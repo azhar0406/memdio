@@ -53,7 +53,11 @@ The PyPI wheel is **pure-Python**: the Rust native extension
 (`memdio_rs_native`) is **not on PyPI** — it ships only as a separate wheel
 built from source with maturin (historical context:
 `docs/releases/v0.3.0/release-notes.md` and its
-[correction](docs/releases/v0.3.0/correction.md)). Build it with the pinned
+[correction](docs/releases/v0.3.0/correction.md)). Release builds are
+reproducible: `.github/workflows/native-wheels.yml` builds and smoke-tests
+this wheel for Python 3.11-3.14 (Linux x86_64 manylinux_2_28 + macOS arm64)
+on release tags and manual dispatch and uploads it as a workflow artifact
+only — never to PyPI. Build it with the pinned
 toolchain (`memdio-rs/rust-toolchain.toml`) like this:
 
 ```bash

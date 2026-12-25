@@ -29,7 +29,7 @@ Contract: **E3 = B**, user-ratified (decisions D-007). The raw harness contract 
 | a37-short (20/20) | 1 | false | 6/6 true | 2 (same) |
 | a37-long (200/200) | 1 | false | 6/6 true | 2 (same) |
 
-All runs used explicit `MEMDIO_ACCURACY_TOLERANCE=0.25`, `MEMDIO_USE_RUST` unset, proxy variables unset, and the Rust backend active. (Correction 2026-12-23: "Rust backend active" here came from the benchmark harness, which sets `MEMDIO_USE_RUST=1` around a direct `import memdio_rs._loader` and also imports `memdio_rs_native` directly; the `memdio` application opt-in is not wired into the CLI codec path.) `semantic.python.proxy = false` in every run. No run exited 2, no report is missing, and no run is relabeled as a raw PASS.
+All runs used explicit `MEMDIO_ACCURACY_TOLERANCE=0.25`, `MEMDIO_USE_RUST` unset, proxy variables unset, and the Rust backend active. (Correction 2026-12-23: "Rust backend active" here came from the benchmark harness, which sets `MEMDIO_USE_RUST=1` around a direct `import memdio_rs._loader` and also imports `memdio_rs_native` directly; the `memdio` application opt-in is not wired into the CLI codec path.) `semantic.python.proxy = false` in every run. No run exited 2, no report is missing, and no run is relabeled as a raw PASS. (2026-12-25 addendum: the "not wired" statement above describes the 2026-12-22 benchmark run set and is no longer the current code state — as of the s71-era wire-in `MEMDIO_USE_RUST` is wired into memdio's MC3M codec path (signal encode and decode only, self-checked); see the `MEMDIO_USE_RUST` section of README.md and the "Rust opt-in wired into the MC3M codec path" section under Unreleased in CHANGELOG.md.)
 
 ## Archived files and checksums
 | File | Bytes | SHA256 |
