@@ -83,13 +83,24 @@ Re-run after the edits below: identical totals (89, same per-rule split).
 NEEDS_USER.md (20 findings) is in the sweep corpus but outside this task's
 allowed-file list; left untouched (its claims match decisions.md D-023 records).
 
-## 4. .github/dependabot.yml (verified; committed)
+## 4. .github/dependabot.yml (verified; committed; fixed after review s76-r1)
 
-File existed untracked; checked against the spec and kept as-is (parses clean,
-one `github-actions` entry only, no pip/cargo): `directory: "/"`,
-`schedule.interval: monthly`, `open-pull-requests-limit: 1`, group
-`all-github-actions` with `patterns: ["*"]` referenced via `groups:` in the
-update entry => every Actions bump lands in ONE grouped PR per month.
+File existed untracked. The initial version was kept as-is on the strength of a
+YAML parse alone — review `plans/review-docs-sweep-ar-s76.md` §1 correctly
+pointed out the group definition was invalid: a top-level `groups` block
+(old lines 11-14) plus a scalar reference `groups: all-github-actions`
+(old line 22). Dependabot v2 has no top-level `groups` key, and the update's
+`groups:` must be a mapping, not a name reference. Fix applied (review fix
+task, 2026-12-25): removed the top-level block and nested the group inside
+`updates[0]` — file is now 21 lines: `version: 2`; one `github-actions` entry,
+`directory: "/"`, `schedule.interval: monthly`,
+`open-pull-requests-limit: 1`, and `groups: all-github-actions: patterns: ["*"]`
+nested at lines 18-21. No pip/cargo entries. => every Actions bump lands in ONE
+grouped PR per month. **Schema validation after the fix:** the file validates
+with **zero errors** against `https://json.schemastore.org/dependabot-2.0.json`
+(`dependabot-2.0.json`) using `jsonschema.Draft7Validator` (network fetch of the
+schema succeeded; structure re-checked: top keys `['updates','version']`, 1
+update, nested groups dict `{'all-github-actions': {'patterns': ['*']}}`).
 
 **Dependabot PR note (exact wording for the user):**
 Every Dependabot PR runs the FULL CI matrix, including the paid macOS builder
@@ -116,6 +127,8 @@ workflow was modified.
 - `CHANGELOG.md`: line 7 extended; line 12 added.
 - `docs/releases/v0.3.0/correction.md`: lines 41-48 added.
 - `docs/releases/phase0/provenance.md`: line 32 amended (pre-existing fix kept).
-- `.github/dependabot.yml`: committed unchanged (was untracked).
+- `.github/dependabot.yml`: committed in e498f29 (was untracked); rewritten in
+  the s76-r1 review fix to nest the group inside `updates[0]` (now 21 lines; see
+  section 4).
 - `plans/work-docs-sweep-ar-s76.md`: this note.
 Not staged/untouched: `memdio-issues.md`, `status.md` (pre-existing unrelated edits).
