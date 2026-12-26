@@ -484,3 +484,72 @@ def test_external_connection_write_invalidates_cached_verdict(sm, tmp_path):
              " (SELECT rowid FROM memories)")
     assert _counts(sm) == (2, 2)
     assert sm._vector_scan_source() == "vec_side"
+
+
+def test_external_insert_without_side_row_found_after_cached_verdict(sm, tmp_path):
+    """s81 review, two connections: handle A scans (memo filled); handle B,
+    a separate SQL-only connection, inserts a memory with an embedding but
+    no side row; A scans again and must FIND the new row — the memoized
+    verdict is busted by B's commit (data_version) and the count mismatch
+    routes the scan to the main table — with results identical to the slow
+    scan."""
+    ids = _store3(sm)
+    assert sm._vector_scan_source() == "vec_side"      # memo filled here
+    q = _fake_vec("epsilon topic five")
+    ext = sqlite3.connect(str(tmp_path / "memdio" / "index.db"))
+    try:
+        ext.execute("INSERT INTO memories(id,content,tags,flac_blob,embedding)"
+                    " VALUES('extnew','epsilon topic five','t',x'00',?)",
+                    (q.astype(np_mod.float32).tobytes(),))
+        ext.commit()
+    finally:
+        ext.close()
+    assert _counts(sm) == (3, 4)                      # side row missing
+    assert sm._vector_scan_source() == "memories"     # external commit seen
+    slow = {i for i, _ in _forced_scan(sm, "memories", q.tolist())}
+    got = {m["id"] for m in sm._vector_scan(q.tolist(), 10)}
+    assert "extnew" in got                            # fallback finds it
+    assert got == slow                                # identical to slow scan
+    sm.close()
+    sm2 = _reopen(tmp_path, expect_source="vec_side") # open sweep re-copies
+    assert "extnew" in {i for i, _ in _forced_scan(sm2, "vec_side", q.tolist())}
+    sm2.close()
+
+
+def test_external_delete_highest_rowid_then_reinsert_demotes_memo(sm, tmp_path):
+    """s81 review, two connections again: B deletes the HIGHEST-rowid
+    memory (count mismatch demotes A's cached verdict even though the memo
+    was never recomputed), then re-inserts a different memory under the
+    SAME rowid (the classic F1 reuse). Counts match again, but the mem_id
+    staleness term keeps A demoted, A's forced fast scan never serves the
+    old vector, and the next open re-copies the row."""
+    ids = _store3(sm)
+    rid = sm._conn.execute("SELECT MAX(rowid) FROM memories").fetchone()[0]
+    assert sm._vector_scan_source() == "vec_side"     # memo filled
+    ext = sqlite3.connect(str(tmp_path / "memdio" / "index.db"))
+    q2 = _fake_vec("zulu reused rowid")
+    try:
+        ext.execute("DELETE FROM memories WHERE rowid=?", (rid,))
+        ext.commit()
+        assert _counts(sm) == (3, 2)
+        assert sm._vector_scan_source() == "memories"  # external orphan seen
+        ext.execute("INSERT INTO memories(rowid,id,content,tags,flac_blob,"
+                    "embedding) VALUES(?,?,?,?,x'00',?)",
+                    (rid, "extreused", "zulu reused rowid", "t",
+                     q2.astype(np_mod.float32).tobytes()))
+        ext.commit()
+    finally:
+        ext.close()
+    assert _counts(sm) == (3, 3)                      # counts match again...
+    assert sm._vector_scan_source() == "memories"     # ...staleness demotes
+    v = q2.tolist()
+    assert "extreused" not in {i for i, _ in _forced_scan(sm, "vec_side", v)}
+    assert "extreused" in {i for i, _ in _forced_scan(sm, "memories", v)}
+    sm.close()
+    sm2 = _reopen(tmp_path, expect_source="vec_side") # repaired on open
+    same = sm2._conn.execute(
+        "SELECT v.embedding = m.embedding FROM vec_side v"
+        " JOIN memories m ON m.rowid = v.rowid WHERE m.id='extreused'"
+    ).fetchone()[0]
+    assert same == 1                                  # re-copied live vector
+    sm2.close()
