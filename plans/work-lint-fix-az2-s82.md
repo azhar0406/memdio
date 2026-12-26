@@ -9,6 +9,8 @@ or CHANGELOG.
 
 - Worktree: `/home/node/work/memdio-wt-az2` (branch `memdio-wt-az2`).
 - Commit: `800350f chore(tests): fix ruff F401/F841 lint errors (AZ2)`.
+- Report/amendment commit: `0a518f6 docs(az2): lint fix report and cleanup`.
+- Final numbers amendment: `docs(az2): final report cleanup numbers`.
 - NEVER pushed.
 
 ## Exact lint command CI runs
@@ -117,9 +119,13 @@ Discarded evidence (NOT counted as matching):
 
 ## /home/node free
 
-- Before cleanup: `df -h /home/node` → `/dev/vdc 49G  40G  9.1G  82% /home/node`
-  (49G total, 40G used, ~9.1G avail).
-- After cleanup (dirs deleted below): `df -h /home/node` → see report note.
+- Prior-session baseline (before task): 49G total / 30G used / 20G avail / 60%.
+- Before cleanup (this run): `df -h /home/node` → `/dev/vdc 49G  40G  9.1G  82% /home/node`
+  (49G total, 40G used, 9.1G avail, 82%).
+- After cleanup (all own az2 dirs removed, plus supervisor removed this task's
+  pytest temp dirs `pytest-20`…`pytest-23` under `/home/node/tmp/pytest-of-root`):
+  `df -h /home/node` → `/dev/vdc 49G  37G  13G  75% /home/node`
+  (49G total, 37G used, 13G avail, 75%).
 
 ## Cleanup
 
@@ -132,3 +138,6 @@ Deleted after capturing outputs:
 - `/home/node/tmp/az2-tmp` (TMPDIR)
 - `/tmp/az2-home` (old throwaway HOME on overlay `/` — was the cargo-build
   disk-failure cause)
+- Supervisor also removed this task's pytest temp dirs `pytest-20`…`pytest-23`
+  under `/home/node/tmp/pytest-of-root` (from our two full-suite runs); these
+  account for part of the post-cleanup free-space gain.
