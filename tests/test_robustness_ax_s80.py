@@ -24,7 +24,6 @@ import os
 import shutil
 import sqlite3
 import stat
-import struct
 import subprocess
 import sys
 
@@ -37,7 +36,6 @@ if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
 from memdio.core.ecc import ReedSolomonECC  # noqa: E402
-from memdio.core.encoder import DecodeError  # noqa: E402
 from memdio.core.multichannel import MultiChannelEncoder  # noqa: E402
 from memdio.core.storage import StorageManager  # noqa: E402
 

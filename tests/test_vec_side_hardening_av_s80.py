@@ -161,7 +161,7 @@ def test_is_current_flip_back_no_ghost(sm):
 
 
 def test_null_embedding_row_invisible_both_scans_no_fastpath_change(sm):
-    ids = _store3(sm)
+    _store3(sm)
     _sql(sm, "INSERT INTO memories(id,content,tags,flac_blob,embedding)"
              " VALUES('nullembed','nc','t',x'00',NULL)")
     assert sm._vector_scan_source() == "vec_side"  # NULL not counted either side
@@ -207,7 +207,7 @@ def _forced_scan(mgr, table, vec, fetch=10):
 
 
 def test_insert_without_side_row_found_before_backfill(sm, tmp_path):
-    ids = _store3(sm)
+    _store3(sm)
     emb = _fake_vec("delta topic four").tolist()
     _sql(sm, "INSERT INTO memories(id,content,tags,flac_blob,embedding)"
              " VALUES('noside','delta topic four','t',x'00',vector_as_f32(?))",
@@ -303,7 +303,7 @@ def test_wrong_length_side_blob_must_not_corrupt_scores(sm):
 
 
 def test_double_open_idempotent_no_duplicate_side_rows(sm, tmp_path):
-    ids = _store3(sm)
+    _store3(sm)
     sm.close()
     for _ in range(2):
         sm2 = StorageManager(base_path=str(tmp_path / "memdio"))
@@ -324,7 +324,7 @@ def test_marker_deleted_live_and_restored_on_open(sm, tmp_path):
 
 
 def test_half_populated_vec_side_backfilled_on_open(sm, tmp_path):
-    ids = _store3(sm)
+    _store3(sm)
     _sql(sm, "DELETE FROM vec_side WHERE rowid <= (SELECT MIN(rowid)"
              " FROM vec_side) + 1000")               # simulate killed backfill
     _sql(sm, "INSERT INTO vec_side(rowid, mem_id, embedding)"
@@ -493,7 +493,7 @@ def test_external_insert_without_side_row_found_after_cached_verdict(sm, tmp_pat
     verdict is busted by B's commit (data_version) and the count mismatch
     routes the scan to the main table — with results identical to the slow
     scan."""
-    ids = _store3(sm)
+    _store3(sm)
     assert sm._vector_scan_source() == "vec_side"      # memo filled here
     q = _fake_vec("epsilon topic five")
     ext = sqlite3.connect(str(tmp_path / "memdio" / "index.db"))
@@ -523,7 +523,7 @@ def test_external_delete_highest_rowid_then_reinsert_demotes_memo(sm, tmp_path):
     SAME rowid (the classic F1 reuse). Counts match again, but the mem_id
     staleness term keeps A demoted, A's forced fast scan never serves the
     old vector, and the next open re-copies the row."""
-    ids = _store3(sm)
+    _store3(sm)
     rid = sm._conn.execute("SELECT MAX(rowid) FROM memories").fetchone()[0]
     assert sm._vector_scan_source() == "vec_side"     # memo filled
     ext = sqlite3.connect(str(tmp_path / "memdio" / "index.db"))

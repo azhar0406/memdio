@@ -16,6 +16,8 @@ changed. Date: 2026-12-25. Author: developer agent (Task AU).
   command.
 - (e) Delete own `mktemp` directories and report `/home/node` free before and
   after.
+- (f) Before reporting any task that changes Python files, run the exact lint
+  and format commands from `.github/workflows/ci.yml` and report their output.
 
 ## Known follow-ups
 
