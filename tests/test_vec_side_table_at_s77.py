@@ -115,7 +115,7 @@ def test_old_format_store_backfills_on_open(side_storage):
         assert sm2._has_side
         assert sm2._vector_scan_source() == "vec_side"
         marker = sm2._conn.execute("SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()
-        assert marker is not None and marker[0] == "1"
+        assert marker is not None and marker[0] == "2"
         got = [(r["id"], r["score"]) for r in sm2.semantic_search("alpha", top_k=5)]
         assert got == warm
     finally:

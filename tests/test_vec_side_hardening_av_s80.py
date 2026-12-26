@@ -7,8 +7,11 @@ is_current churn, NULL embeddings, main rows written without a side row,
 wrong-length side blobs, double opens, deleted marker, half-populated
 vec_side, and the same orphan flow on a throwaway COPY of the prod store.
 
-Correct behaviour is asserted; known-bug cases are strict xfail with the
-bug described in the reason.
+Correct behaviour is asserted.  The two bugs s80 filed as strict xfail
+(F1: stale side row after external rowid reuse; F2: wrong-length side
+blob corrupting scores) are fixed by the s81 marker-2 layout - live
+staleness/length verification and repair-on-open - and are regular
+passing tests here.
 """
 import hashlib
 import json
@@ -121,7 +124,7 @@ def test_orphan_swept_and_fast_path_restores_on_open(sm, tmp_path):
     assert _counts(sm2) == (2, 2)
     assert sm2._vector_scan_source() == "vec_side"  # fast path back on
     assert sm2._conn.execute(
-        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "1"
+        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
     sm2.close()
 
 
@@ -222,17 +225,11 @@ def test_insert_without_side_row_found_before_backfill(sm, tmp_path):
     sm2.close()
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="s80 bug: backfill never repairs a STALE side row — "
-                          "its WHERE m.rowid NOT IN (SELECT rowid FROM vec_side) "
-                          "skips rowids the side table already has, so the "
-                          "docstring claim 'INSERT OR REPLACE also repairs stale "
-                          "side rows' is false. After an external main delete "
-                          "leaves an orphan and an external insert reuses the "
-                          "rowid with a new embedding, the counts match, the "
-                          "fast path stays on and serves the OLD vector "
-                          "forever (reopen included).")
 def test_rowid_reuse_stale_side_row_repaired_on_open(sm, tmp_path):
+    """s81 F1 fix: an external delete + re-insert reusing the rowid leaves a
+    side row that counts correct but is STALE; the mem_id probe demotes the
+    fast path while live, the join guard keeps even a forced scan from
+    serving the old vector, and the next open re-copies the row."""
     ids = _store3(sm)
     rid = _rowid(sm, ids[1])
     _sql(sm, "DELETE FROM memories WHERE id=?", (ids[1],))   # orphan side row
@@ -240,26 +237,28 @@ def test_rowid_reuse_stale_side_row_repaired_on_open(sm, tmp_path):
              " VALUES(?, 'reused','reused content zzz','t',x'00',"
              " vector_as_f32(?))",
          (rid, json.dumps(_fake_vec("reused content zzz").tolist())))
-    assert _counts(sm) == (3, 3)
-    assert sm._vector_scan_source() == "vec_side"
+    assert _counts(sm) == (3, 3)               # counts match; only staleness
+    assert sm._vector_scan_source() == "memories"
     q = _fake_vec("reused content zzz").tolist()
     side = {i: s for i, s in _forced_scan(sm, "vec_side", q)}
     main = {i: s for i, s in _forced_scan(sm, "memories", q)}
-    assert abs(side["reused"] - main["reused"]) > 0.5   # stale vector served
+    assert "reused" not in side                # join guard drops the stale row
+    assert set(side) == set(main) - {"reused"}
     sm.close()
     sm2 = StorageManager(base_path=str(tmp_path / "memdio"))
     same = sm2._conn.execute(
         "SELECT v.embedding = m.embedding FROM vec_side v"
         " JOIN memories m ON m.rowid = v.rowid WHERE m.id='reused'"
     ).fetchone()[0]
+    assert sm2._vector_scan_source() == "vec_side"  # repaired -> fast path on
     sm2.close()
-    assert same == 1                                # repair (currently false)
+    assert same == 1                                # re-copied live vector
 
 
 # -------------------------------------------------------- (e) wrong length
 
 
-def test_wrong_length_side_blob_scanned_with_garbage_not_crashing(sm, tmp_path):
+def test_wrong_length_side_blob_falls_back_and_is_repaired(sm, tmp_path):
     ids = _store3(sm)
     rid = _rowid(sm, ids[0])
     q = _fake_vec("alpha topic one").tolist()
@@ -268,7 +267,7 @@ def test_wrong_length_side_blob_scanned_with_garbage_not_crashing(sm, tmp_path):
     side = {i: s for i, s in _forced_scan(sm, "vec_side", q)}  # no exception
     main = {i: s for i, s in _forced_scan(sm, "memories", q)}
     assert set(main) - set(side) == {ids[0]}   # corrupt row dropped from scan...
-    assert sm._vector_scan_source() == "vec_side"  # ...yet fast path stays on
+    assert sm._vector_scan_source() == "memories"  # ...length probe demotes it
     assert all(abs(side[i] - main[i]) < 1e-9 for i in set(side))  # no ghosts
     emb = sm._conn.execute("SELECT embedding FROM memories WHERE id=?",
                            (ids[0],)).fetchone()[0]
@@ -277,34 +276,27 @@ def test_wrong_length_side_blob_scanned_with_garbage_not_crashing(sm, tmp_path):
     side2 = {i: s for i, s in _forced_scan(sm, "vec_side", q)}
     assert set(side2) == set(main)                   # extra byte tolerated...
     assert side2[ids[0]] == pytest.approx(1.0, abs=1e-6)  # correct sim back
-    _sql(sm, "UPDATE vec_side SET embedding = X'0102030405060708' WHERE rowid=?",
-         (rid,))
-    assert sm._vector_scan_source() == "vec_side"   # count check blind to this
+    assert sm._vector_scan_source() == "memories"  # length probe catches it
     sm.close()
     sm2 = StorageManager(base_path=str(tmp_path / "memdio"))
     assert sm2._conn.execute(
         "SELECT LENGTH(embedding) FROM vec_side WHERE rowid=?", (rid,)
-    ).fetchone()[0] == 8                             # reopen does NOT repair
+    ).fetchone()[0] == 384 * 4        # open swept + re-copied the bad rows
+    assert sm2._vector_scan_source() == "vec_side"   # repaired -> fast path
     sm2.close()
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="s80 bug: _vector_scan_source only counts non-NULL"
-                          "side rows, so a wrong-length blob keeps the fast"
-                          " path ON while vector_full_scan silently decodes it"
-                          " as garbage -> the memory is scored wrong (not"
-                          " dropped) and no open ever repairs the row. The"
-                          " completeness check should require"
-                          " LENGTH(embedding)=dim*4 and the backfill should"
-                          " REPLACE mismatched/stale rows.")
 def test_wrong_length_side_blob_must_not_corrupt_scores(sm):
     ids = _store3(sm)
     rid = _rowid(sm, ids[0])
-    q = _fake_vec("alpha topic one").tolist()
     _sql(sm, "UPDATE vec_side SET embedding = X'0102030405060708' WHERE rowid=?",
          (rid,))
-    side = {i: s for i, s in _forced_scan(sm, "vec_side", q)}
-    assert side[ids[0]] == pytest.approx(1.0, abs=1e-3)  # garbage today
+    # s81 F2 fix: the length probe demotes every scan while the corrupt row
+    # is live, so the regular semantic_search is scored from the main table.
+    assert sm._vector_scan_source() == "memories"
+    got = {r["id"]: r["score"] for r in sm.semantic_search(
+        "alpha topic one", top_k=5)}
+    assert got[ids[0]] == pytest.approx(1.0, abs=1e-3)   # main-table vector
 
 
 # ------------------------------------------------- (f) opens, marker, halves
@@ -327,7 +319,7 @@ def test_marker_deleted_live_and_restored_on_open(sm, tmp_path):
     sm.close()
     sm2 = _reopen(tmp_path, expect_source="vec_side")
     assert sm2._conn.execute(
-        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "1"
+        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
     sm2.close()
 
 
@@ -335,7 +327,8 @@ def test_half_populated_vec_side_backfilled_on_open(sm, tmp_path):
     ids = _store3(sm)
     _sql(sm, "DELETE FROM vec_side WHERE rowid <= (SELECT MIN(rowid)"
              " FROM vec_side) + 1000")               # simulate killed backfill
-    _sql(sm, "INSERT INTO vec_side(rowid, embedding) SELECT rowid, embedding"
+    _sql(sm, "INSERT INTO vec_side(rowid, mem_id, embedding)"
+             " SELECT rowid, id, embedding"
              " FROM memories WHERE rowid <= 1")     # keep ~half of the rows
     assert _counts(sm)[0] < _counts(sm)[1]          # incomplete -> fallback
     assert sm._vector_scan_source() == "memories"
@@ -343,7 +336,7 @@ def test_half_populated_vec_side_backfilled_on_open(sm, tmp_path):
     sm2 = _reopen(tmp_path, expect_source="vec_side")
     assert _counts(sm2) == (3, 3)                   # open completed the copy
     assert sm2._conn.execute(
-        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "1"
+        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
     sm2.close()
 
 
@@ -366,10 +359,10 @@ def test_prod_copy_sql_only_delete_orphan_flow(monkeypatch, tmp_path):
     try:
         if not mgr._has_vector:
             pytest.skip("sqlite-vector extension not available")
-        # post-AT store: backfill already complete, marker present, fast path on
+        # prod store: old marker '1' -> one-time v2 rebuild at open
         assert mgr._vector_scan_source() == "vec_side"
         assert mgr._conn.execute(
-            "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "1"
+            "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
         victim = mgr._conn.execute(
             "SELECT m.id FROM memories m WHERE m.embedding IS NOT NULL"
             " AND m.is_current = 1 AND NOT EXISTS (SELECT 1"
@@ -393,3 +386,77 @@ def test_prod_copy_sql_only_delete_orphan_flow(monkeypatch, tmp_path):
     finally:
         after = os.stat(PROD_SRC)                     # source untouched
         assert after.st_size == src_stat.st_size and after.st_mtime_ns == src_stat.st_mtime_ns
+
+
+# --------------------------------------------------- s81 contract coverage
+
+
+def test_mixed_version_delete_reinsert_reuses_rowid(sm, tmp_path):
+    """A pre-s81 memdio (no side awareness) deletes + re-inserts out-of-band.
+
+    It removes the main row and puts a new memory at the SAME rowid with a
+    fresh embedding, never touching vec_side. The side row is left stale
+    (old mem_id, old vector) and counts still match - the s81 staleness
+    probe and the open-time repair must catch exactly this.
+    """
+    ids = _store3(sm)
+    rid = _rowid(sm, ids[2])
+    base = str(tmp_path / "memdio")
+    emb = sm._conn.execute(                       # serialize via the ext once
+        "SELECT vector_as_f32(?)",
+        (json.dumps(_fake_vec("mixed content yyy").tolist()),)).fetchone()[0]
+    sm.close()
+    raw = sqlite3.connect(os.path.join(base, "index.db"))  # old-build view
+    raw.execute("DELETE FROM memories WHERE id=?", (ids[2],))
+    raw.execute(
+        "INSERT INTO memories(rowid,id,content,tags,flac_blob,embedding)"
+        " VALUES(?, 'mixed','mixed content yyy','t',x'00', ?)",
+        (rid, emb))
+    raw.commit()
+    raw.close()
+    sm2 = StorageManager(base_path=base)                   # open repairs
+    assert sm2._vector_scan_source() == "vec_side"
+    assert _counts(sm2) == (3, 3)
+    same = sm2._conn.execute(
+        "SELECT v.embedding = m.embedding FROM vec_side v"
+        " JOIN memories m ON m.rowid = v.rowid WHERE m.id='mixed'"
+    ).fetchone()[0]
+    assert same == 1                            # side re-copied from main
+    assert sm2._conn.execute(
+        "SELECT mem_id FROM vec_side WHERE rowid=?", (rid,)
+    ).fetchone()[0] == "mixed"                  # mem_id follows the owner
+    top = [r["id"] for r in sm2.semantic_search("mixed content yyy", top_k=1)]
+    assert top == ["mixed"]                     # scored with ITS OWN vector
+    sm2.close()
+
+
+def test_marker_one_at_layout_rebuilt_once_to_v2(sm, tmp_path):
+    """A real 0.3.2/AT-era store (marker '1', side table WITHOUT mem_id)
+    is rebuilt exactly once into the v2 layout and never touched again."""
+    _store3(sm)
+    _sql(sm, "DROP TABLE vec_side")
+    _sql(sm, "CREATE TABLE vec_side(rowid INTEGER PRIMARY KEY,"
+             " embedding BLOB NOT NULL)")       # the AT-era layout
+    _sql(sm, "INSERT INTO vec_side(rowid, embedding)"
+             " SELECT rowid, embedding FROM memories WHERE embedding IS NOT NULL")
+    _sql(sm, "UPDATE memdio_meta SET value='1' WHERE key='vec_side'")
+    cols = [r[1] for r in sm._conn.execute("PRAGMA table_info(vec_side)")]
+    assert "mem_id" not in cols
+    sm.close()
+    base = str(tmp_path / "memdio")
+    sm2 = StorageManager(base_path=base)
+    cols2 = [r[1] for r in sm2._conn.execute("PRAGMA table_info(vec_side)")]
+    assert "mem_id" in cols2                    # rebuilt into the v2 layout
+    assert sm2._conn.execute(
+        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
+    assert _counts(sm2) == (3, 3)
+    # every side row carries the id of the memory it was copied from
+    assert sm2._conn.execute(
+        "SELECT COUNT(*) FROM vec_side v JOIN memories m"
+        " ON m.rowid = v.rowid AND m.id = v.mem_id").fetchone()[0] == 3
+    sm2.close()
+    sm3 = StorageManager(base_path=base)        # second open: no rebuild
+    assert _counts(sm3) == (3, 3)
+    assert sm3._conn.execute(
+        "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
+    sm3.close()
