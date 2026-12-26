@@ -629,3 +629,26 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   the `sqlite_master`/table list compared before and after.
 - Recorded 2026-12-25 by the decision-record task on explicit user
   instruction; local commit only, no push/tag by the agent.
+
+## INCIDENT — D-028 (2026-12-26): orphaned `opencode serve --service` re-ran old tasks and wrote drift (s84)
+- **Incident — orphaned service process kept running and re-ran stale work.** A leftover
+  `opencode serve --service` process (pid **6177**, parent **init**, started **05:36:54 UTC**)
+  was still alive after its worker terminals had closed. It re-ran old tasks and wrote files
+  between **05:55 and 07:39 UTC**; the last write was
+  `plans/work-p5-c13-stageA-blocked-s32.md`.
+- **Files written — tracked (reverted) and untracked.** Tracked edits: `memdio/cli/main.py`
+  (a warmup command), `README.md`, `scripts/c3_*.py`, several `plans/c3-*` and phase5 files, plus
+  two untracked tests (`tests/test_coldstart_warmup_v031.py`,
+  `tests/test_rust_fallback_warning.py`), `phase5-results/ci/.staging-50458577521`, and three
+  untracked plans (`plans/work-p5-c13-*`, `plans/review-work-p5-c13-*`).
+- **User action — stopped, backed up, reverted (about 10:38 UTC).** Stopped the service; reverted
+  tracked edits with `git checkout` (patch backup: `/home/node/dirty-worktree-20261226.patch`);
+  archived and removed untracked files (`/home/node/stale-untracked-20261226.tgz`); stopped two
+  stale `cao-ctl watch` processes (`cao-13fc3909`, `cao-222b4aa3`).
+- **Recurrence — 4th occurrence.** 2026-12-22, 2026-12-23 (twice), 2026-12-26.
+- **Standing rule (verbatim):** before any deploy or restart run
+  `pgrep -af 'opencode serve --service|cao-ctl watch'` and report leftovers to the user; if
+  modified tracked files appear that you did not assign, stop and tell the user, do not revert
+  them yourself.
+- Recorded 2026-12-26 by the decision-record task on explicit user instruction; local commit
+  only, no push/tag by the agent.
