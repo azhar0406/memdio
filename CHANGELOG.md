@@ -4,21 +4,31 @@ All notable changes to memdio are documented here.
 
 ## 0.3.3 - 2026-12-26
 
-### New: narrow `vec_side` vector side table
+### New: narrow `vec_side` vector side table (layout marker `2`)
 - `memdio/core/storage.py`: vector scans now read a narrow additive
-  `vec_side(rowid INTEGER PRIMARY KEY, embedding BLOB)` side table instead of
-  the fat `memories` table. The first open of an existing store creates the
-  table (plus the partial index `idx_memories_has_embedding`) and backfills it
-  automatically from `memories.embedding` in resumable 500-row batches, then
-  records the `vec_side` marker in `memdio_meta`. The change is additive:
-  `memories` keeps its `embedding` column and older memdio ignores the side
-  table; `encoder_version` stays 3. Take a backup before upgrading. Rollback:
-  remove the `vec_side` table (and `idx_memories_has_embedding`) and the
-  `memdio_meta` `vec_side` marker. Measured on a production-shaped store
-  (about 386 MiB, 3.3k rows): relation/semantic scan 61 ms warm / 298 ms cold
-  -> 2.3 ms / 4.3 ms; results identical. Migration note:
+  `vec_side(rowid INTEGER PRIMARY KEY, mem_id TEXT NOT NULL, embedding BLOB)`
+  side table instead of the fat `memories` table. The first open of an
+  existing store creates the table (plus the partial index
+  `idx_memories_has_embedding`) and backfills it automatically from
+  `memories.embedding` in resumable 500-row batches, then records the
+  `vec_side` = `'2'` marker in `memdio_meta`. Every later open runs a cheap
+  repair pass first: side rows left stale by an out-of-band writer (a
+  deleted main row, or a rowid reused by a different memory), orphan rows
+  and NULL/wrong-length side blobs are swept and re-copied from the main
+  table - and even a forced fast scan verifies each side row through
+  `mem_id` and falls back to a full scan while the copy is unsound, so no
+  row is ever silently dropped or scored with a foreign vector. Stores
+  written by the pre-release marker-`1` layout are detected and rebuilt
+  once into v2 (idempotent, batched, concurrent-open safe). The change is
+  additive: `memories` keeps its `embedding` column and older memdio
+  ignores the side table; `encoder_version` stays 3. Take a backup before
+  upgrading. Rollback: remove the `vec_side` table (and
+  `idx_memories_has_embedding`) and the `memdio_meta` `vec_side` marker.
+  Measured on a production-shaped store (about 386 MiB, 3.3k rows):
+  relation/semantic scan 61 ms warm / 298 ms cold -> 2.3 ms / 4.3 ms;
+  results identical. Migration note:
   `docs/history/migration-vec-side-s77.md`; measurements and evidence:
-  `plans/work-vec-side-table-at-s77.md`.
+  `plans/work-vec-side-table-at-s77.md`, `plans/work-vec-side-fix-az-s81.md`.
 
 ### Fixes
 - `memdio/core/storage.py`: first-run WAL-mode race when several processes
@@ -40,6 +50,16 @@ All notable changes to memdio are documented here.
   teardown.
 - Whole `memdio encode` of a short text improves by roughly 5-9% (modest;
   no larger claim).
+
+### New: `memdio warmup`
+- `memdio/cli/main.py`: `memdio warmup` loads the semantic-search embedding
+  model once and prints the elapsed seconds, letting the one-time model
+  download be paid up front instead of inside the first
+  `memdio semantic-search`. Clean-venv baseline (PyPI 0.3.0): cold first
+  semantic-search 5.5 s, of which the model download alone is 4.7 s (85%);
+  warm-cache processes pay ~0.5 s. Additive command only: storage format
+  and search results are unchanged, and the first-run notice stays as-is
+  for users who never run `warmup`. Tests: `tests/test_coldstart_warmup_v031.py`.
 
 ### Opt-in: `MEMDIO_USE_RUST`
 - `MEMDIO_USE_RUST` exists but needs a source-built native extension
