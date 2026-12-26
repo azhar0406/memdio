@@ -548,6 +548,8 @@ class StorageManager:
                 self._conn.execute(
                     f"SELECT vector_init('vec_side', 'embedding', 'dimension={self._vector_dim},type=FLOAT32,distance=COSINE')"
                 )
+                self._probe_cache = None
+                self._probe_changes = -1
                 self._has_side = True
                 logger.info("vec_side ready (narrow vector scan source, used once complete)")
             except Exception as e:
@@ -601,37 +603,55 @@ class StorageManager:
 
         Sound (s81) = the side-table row count matches the main count AND
         every side row holds a right-sized vector AND no side row is stale
-        (its mem_id no longer names the memory living at that rowid).
-        Missing side rows (store opened mid-backfill, a row written by an
-        older memdio, a kill between transactions), orphan side rows and
-        wrong-length side vectors (AV finding 2) break the first two terms;
-        a rowid reused by an external writer breaks the third (AV finding
-        1). Any violation falls back to scanning the main fat table for
-        that query, so results stay correct and no row is ever silently
+        (its mem_id no longer names the memory living at that rowid). One
+        LEFT JOIN pass over the narrow table plus an index-only main count
+        verifies all three in a single statement, and the verdict is then
+        MEMOIZED for this handle: scans reuse it for free until this
+        connection writes again (tracked via conn.total_changes), keeping
+        the steady-state scan at its s77 speed while every fresh handle
+        and every post-write check stays just as strict as the live probe.
+        An external rowid reuse between checks cannot poison a result:
+        _vector_scan's join guard drops any side row whose mem_id no
+        longer matches the memory at its rowid, and the next open's
+        _backfill_vec_side sweep repairs the table. Missing side rows (a
+        store opened mid-backfill, a row written by an older memdio, a
+        kill between transactions), orphan side rows and wrong-length
+        side vectors (AV finding 2) all fail the same single pass; any
+        violation falls back to scanning the main fat table for that
+        query, so results stay correct and no row is ever silently
         dropped from a fast scan; the next open's _backfill_vec_side
-        re-syncs and the fast path returns. All three probes are cheap: the
-        main count is index-only thanks to idx_memories_has_embedding, the
-        side counts read only the narrow table, and the staleness probe
-        touches nothing but the memories(id) UNIQUE index — no fat row is
-        ever decoded.
+        re-syncs and the fast path returns. The pass itself is cheap: the
+        main count is index-only thanks to idx_memories_has_embedding,
+        the join touches nothing but the narrow table and the
+        memories(id) UNIQUE index — no fat row is ever decoded.
         """
         if not (self._has_vector and self._has_side):
             return "memories"
         try:
+            if (
+                self._probe_cache is not None
+                and self._conn.total_changes == self._probe_changes
+            ):
+                return self._probe_cache
             row = self._conn.execute(
-                "SELECT (SELECT COUNT(*) FROM vec_side),"
-                " (SELECT COUNT(*) FROM memories WHERE embedding IS NOT NULL),"
-                " (SELECT COUNT(*) FROM vec_side WHERE embedding IS NULL"
-                "    OR LENGTH(embedding) <> ?),"
-                " (SELECT EXISTS (SELECT 1 FROM vec_side s WHERE NOT EXISTS"
-                "     (SELECT 1 FROM memories m"
-                "      WHERE m.id = s.mem_id AND m.rowid = s.rowid)))",
+                "SELECT (SELECT COUNT(*) FROM memories WHERE embedding IS NOT NULL),"
+                " COUNT(*),"
+                " SUM(CASE WHEN s.embedding IS NULL"
+                "            OR LENGTH(s.embedding) <> ?"
+                "            OR m.id IS NULL"
+                "       THEN 1 ELSE 0 END)"
+                " FROM vec_side s"
+                " LEFT JOIN memories m"
+                "   ON m.rowid = s.rowid AND m.id = s.mem_id",
                 (self._vector_dim * 4,),
             ).fetchone()
         except sqlite3.OperationalError as exc:
             logger.info("vec_side unusable for this scan (%s); scanning memories", exc)
             return "memories"
-        return "vec_side" if (row[0] == row[1] and row[2] == 0 and row[3] == 0) else "memories"
+        verdict = "vec_side" if (row[0] == row[1] and (row[2] or 0) == 0) else "memories"
+        self._probe_cache = verdict
+        self._probe_changes = self._conn.total_changes
+        return verdict
 
     def _backfill_vec_side(self, max_batches=None):
         """Idempotent open-time repair, with a one-time layout upgrade (s77, s81).
