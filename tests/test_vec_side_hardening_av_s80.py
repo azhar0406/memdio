@@ -460,3 +460,27 @@ def test_marker_one_at_layout_rebuilt_once_to_v2(sm, tmp_path):
     assert sm3._conn.execute(
         "SELECT value FROM memdio_meta WHERE key='vec_side'").fetchone()[0] == "2"
     sm3.close()
+
+
+def test_external_connection_write_invalidates_cached_verdict(sm, tmp_path):
+    """s81 review: the memoized probe verdict must not hide a write made
+    by ANOTHER connection. total_changes only moves on this handle's own
+    writes, so the cache is additionally keyed on PRAGMA data_version,
+    which SQLite bumps on every commit to the file, whoever made it."""
+    ids = _store3(sm)
+    assert sm._vector_scan_source() == "vec_side"    # verdict cached here
+    ext = sqlite3.connect(str(tmp_path / "memdio" / "index.db"))
+    try:
+        ext.execute("DELETE FROM memories WHERE id=?", (ids[2],))
+        ext.commit()
+    finally:
+        ext.close()
+    assert _counts(sm) == (3, 2)                    # orphan side row remains
+    assert sm._vector_scan_source() == "memories"   # external commit seen
+    assert _forced_search(sm, "memories", "gamma topic three")  # no ghost
+    # clean the orphan up the way the open-time sweep will, same handle:
+    # local write -> re-probe -> fast path back on.
+    _sql(sm, "DELETE FROM vec_side WHERE rowid NOT IN"
+             " (SELECT rowid FROM memories)")
+    assert _counts(sm) == (2, 2)
+    assert sm._vector_scan_source() == "vec_side"

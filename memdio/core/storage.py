@@ -550,6 +550,7 @@ class StorageManager:
                 )
                 self._probe_cache = None
                 self._probe_changes = -1
+                self._probe_data_version = -1
                 self._has_side = True
                 logger.info("vec_side ready (narrow vector scan source, used once complete)")
             except Exception as e:
@@ -607,8 +608,11 @@ class StorageManager:
         LEFT JOIN pass over the narrow table plus an index-only main count
         verifies all three in a single statement, and the verdict is then
         MEMOIZED for this handle: scans reuse it for free until this
-        connection writes again (tracked via conn.total_changes), keeping
-        the steady-state scan at its s77 speed while every fresh handle
+        connection writes again or ANY other connection commits to the
+        database file (the cache is keyed on conn.total_changes AND
+        PRAGMA data_version, which SQLite bumps on every commit, so an
+        external writer between scans can never leave a stale verdict),
+        keeping the steady-state scan at its s77 speed while every fresh handle
         and every post-write check stays just as strict as the live probe.
         An external rowid reuse between checks cannot poison a result:
         _vector_scan's join guard drops any side row whose mem_id no
@@ -628,9 +632,11 @@ class StorageManager:
         if not (self._has_vector and self._has_side):
             return "memories"
         try:
+            data_version = self._conn.execute("PRAGMA data_version").fetchone()[0]
             if (
                 self._probe_cache is not None
                 and self._conn.total_changes == self._probe_changes
+                and data_version == self._probe_data_version
             ):
                 return self._probe_cache
             row = self._conn.execute(
@@ -651,6 +657,7 @@ class StorageManager:
         verdict = "vec_side" if (row[0] == row[1] and (row[2] or 0) == 0) else "memories"
         self._probe_cache = verdict
         self._probe_changes = self._conn.total_changes
+        self._probe_data_version = data_version
         return verdict
 
     def _backfill_vec_side(self, max_batches=None):
