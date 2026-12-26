@@ -51,13 +51,16 @@ Cargo.toml, so the duplication fails closed (comment in the file says so).
   `actions/checkout@11d5960a…`(v4), `actions/setup-python@a26af69b…`(v5),
   `dtolnay/rust-toolchain@e3de266d…` (macOS Rust, toolchain "1.92.0" like rust.yml),
   `actions/upload-artifact@ea165f8d…`(v4) — the exact SHAs already used in this repo.
-- Linux manylinux: `docker run` of `quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1`
-  (exact date tag; newest dated tag on quay.io before `latest`, verified via quay v2
-  tags API on 2026-12-24; PEP 600 image carries `/opt/python/cp311…cp314`).
-  Inside: pip-install `maturin==1.17.0`, then rustup bootstrap
-  `--default-toolchain none --profile minimal` so the committed
-  `memdio-rs/rust-toolchain.toml` (1.92.0) is the only thing that selects the
-  compiler. macOS job pip-installs the same pinned maturin and builds on the host.
+- Linux manylinux_2_28 is built **without Docker** (follow-up rework, see section
+  "s73 FOLLOW-UP" at the end): `maturin build --release --zig
+  --compatibility manylinux_2_28` with pip-pinned `maturin==1.17.0` +
+  `ziglang==0.17.1`. The Linux job now installs Rust via the same
+  `dtolnay/rust-toolchain@e3de266d…` pin (toolchain "1.92.0", same as rust.yml and
+  `memdio-rs/rust-toolchain.toml`). The original Docker branch (quay.io image
+  `manylinux_2_28_x86_64:2026.12.19-1`, tag verified via the quay v2 tags API on
+  2026-12-24, in the first s73 commit) was REMOVED because docker is not available
+  on this project's runners/server. macOS job pip-installs the same pinned maturin
+  and builds on the host.
 - No secrets, no `id-token:`, no PyPI/twine/`maturin publish` anywhere (grep: only in
   the header comment saying so). No `${{ }}` inside any `run:` body (verified by
   parsing the YAML and walking all `run` scalars — "run bodies containing ${{ }}: none").
@@ -77,8 +80,13 @@ Throwaway dir `/home/node/tmp/opencode/s73-native` (source copy without `target/
   `"memdio s73 native wheel smoke test"` returned the exact input (83520 samples),
   plus a zlib compress/decompress round trip. Wheel file name printed.
 - Same 4 lines (install → import → encode/decode → print filename) are the workflow
-  smoke steps; the Linux workflow run differs only in that the build happens inside the
-  pinned manylinux image (older glibc → manylinux_2_28 tag instead of 2_34).
+  smoke steps. The Linux workflow build is not host-tagged either: it runs directly on
+  the runner with pip-installed maturin + zig (`maturin build --release --zig
+  --compatibility manylinux_2_28`, see the follow-up section below), which produces the
+  `manylinux_2_28_x86_64` tag instead of the 2_34 tag this plain host build got. (The
+  earlier statement that the build "happens inside the pinned manylinux image" described
+  the original container branch — superseded by the follow-up, since docker is not
+  available; the zig build below is the shipped behaviour.)
 
 ## Point 4 — feasibility (no workflow changes shipped)
 
@@ -171,3 +179,112 @@ task's evidence was removed.
   this Debian system python. The lesson WAS stored successfully using the same
   package from the suite-clone venv (`/home/node/tmp/opencode/s73-suite/clone/venv`),
   memory ID `2b84378a-94c4-4ab3-871d-8a7146f67103`.
+
+## s73 FOLLOW-UP — docker-NOT-available branch (zig build); exact log lines to watch
+
+User note: docker is NOT installed on this server, so the Linux job switched to the
+no-docker branch: `maturin build --release --zig --compatibility manylinux_2_28`
+with pip-pinned `maturin==1.17.0` + `ziglang==0.17.1`. The quay.io container run
+was REMOVED entirely; triggers, 3.11–3.14 matrix, macOS job, SHA pins,
+`permissions: contents: read`, concurrency, no-secrets, no `${{ }}`-in-`run:` and
+upload-artifact-only rules are all unchanged. A `Set up Rust` step (same
+`dtolnay/rust-toolchain@e3de266d…` pin, toolchain `"1.92.0"`) moved the Linux job's
+Rust from the old container bootstrap onto the runner.
+
+**What the user must watch in the GitHub job log (Linux job), exact strings:**
+
+1. maturin present + version — the build step ends with:
+   ```
+   echo "MATURIN VERSION: $(maturin --version)"
+   echo "ZIG VERSION: $(zig version)"
+   ```
+   Expect exactly `MATURIN VERSION: maturin 1.17.0` and `ZIG VERSION: 0.17.1`.
+   (If the zig shim were missing, maturin itself aborts with
+   `Caused by: Failed to find zig` / `cannot find binary path` — seen locally.)
+   The interpreter guard prints nothing on success; a wrong interpreter fails with
+   `FAIL: interpreter is Python X.Y, matrix requested A.B`.
+2. pyo3 + zig actually used (maturin's own lines, verbatim from the local run):
+   ```
+   🔗 Found pyo3 bindings
+   🛠️ Using zig for cross-compiling to x86_64-unknown-linux-gnu
+   ```
+3. wheel produced + manylinux_2_28 tag (maturin echoes the `--out` argument verbatim;
+   the workflow passes the relative `--out target/wheels` from `memdio-rs/`, so the
+   path is relative and variable — watch for the invariant text, not an absolute
+   prefix; observed form from an independent run of the exact command):
+   ```
+   📦 Built wheel for CPython 3.12 to target/wheels/memdio_rs-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl
+   ```
+   Invariants: the line starts `📦 Built wheel for CPython <matrix-version> to ` and
+   the path ends `memdio_rs-0.1.0-cp<NNN>-cp<NNN>-manylinux_2_28_x86_64.whl`.
+   The filename MUST contain `manylinux_2_28_x86_64` (per-cell tag:
+   `memdio_rs-0.1.0-cp<NNN>-cp<NNN>-manylinux_2_28_x86_64.whl`). The smoke step's
+   glob accepts ONLY that pattern and fails closed otherwise:
+   `FAIL: expected exactly 1 cp<NNN> manylinux wheel, found 0`.
+4. smoke import + round trip (fresh venv, per matrix cell):
+   ```
+   wheel file name: memdio_rs-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl
+   native module: /tmp/.../native-wheel-smoke-venv/lib/python3.12/site-packages/memdio_rs_native/__init__.py
+   round trip OK: 83520 samples -> 'memdio s73 native wheel smoke test'
+   ```
+   (83520 samples is the length of that exact message's signal; the `round trip OK`
+   line only prints when decode(encode(msg)) == msg.)
+
+**Evaluation: can `pip install maturin ziglang` + `maturin build --release --zig
+--compatibility manylinux_2_28` replace the container?** Tested HERE (no docker,
+Debian 12, host glibc 2.34, Python 3.11.2, rustc 1.92.0 via the pinned
+`rust-toolchain.toml`) in throwaway `/home/node/tmp/opencode/s73-zig` (source copy,
+fresh venv with the pinned wheels):
+
+- `ziglang` ships no `zig` console script — the binary lives at
+  `site-packages/ziglang/zig`; the venv needs a `zig` symlink on PATH (PROVEN:
+  maturin fails `Failed to find zig` without it; the workflow step now links it).
+- Build: `maturin build --release --zig --compatibility manylinux_2_28` →
+  **`memdio_rs-0.1.0-cp311-cp311-manylinux_2_28_x86_64.whl`** (PROVEN).
+- The wheel is a true 2.28 build: `objdump -T` on the shipped .so shows max
+  `GLIBC_2.28` versioned dependencies — not a relabelled host wheel (PROVEN).
+- Fresh `venv-smoke`: wheel install, `import memdio_rs_native`, encode/decode
+  round trip of `"memdio s73 native wheel smoke test"` → identical,
+  `round trip OK: 83520 samples`, `extension_version() == 0.1.0` (PROVEN).
+- Answer: **YES for Linux x86_64 manylinux_2_28 — this is now the shipped branch.**
+  Constraints/caveats: pyo3 still needs a discoverable interpreter (wheels stay
+  version-specific cp3xx, no abi3 via this path); zig only lowers the glibc floor
+  through the linker — rust std comes from the host toolchain (host triple ==
+  target here, so no extra `rustup target add` needed); `libz-sys`'s bundled C
+  compiled fine under this path (flate2 `zlib` backend in the wheel).
+  ASSUMED, not proven here: matrix cells 3.12/3.13/3.14 behave identically (this
+  server only has Python 3.11; identical command, different `--interpreter`), and
+  the symlink lands in a PATH directory on the ubicloud runners (setup-python
+  puts its bin dir on PATH — standard runner behaviour).
+- `build.rs` libpython link shim: unaffected — it only serves test/bench link
+  targets; the wheel's link contract (undefined CPython symbols) is unchanged, and
+  the proven glibc floor confirms it.
+
+**Follow-up verification:** zizmor 1.33.1 → **0 findings**, all four workflows
+audited (`native-wheels.yml` listed in `completed`; two YAML scanner trips during
+development were fixed: colon-space inside plain-scalar step names). Fresh-clone
+suite after the last edit (run INSIDE the clone dir at this commit, python 3.11,
+CI's exact command `python -m pytest -q -m "not slow"`): **3466 passed,
+133 skipped, 0 failed**, rc=0 (log `/home/node/tmp/opencode/s73-suite3/suite-clone.log`,
+outside the repo). One accidental rerun whose cwd was the MAIN worktree reported
+3504 passed / 95 skipped — identical total with 38 cargo-artifact-gated tests that
+only skip when `memdio-rs/target/` is absent (as in any fresh clone/CI tree); the
+authoritative clone run is the 3466/133 one.
+Commit: 5af2102 (first object of this follow-up commit; the post-commit evidence
+lines above were folded in via a couple of amends of THIS commit — `git show` lists
+only the two allowed files).
+
+**Review round (3c73b8b5, CHANGES_REQUESTED on 892df4b — two doc fixes; workflow
+itself verified by the reviewer).** Both required corrections applied to this note
+only (`.github/workflows/native-wheels.yml` untouched): (1) the Point 3 paragraph
+that still said the Linux build "happens inside the pinned manylinux image" was
+replaced with the shipped zig description + superseded-history label; (2) the
+"wheel produced" watch item now shows the observed relative form
+`📦 Built wheel for CPython 3.12 to target/wheels/memdio_rs-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl`
+(maturin echoes `--out` verbatim — the workflow passes the relative
+`--out target/wheels`) plus the invariants to watch (`📦 Built wheel for CPython
+<matrix-version>` prefix; `manylinux_2_28_x86_64.whl` suffix). The reviewer also
+independently rebuilt the wheel (same filename, GLIBC floor 2.28, round-trip OK)
+and re-ran the fresh-clone suite: 3466 passed / 133 skipped / 0 failed.
+Fix commit: 2842292 (pre-amend object of THIS doc-fix commit; the single amend only
+inserted this hash line — final HEAD recorded in the report).

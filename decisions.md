@@ -574,31 +574,81 @@ Reason: 3 A / 0 B / 0 C (0293addd, 3913b128, 3d3fc688); 055310bf silent >10 min.
   **P2a**) ships before the standalone binary (s60 §4b/P3). This reorders the
   s60 milestones so P2a precedes the standalone-binary P3.
 - **3 — FLAC encoder `rusty_flac` 0.7.1, pinned exactly, behind a small
-  FLAC-interface, with source review before pinning.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s54 measured both `flacenc` 0.5.1 and `rusty_flac` 0.7.1 (200/200 round-trip);
-  s59 selected `rusty_flac 0.7.1`, pinned exactly, behind a small
+  FLAC-interface, with source review before pinning. (USER CONFIRMED,
+  2026-12-25.)** Conditions: `rusty_flac` 0.7.1 pinned exactly; `Cargo.lock`
+  checksum kept; a reviewer reads its source before use; the Python codec stays
+  the default until parity passes. Native FLAC encode work starts only after
+  0.3.3 is released. s54 measured both `flacenc` 0.5.1 and `rusty_flac` 0.7.1
+  (200/200 round-trip); s59 selected `rusty_flac 0.7.1` behind a small
   FLAC-interface boundary so the encoder can be swapped without touching
-  storage/codec layers. Source review required before the final pin.
-- **4 — ort version deferred to the binary phase, then rc.15 with re-measurement.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 4: the `ort` pin is deferred until the no-Python binary phase
-  (P3), then **rc.15** is chosen with a re-measurement of the cross-runtime
-  embedding delta (s60 §8.2, §8.8).
-- **6 — brute-force in-tree cosine instead of sqliteai-vector, revisit near 20k rows.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 6: keep the brute-force in-tree cosine, bypassing the
-  Apache-2.0 `sqliteai-vector` extension, and revisit an ANN index around
-  20,000 rows.
-- **7 — MCP and HTTP stay in Python.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 7: leave `rmcp` (MCP) and `axum` (HTTP) in Python; they are not
-  ported in P1–P3.
-- **8 — accept the cross-runtime embedding delta only after a recall test.**
-  (provisional, from the assistant's recommendation, awaiting the user's confirmation.)
-  s60 decision 8: accept the `ort`/Python embedding delta only once a recall
-  test shows identical top-5 on about 100 real queries, before the no-Python
-  binary ships.
+  storage/codec layers.
+- **4 — ort deferred to the binary phase, then rc.15 with re-measurement.
+  (USER CONFIRMED, 2026-12-25.)** `ort` is deferred to the standalone-binary
+  phase (P3) and re-measured then (s60 §8.2, §8.8).
+- **6 — brute-force in-tree cosine instead of sqliteai-vector, revisit near 20k rows.
+  (USER CONFIRMED, 2026-12-25.)** Condition: the in-tree cosine must match the
+  Python scan including tie order. Revisit an ANN index around 20,000 rows.
+- **7 — MCP and HTTP stay in Python. (USER CONFIRMED, 2026-12-25.)** Condition:
+  MCP and HTTP stay Python; they are not ported in P1–P3.
+- **8 — accept the cross-runtime embedding delta only after a recall test.
+  (USER CONFIRMED, 2026-12-25.)** Condition: embedding differences are accepted
+  only after a recall test (identical top-5 on about 100 queries) on a backup
+  COPY of the store, never the live one.
 - Recorded 2026-12-24 by the decision-record task on explicit user instruction;
   local commit only, no push/tag by the agent. Final items (1, 2, 5) are user
-  decisions; items (3, 4, 6, 7, 8) are provisional pending that confirmation.
+  decisions. Items (3, 4, 6, 7, 8) were CONFIRMED by the user on 2026-12-25 with
+  the conditions recorded above; native FLAC encode work starts only after
+  0.3.3 is released.
+
+## INCIDENT — D-027 (2026-12-25): production store written by worker memdio commands during Task AT; standing rule recorded (s77)
+- **Incident — production store WRITTEN by worker commands during Task AT.**
+  Worker `memdio` commands ran against the live store
+  `/root/memdio/index.db` (default DB, real HOME) instead of a throwaway:
+  **AT dev 13:56** `memdio encode` → row `25dde4c6-b94e-4474-ae52-e0e9c9aff94d`
+  plus the vec_side backfill; **reviewer 14:33** → row
+  `15cdd16a-4d44-414f-a97d-43882dfba58f`; an earlier row `e1c786b0-8051-49a2-8472-b93b1df71c41`
+  at 12:44 from the same slip. Full diagnostics:
+  `/home/node/tmp/opencode/incident-s77-diagnostics.md`.
+- **Impact — NO data lost or altered.** Diagnostics against a read-only backup
+  copy: **4 new memories** (`e1c786b0` 12:44, `8481ef35` 12:58, `25dde4c6`
+  13:56, `15cdd16a` 14:34) and **11 new relations**; nothing superseded,
+  nothing deleted, no referential-integrity breaks. The AT migration created
+  `vec_side` in production (3,283 rows = 3,282 pre-baseline + 1; completeness
+  check passes).
+- **User decisions (2026-12-25).** Keep `vec_side` and its `memdio_meta`
+  marker; keep row `25dde4c6`; **do NOT delete `15cdd16a` yet** — the installed
+  0.3.2 delete would leave an orphan `vec_side` row; once the released AT code
+  is what the user runs, delete `15cdd16a` by full UUID **after a backup**.
+- **Standing rule — workers must NEVER point memdio at the live store.**
+  Every worker memdio command runs under a throwaway HOME; the live store is
+  only ever opened through a read-only backup copy; review reports must state
+  the HOME and DB path used. Checklist: `plans/work-agent-rules-s78.md`.
+- **Why a file hash is not proof a live store is untouched.** A sha changes on
+  any write and appears to prove nothing about *what* changed. What proves the
+  store is untouched is **row ids and the schema tables** — row count/ids and
+  the `sqlite_master`/table list compared before and after.
+- Recorded 2026-12-25 by the decision-record task on explicit user
+  instruction; local commit only, no push/tag by the agent.
+
+## INCIDENT — D-028 (2026-12-26): orphaned `opencode serve --service` re-ran old tasks and wrote drift (s84)
+- **Incident — orphaned service process kept running and re-ran stale work.** A leftover
+  `opencode serve --service` process (pid **6177**, parent **init**, started **05:36:54 UTC**)
+  was still alive after its worker terminals had closed. It re-ran old tasks and wrote files
+  between **05:55 and 07:39 UTC**; the last write was
+  `plans/work-p5-c13-stageA-blocked-s32.md`.
+- **Files written — tracked (reverted) and untracked.** Tracked edits: `memdio/cli/main.py`
+  (a warmup command), `README.md`, `scripts/c3_*.py`, several `plans/c3-*` and phase5 files, plus
+  two untracked tests (`tests/test_coldstart_warmup_v031.py`,
+  `tests/test_rust_fallback_warning.py`), `phase5-results/ci/.staging-50458577521`, and three
+  untracked plans (`plans/work-p5-c13-*`, `plans/review-work-p5-c13-*`).
+- **User action — stopped, backed up, reverted (about 10:38 UTC).** Stopped the service; reverted
+  tracked edits with `git checkout` (patch backup: `/home/node/dirty-worktree-20261226.patch`);
+  archived and removed untracked files (`/home/node/stale-untracked-20261226.tgz`); stopped two
+  stale `cao-ctl watch` processes (`cao-13fc3909`, `cao-222b4aa3`).
+- **Recurrence — 4th occurrence.** 2026-12-22, 2026-12-23 (twice), 2026-12-26.
+- **Standing rule (verbatim):** before any deploy or restart run
+  `pgrep -af 'opencode serve --service|cao-ctl watch'` and report leftovers to the user; if
+  modified tracked files appear that you did not assign, stop and tell the user, do not revert
+  them yourself.
+- Recorded 2026-12-26 by the decision-record task on explicit user instruction; local commit
+  only, no push/tag by the agent.

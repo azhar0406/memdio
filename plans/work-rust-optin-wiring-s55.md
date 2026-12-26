@@ -135,3 +135,44 @@ Exact files/lines to change (current HEAD `3349bf7`):
 ## 7. Recommendation
 
 **Do Option B now** (docs + warning correction) as the immediate, low-risk fix: the current documentation tells users a `MEMDIO_USE_RUST=1` flag activates the Rust codec when no shipped path reads it, and the v0.3.1 warning claim is unreachable from the CLI. **Defer Option A** to its own reviewed change: it cannot be a one-line import because production encode/decode is MC3M v3 (`memdio/core/multichannel.py`) while `_loader.py` only exposes the legacy MEM3 `encode`/`decode`; wiring requires exposing/self-checking the native MC3M `encode_to_signal_py`/`decode_from_signal_py`, fallback adapters, and the full golden-vector byte-parity + CLI subprocess suite (T1–T7 above). If Option A is desired, treat it as a feature change with parity evidence; until then keep the opt-in documented as not wired.
+
+---
+
+## Addendum 2026-12-26 — re-verification at current HEAD `5e3a793` (post-s66 wiring)
+
+Re-dispatched after rotation with the original base `fa8b989`; repo has moved on. Sections 1–7 above remain the 2026-12-23 record at `3349bf7` (kept verbatim). Re-checked at HEAD `5e3a793` (`phase6-archive`, 2026-12-25). Only this file was edited; local commit only.
+
+### A1. What changed since the note
+
+- **`700fb6f` (2026-12-24) `feat(rust): wire MEMDIO_USE_RUST into the MC3M codec path (s66, s55 Option A)`** landed Option A (`memdio/core/multichannel.py`, `memdio_rs/_loader.py`, README/CHANGELOG, tests `test_rust_mc3m_wiring_s66.py` / `test_docs_optin_wired.py`; plan `plans/work-rust-p2a-wiring-s66.md`). Earlier `c649d4d` / `ae6f0b3` applied Option B docs/warning corrections for 0.3.2.
+- Wiring is real at HEAD: `memdio/core/multichannel.py:47-63` reads `MEMDIO_USE_RUST` once at import and imports `memdio_rs._loader` only when opted in; `encode()` `:232-235` dispatches to `_rust_loader.encode_signal`, `decode()` `:279-282` to `decode_signal`, gated by `_rust_mc3m_active()` `:206-224` (native DSP geometry 48 kHz / 960 samples; Python reference kept as `_encode_python` / `_decode_python`). `memdio_rs/_loader.py:196-241` adds `mc3m_backend()`, `using_rust_mc3m()`, `mc3m_dsp_params()`, `encode_signal()`, `decode_signal()`.
+- Requirement 3 answer now: the loader was **never wired before `700fb6f`** (2026-12-24), was not "stopped" or regressed, and is **wired at HEAD** for the MC3M signal encode/decode path only. FLAC writing and the SQLite schema stay pure Python.
+
+### A2. Fresh reproduction at HEAD (temp HOME, fresh subprocess, `.venv` has `memdio_rs_native`)
+
+- `MEMDIO_USE_RUST=1`; import `memdio.cli.main`, `memdio.core.encoder`, `StorageManager` → `memdio_rs*` in `sys.modules`: `[]` (multichannel is imported lazily). Adding `import memdio.core.multichannel` → `memdio_rs`, `memdio_rs._loader`, `memdio_rs_native`, `memdio_rs_native.memdio_rs_native` loaded; `_rust_mc3m_active()=True`, `mc3m_backend()='rust'`, `dsp=(48000, 960)`, round-trip OK. Without the opt-in: `[]`, inactive, round-trip OK.
+- CLI `MEMDIO_USE_RUST=1 memdio encode` / `decode`: exit 0, content round-trips; no warning (native present).
+- CLI with a valid import blocker on `PYTHONPATH` (`find_spec(self, fullname, path=None, target=None)` raising `ImportError` for `memdio_rs_native*`): encode exit 0 and decode exit 0, each with exactly one stderr line `memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed; using pure Python` (`memdio_rs/_loader.py:145-150`).
+- `pytest tests/test_rust_mc3m_wiring_s66.py -q` → **43 passed** in 38.1 s (includes T1 opt-in spellings, T2 blocked-extension CLI, T3 native active/silent, T4 golden fixtures parity, T5 CLI byte parity/cross-decode).
+- Caveat: T4/T5 use `tests/fixtures/golden` (16 entries). The external 214-vector corpus at `/home/node/tmp/opencode/golden-vectors` was **not** re-run in this read-only pass; section 5 T4 remains the required full-corpus gate for a release claim.
+
+### A3. Doc claims at HEAD (file:line)
+
+| File:line | Current claim | Check |
+|---|---|---|
+| `README.md:75-85` | `MEMDIO_USE_RUST=1` is **wired** into `memdio/core/multichannel.py`; with wheel + self-check the MC3M codec runs in Rust; without the wheel one warning line and pure Python; without opt-in no Rust import | **True at HEAD** (verified A2). True only for the post-0.3.2 code line, not for shipped 0.3.0–0.3.2 wheels. |
+| `CHANGELOG.md:44-52` (0.3.3) | Opt-in needs source-built native extension; with it and loader self-check the opt-in selects the Rust MC3M codec; without it one warning line; default pure Python | **True at HEAD**. |
+| `CHANGELOG.md:76-89` (0.3.2 entry) | "NOT wired into the memdio CLI yet"; `:82` quotes the old warning string containing "(the opt-in is NOT wired into memdio's codec path yet)" | Historical record of 0.3.2; wording at `:82` is stale as a live warning string (current text is `memdio_rs/_loader.py:148`). |
+| `CHANGELOG.md:110`, `:121-146` (0.3.0/0.3.1 correction notes) | Opt-in was never wired in 0.3.0/0.3.1; loader state only; CLI always pure Python | True of those releases; correction notes intact. |
+| `docs/releases/v0.3.0/release-notes.md:10-31` | Original 0.3.0 opt-in claims (activate via env var + self-check; clean-venv fallback verified) | Historically inaccurate for the shipped 0.3.0 CLI; corrected by `docs/releases/v0.3.0/correction.md:1-50` (lines `:18-34` "not wired", `:41-50` 2026-12-25 addendum noting wiring landed on the Unreleased line). |
+| `docs/releases/phase0/provenance.md:32` | "`MEMDIO_USE_RUST` unset ... Rust backend active" + 2026-12-23 correction + 2026-12-25 wiring addendum | Harness explanation in section 3 stands (see A4). |
+
+### A4. `docs/releases/phase0/provenance.md:32` (re-checked)
+
+The base sentence ("`MEMDIO_USE_RUST` unset ... Rust backend active") is still explained exactly as in env had the var unset, while the harness `memdio-rs/bench/run_bench.py` (MD5 `bd648092b2ddb460c0c6d392df47c6e6`, verified identical at `62096dd` and HEAD) made the loader active in-process via `_load_backend(use_rust=True)` (`MEMDIO_USE_RUST=1` around `import memdio_rs._loader`, then restored) and imported `memdio_rs_native` directly for the Rust MC3M measurement; `postfix-gate-*.json` records `backend.active = "rust"`. `provenance.md:32` now carries a 2026-12-23 correction saying this, plus a 2026-12-25 addendum saying the "not wired" statement describes the benchmark run set and wiring has since landed (addendum points at the CHANGELOG "Unreleased" section; at HEAD that section is the 0.3.3 `Opt-in: MEMDIO_USE_RUST` block at `CHANGELOG.md:44-52`, since 0.3.3 was cut on 2026-12-26).
+
+### A5. Options and recommendation at HEAD
+
+- **Option A (wire loader): DONE** by `700fb6f` (s66) with the T1–T5 test plan implemented in `tests/test_rust_mc3m_wiring_s66.py` (43 passed). Remaining optional gate from section 5: full 214-vector `/home/node/tmp/opencode/golden-vectors` parity run before any release claim; not executed in this read-only pass.
+- **Option B (correct docs/warning): historical for 0.3.2**, superseded on the current line by Option A; the correction notes and 2026-12-25 addenda remain truthful for shipped 0.3.0–0.3.2 wheels.
+- **Recommendation now**: no further code/doc action from this read-only task. If a tiny docs cleanup is desired later, align the two stale references (CHANGELOG 0.3.2 old warning quote at `:82`, provenance addendum's "Unreleased" pointer) in a separate reviewed docs change; do not alter this plan's historical sections.

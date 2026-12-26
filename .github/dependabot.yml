@@ -1,0 +1,21 @@
+# Dependabot config (task AR / s76).
+#
+# Scope: GitHub Actions only. No pip/cargo entries — Python and Rust
+# dependency bumps are handled manually in this repo.
+# Cost note: every Dependabot PR runs the FULL CI matrix, including the paid
+# macOS builder jobs (~$0.70 per run); the user reviews each PR manually.
+# Monthly schedule + open-pull-requests-limit 1 + one catch-all group (nested
+# inside the update entry — Dependabot v2 has no top-level `groups` key) keep
+# this to at most one grouped PR per month.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      all-github-actions:
+        patterns:
+          - "*"

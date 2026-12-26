@@ -38,3 +38,11 @@ exposing "which path is live".
 The opt-in remains documented as not wired yet. Wiring it into the MC3M codec
 is a separate feature change requiring byte-parity evidence; see
 `plans/work-rust-optin-wiring-s55.md` (Option A) for the required work.
+
+(2026-12-25 addendum: the wiring has since landed on the post-0.3.2
+`Unreleased` code line — with `MEMDIO_USE_RUST` opted in and the
+`memdio_rs_native` wheel installed, `memdio/core/multichannel.py` now runs the
+Rust MC3M codec for text<->signal encode/decode. This correction stays true of
+the **shipped** 0.3.0/0.3.1/0.3.2 releases, where the wiring is not yet
+included; see the "Rust opt-in wired into the MC3M codec path" section under
+Unreleased in `CHANGELOG.md`.)

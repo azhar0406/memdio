@@ -2,36 +2,77 @@
 
 All notable changes to memdio are documented here.
 
-## Unreleased
+## 0.3.3 - 2026-12-26
 
-- CLI fast exit: `memdio` commands now close their SQLite connection, flush stdout/stderr and exit via `os._exit` with the same exit code (s67 proposal #6); output order, exit codes, committed rows and WAL consistency are unchanged.
-- `memdio/core/storage.py`: `_embed_model_is_cached` stays silent (returns `True`) when the FastEmbed model-registry lookup raises or finds no match, instead of falling back to `repo_id = model_name` which printed the `~67 MB` download notice on every run.
-- `memdio/core/storage.py`: relation + contradiction detection now share ONE `vector_full_scan` (identical relations, supersede flags and ids; s67 #4), and `store()` overlaps the embedding-model load on a background thread joined before embedding, falling back to the old synchronous order on any failure (s67 #2); details and timings in `plans/work-encode-fast-aj-s69.md`.
-- `memdio/core/storage.py`: removed the s67 #2 background embedding-model load after an interleaved idle-machine A/B showed no wall-clock benefit on short or long texts (`plans/work-encode-remeasure-al-s71.md`); the model again loads synchronously in `_get_embedder()` and the single shared relation scan of s67 #4 is unchanged.
+### New: narrow `vec_side` vector side table (layout marker `2`)
+- `memdio/core/storage.py`: vector scans now read a narrow additive
+  `vec_side(rowid INTEGER PRIMARY KEY, mem_id TEXT NOT NULL, embedding BLOB)`
+  side table instead of the fat `memories` table. The first open of an
+  existing store creates the table (plus the partial index
+  `idx_memories_has_embedding`) and backfills it automatically from
+  `memories.embedding` in resumable 500-row batches, then records the
+  `vec_side` = `'2'` marker in `memdio_meta`. Every later open runs a cheap
+  repair pass first: side rows left stale by an out-of-band writer (a
+  deleted main row, or a rowid reused by a different memory), orphan rows
+  and NULL/wrong-length side blobs are swept and re-copied from the main
+  table - and even a forced fast scan verifies each side row through
+  `mem_id` and falls back to a full scan while the copy is unsound, so no
+  row is ever silently dropped or scored with a foreign vector. Stores
+  written by the pre-release marker-`1` layout are detected and rebuilt
+  once into v2 (idempotent, batched, concurrent-open safe). The change is
+  additive: `memories` keeps its `embedding` column and older memdio
+  ignores the side table; `encoder_version` stays 3. Take a backup before
+  upgrading. Rollback: remove the `vec_side` table (and
+  `idx_memories_has_embedding`) and the `memdio_meta` `vec_side` marker.
+  Measured on a production-shaped store (about 386 MiB, 3.3k rows):
+  relation/semantic scan 61 ms warm / 298 ms cold -> 2.3 ms / 4.3 ms;
+  results identical. Migration note:
+  `docs/history/migration-vec-side-s77.md`; measurements and evidence:
+  `plans/work-vec-side-table-at-s77.md`, `plans/work-vec-side-fix-az-s81.md`.
 
-### Rust opt-in wired into the MC3M codec path (signal encode/decode only)
-- `memdio/core/multichannel.py` + `memdio_rs/_loader.py`: `MEMDIO_USE_RUST`
-  (any of `1`/`true`/`yes`/`on`, read once at import) now selects the native
-  Rust MC3M codec for text<->signal encode/decode when the `memdio_rs_native`
-  extension is installed and passes the round-trip self-checks in the loader
-  (legacy MEM3 pair plus the MC3M pair, ASCII + unicode samples). This covers
-  `memdio encode`/`decode`, `StorageManager`, the REST API and the MCP server,
-  which all go through `MultiChannelEncoder`. FLAC/soundfile writing, the
-  MC3M v3 framing and the SQLite schema are unchanged; `encoder_version`
-  stays 3. Without the extension the CLI prints exactly one line
-  (`memdio: MEMDIO_USE_RUST=1 but the Rust extension is not installed; using pure Python`)
-  — the stale "(the opt-in is NOT wired into memdio's codec path yet)"
-  suffix was dropped because the opt-in **is** wired now; a self-check
-  failure on an installed extension still falls back silently. The default
-  (variable unset) is unchanged: pure Python, `memdio_rs*` never imported,
-  no warnings. The native wheel is still **not on PyPI** — build it from
-  source (`maturin build --release` in `memdio-rs/`, README has the
-  commands); the opt-in does nothing without it. Tests:
-  `tests/test_rust_mc3m_wiring_s66.py` (loader selector + opt-in spellings,
-  CLI fallback warning, golden-fixture native read/write parity, CLI
-  byte-parity with cross-decode both ways) and the rewritten
-  `tests/test_docs_optin_wired.py`; details and timings in
-  `plans/work-rust-p2a-wiring-s66.md`.
+### Fixes
+- `memdio/core/storage.py`: first-run WAL-mode race when several processes
+  open a brand-new store at once. The journal-mode switch is retried for up to
+  30 s (SQLite reports "database is locked" immediately for the switch,
+  ignoring `busy_timeout`), so concurrent first CLI commands no longer fail
+  with rc=1 `Error encoding memory: database is locked`. Existing WAL stores
+  are unaffected.
+- `memdio/core/storage.py`: the first-run model-cache check stays silent
+  (treats the model as cached) if the FastEmbed registry lookup raises or
+  finds no match, instead of printing the ~67 MB download notice on every run.
+
+### Changed (modest)
+- Relation and contradiction detection share one `vector_full_scan` (same
+  relations, supersede flags and ids). `memdio` CLI commands close their
+  SQLite connection, flush stdout/stderr and exit via `os._exit` with the same
+  exit code; output order, exit codes, committed rows and WAL consistency are
+  unchanged, and `memdio mcp` / `memdio serve` keep normal interpreter
+  teardown.
+- Whole `memdio encode` of a short text improves by roughly 5-9% (modest;
+  no larger claim).
+
+### New: `memdio warmup`
+- `memdio/cli/main.py`: `memdio warmup` loads the semantic-search embedding
+  model once and prints the elapsed seconds, letting the one-time model
+  download be paid up front instead of inside the first
+  `memdio semantic-search`. Clean-venv baseline (PyPI 0.3.0): cold first
+  semantic-search 5.5 s, of which the model download alone is 4.7 s (85%);
+  warm-cache processes pay ~0.5 s. Additive command only: storage format
+  and search results are unchanged, and the first-run notice stays as-is
+  for users who never run `warmup`. Tests: `tests/test_coldstart_warmup_v031.py`.
+
+### Opt-in: `MEMDIO_USE_RUST`
+- `MEMDIO_USE_RUST` exists but needs a source-built native extension
+  (`memdio_rs`, built from `memdio-rs/` with maturin); the native wheel is NOT
+  on PyPI. The default is unchanged: pure Python, no Rust import, no warning.
+  With the extension installed and the loader self-check passing, the opt-in
+  selects the Rust MC3M codec for encode/decode; without it one fallback
+  warning line is printed and the pure-Python codec is used. The `.github`
+  workflow `native-wheels.yml` only builds artifact wheels; nothing is
+  published to PyPI.
+
+### Known
+- 3 old rows in the production store have no embedding (keyword search only).
 
 ## 0.3.2 — 2026-12-23 (patch: query-plan fix, first-run notice, docs correction, vector-query speed-up)
 

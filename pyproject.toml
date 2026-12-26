@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "memdio"
-version = "0.3.2"
+version = "0.3.3"
 description = "AI memory encoded in sound. Lossless, fast, and hardware-adaptive."
 readme = "README.md"
 license = "MIT"
